@@ -247,7 +247,9 @@ Encode de scrub: `-g 8 -keyint_min 8`, crf pela bifurcação (partículas finas 
 Um revisor leu este documento como quem vai construir e levantou quatro pontos. Os dois técnicos foram resolvidos acima (seção 8: dinheiro e topo sem vídeo; seção 11.7: campos do CRM). Os dois que só o Caio decide:
 
 - **Pedidos de teste no CRM de verdade:** o Caio autorizou **um** pedido real, com o nome "TESTE Rumëyart". Ele recebe o aviso no celular e arquiva depois. Todos os outros testes interceptam o envio no navegador de testes, sem chegar ao CRM. A prévia envia de verdade.
-- **Logo em vetor:** não existe arquivo em vetor. A conversão foi testada aqui em 29/11/2026: o PNG do logo (700×223) ampliado 4 vezes e convertido em vetor com vtracer ficou limpo nas letras "Rumëy" e "criação"; o "art" de pincel mantém a forma, com pequenos furos de textura que somem com um filtro de manchas maior. Esse vetor é usado no contorno grande do rodapé. O ícone da aba é um redesenho simples do quadrado central do símbolo, feito à mão em SVG. O Caio não precisa converter nada.
+- **Logo em vetor:** não existe arquivo em vetor. A conversão foi testada aqui em 29/11/2026: o PNG do logo (700×223) ampliado 4 vezes e convertido em vetor com vtracer ficou limpo nas letras "Rumëy" e "criação"; o "art" de pincel mantém a forma, com pequenos furos de textura que somem com um filtro de manchas maior. Esse vetor é usado no contorno grande do rodapé. O ícone da aba é um redesenho simples do quadrado central do símbolo, feito à mão em SVG. O Caio não precisa converter nada. Conferido depois: o PDF do logo exportado do Canva pelo Caio contém só o mesmo PNG de 700×223 (idêntico pixel a pixel ao do repositório), sem vetor.
+
+**Aprovação:** o Caio aprovou este documento em 29/11/2026, incluindo a geração da imagem calma do topo (12 créditos).
 
 ## 16. O que fica com quem constrói
 
