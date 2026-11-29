@@ -17,7 +17,8 @@
 
   /* Divide um título em palavras (.w) e caracteres (.c) para a assinatura "letras que assentam".
      Leitores de tela leem a frase inteira no .sr-only; a cópia visual fica aria-hidden. */
-  RY.splitChars = function (el, seed) {
+  RY.splitChars = function (el, seed, opts) {
+    opts = opts || {};
     var texto = el.textContent.replace(/\s+/g, ' ').trim();
     var r = RY.rng(seed);
     var total = texto.replace(/ /g, '').length;
@@ -33,11 +34,17 @@
     texto.split(' ').forEach(function (palavra, wi, todas) {
       var w = document.createElement('span');
       w.className = 'w';
+      w.style.setProperty('--wt', ((wi / Math.max(1, todas.length - 1)) * 0.4).toFixed(3));
       for (var ch of palavra) {
         var c = document.createElement('span');
         c.className = 'c';
         c.textContent = ch;
         c.style.setProperty('--th', ((i / total) * 0.5 + r() * 0.08).toFixed(3));
+        if (opts.jitter) {
+          c.style.setProperty('--jx', ((r() - 0.5) * 80).toFixed(1) + 'px');
+          c.style.setProperty('--jy', ((r() - 0.5) * 60).toFixed(1) + 'px');
+          c.style.setProperty('--jr', ((r() - 0.5) * 50).toFixed(1) + 'deg');
+        }
         w.appendChild(c);
         chars.push(c);
         i++;
