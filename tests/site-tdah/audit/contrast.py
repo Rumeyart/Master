@@ -21,6 +21,10 @@ def audit_shot(shot_path, box, text_rgb=TEXTO):
     return (alto + 0.05) / (baixo + 0.05)
 
 if __name__ == '__main__':
+    if sys.argv[1] == '--one':
+        x, y, w, h, r, g, b = map(int, sys.argv[3:10])
+        print(f'{audit_shot(sys.argv[2], (x, y, w, h), (r, g, b)):.3f}')
+        sys.exit(0)
     pasta = sys.argv[1]
     man = json.load(open(pasta + '/manifesto.json'))
     por_faixa = {}

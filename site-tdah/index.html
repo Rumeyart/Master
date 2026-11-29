@@ -85,12 +85,12 @@
     <div class="wrap">
       <p class="kicker">Parece familiar?</p>
       <h2 id="t-familiar" class="settle">Não é falta de força de vontade.</h2>
-      <ol class="frases reveal">
-        <li class="part">Monto o app perfeito no domingo. Na quarta, já larguei.</li>
-        <li class="part">Se não está na minha frente, eu esqueço que existe.</li>
-        <li class="part">Cinco apps. Cinco jeitos de pensar.</li>
-        <li class="part">Tanto aviso que eu não leio nenhum.</li>
-        <li class="part">Semana que vem parece longe. Até virar hoje.</li>
+      <ol class="frases">
+        <li class="settle">Monto o app perfeito no domingo. Na quarta, já larguei.</li>
+        <li class="settle">Se não está na minha frente, eu esqueço que existe.</li>
+        <li class="settle">Cinco apps. Cinco jeitos de pensar.</li>
+        <li class="settle">Tanto aviso que eu não leio nenhum.</li>
+        <li class="settle">Semana que vem parece longe. Até virar hoje.</li>
       </ol>
       <p class="fecho">A sua cabeça funciona. Falta uma ferramenta que acompanhe.</p>
     </div>
@@ -213,7 +213,7 @@
             <legend class="sr-only">Passo 1</legend>
             <label class="q" for="f-dia">Como é um dia seu? Escreve do jeito que vier.</label>
             <textarea id="f-dia" name="dia" rows="4" maxlength="1200" placeholder="Ex.: Atendo clientes pelo WhatsApp, anoto os pedidos num caderno e sempre esqueço de cobrar alguém." aria-describedby="e-dia"></textarea>
-            <p id="e-dia" class="aviso" hidden>Escreve pelo menos uma frase.</p>
+            <p id="e-dia" class="aviso" role="alert" hidden>Escreve pelo menos uma frase.</p>
             <div class="chips" role="group" aria-labelledby="l-para">
               <span id="l-para" class="chips-l">É para:</span>
               <label class="chip-op"><input type="radio" name="para" value="Mim"><span>Mim</span></label>
@@ -233,7 +233,7 @@
             <legend class="sr-only">Passo 2</legend>
             <label class="q" for="f-nome">Como podemos te chamar?</label>
             <input id="f-nome" name="nome" type="text" autocomplete="given-name" placeholder="Seu nome" aria-describedby="e-nome">
-            <p id="e-nome" class="aviso" hidden>Escreve o seu nome.</p>
+            <p id="e-nome" class="aviso" role="alert" hidden>Escreve o seu nome.</p>
             <button class="btn btn-acc" type="button" data-avancar="3">Continuar</button>
           </fieldset>
           <fieldset class="etapa" data-etapa="3" hidden>
@@ -241,20 +241,20 @@
             <label class="q" for="f-whats">Qual WhatsApp usamos para continuar a conversa?</label>
             <input id="f-whats" name="whats" type="tel" inputmode="tel" autocomplete="tel" placeholder="(11) 9 9999-9999" aria-describedby="a-whats e-whats">
             <p id="a-whats" class="apoio">Só para falar deste projeto.</p>
-            <p id="e-whats" class="aviso" hidden>Confere o número com DDD.</p>
+            <p id="e-whats" class="aviso" role="alert" hidden>Confere o número com DDD.</p>
             <button class="btn btn-acc" type="submit">Enviar minha rotina</button>
           </fieldset>
         </form>
         <div class="estado estado-ok" role="status" hidden tabindex="-1">
           <p class="estado-t">Recebido, <span data-f="nome"></span>. <span class="ok-num">Seu pedido é o nº <span data-f="num"></span>. </span>A gente te chama no WhatsApp para continuar.</p>
-          <a class="link-wa" data-wa href="https://wa.me/5511990234473" rel="noopener">Quer adiantar? Abrir o WhatsApp</a>
+          <a target="_blank" class="link-wa" data-wa href="https://wa.me/5511990234473" rel="noopener">Quer adiantar? Abrir o WhatsApp</a>
         </div>
         <div class="estado estado-rep" role="status" hidden tabindex="-1">
           <p class="estado-t">Sua rotina já tinha chegado para nós há instantes.</p>
         </div>
         <div class="estado estado-erro" role="status" hidden tabindex="-1">
           <p class="estado-t">Não conseguimos registrar agora. Manda pelo WhatsApp que chega do mesmo jeito.</p>
-          <a class="btn btn-acc" data-wa href="https://wa.me/5511990234473" rel="noopener">Enviar pelo WhatsApp</a>
+          <a target="_blank" class="btn btn-acc" data-wa href="https://wa.me/5511990234473" rel="noopener">Enviar pelo WhatsApp</a>
         </div>
       </div>
     </div>
@@ -272,7 +272,7 @@
       <li><a href="#como">Como funciona</a></li>
       <li><a href="#perguntas">Perguntas</a></li>
       <li><a href="#contar">Contar minha rotina</a></li>
-      <li><a href="https://wa.me/5511990234473" rel="noopener">WhatsApp +55 11 99023-4473</a></li>
+      <li><a target="_blank" href="https://wa.me/5511990234473" rel="noopener">WhatsApp +55 11 99023-4473</a></li>
     </ul>
     <div class="rodape-fim">
       <p>© 2026 Rumëyart Criação</p>

@@ -87,4 +87,18 @@ describe('movimento da página', () => {
       assert.equal(await kDe(s.page, '#t-familiar'), 0);
     } finally { await s.close(); }
   });
+
+  it('as frases de Parece familiar ganham tinta letra por letra com o scroll', async () => {
+    const s = await openPage();
+    try {
+      const sel = '.frases li:nth-child(3)';
+      await s.page.waitForTimeout(300);
+      assert.equal(await kDe(s.page, sel), 0);
+      await scrollTo(s.page, await posTitulo(s.page, sel, 0.4));
+      await s.page.waitForTimeout(300);
+      assert.equal(await kDe(s.page, sel), 1);
+      assert.equal(await s.page.locator(`${sel} .sr-only`).textContent(), 'Cinco apps. Cinco jeitos de pensar.');
+      assert.ok(await s.page.locator(`${sel} .c`).count() > 20);
+    } finally { await s.close(); }
+  });
 });

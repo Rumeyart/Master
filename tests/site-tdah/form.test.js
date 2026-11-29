@@ -164,4 +164,30 @@ describe('fluxo na página', () => {
       assert.equal(s.crmCalls.length, 1);
     } finally { await s.close(); }
   });
+
+  it('anuncia o erro para leitor de tela mesmo no caminho do Enter', async () => {
+    const s = await openPage();
+    try {
+      const { page } = s;
+      await preencher(page, { whats: '1234' });
+      await page.focus('#f-whats');
+      await page.keyboard.press('Enter');
+      assert.equal(await page.isVisible('#e-whats'), true);
+      assert.equal(await page.getAttribute('#e-whats', 'role'), 'alert');
+      assert.equal(s.crmCalls.length, 0);
+    } finally { await s.close(); }
+  });
+
+  it('abre o WhatsApp em outra aba, sem tirar a pessoa da página', async () => {
+    const s = await openPage({ crm: { abort: true } });
+    try {
+      await preencher(s.page);
+      await s.page.click('button[type="submit"]');
+      await s.page.waitForSelector('.estado-erro', { state: 'visible' });
+      const links = await s.page.evaluate(() => [...document.querySelectorAll('a[href*="wa.me"]')]
+        .map(a => ({ target: a.target, rel: a.rel })));
+      assert.ok(links.length >= 3);
+      assert.ok(links.every(l => l.target === '_blank' && /noopener/.test(l.rel)), JSON.stringify(links));
+    } finally { await s.close(); }
+  });
 });

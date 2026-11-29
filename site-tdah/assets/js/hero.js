@@ -112,8 +112,15 @@
         stage.classList.add('video-ready');
         onScroll();
       }, { once: true });
+      /* Safari e iPad respeitam preload="none" até alguém chamar play(): com o Blob já em
+         memória, liberar o preload e dar um play/pause mudo faz o canplay acontecer. */
+      video.preload = 'auto';
       video.src = URL.createObjectURL(blob);
       video.load();
+      var toque = video.play();
+      if (toque && toque.then) {
+        toque.then(function () { video.pause(); requestSeek(mostrado * video.duration); }).catch(function () { /* sem autoplay: o seek resolve */ });
+      }
     });
   }
 

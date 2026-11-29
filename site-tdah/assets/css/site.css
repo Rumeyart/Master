@@ -109,8 +109,9 @@ html:not(.js) .hero-static{display:grid}
 @media (max-width: 720px), (orientation: portrait) and (max-width: 1024px), (orientation: portrait) and (pointer: coarse), (orientation: landscape) and (pointer: coarse) and (max-height: 560px), (prefers-reduced-motion: reduce){
   .hero{height:auto}
   .stage{display:none}
+  .hero-static .hs-l{color:var(--text-primary)}
   .hero-static{display:grid;align-items:start;padding-top:clamp(112px, 16vh, 168px);
-    background:linear-gradient(180deg, rgba(235,240,246,.82) 0%, rgba(235,240,246,.6) 42%, rgba(235,240,246,0) 64%),
+    background:linear-gradient(180deg, rgba(235,240,246,.9) 0%, rgba(235,240,246,.84) 50%, rgba(235,240,246,.6) 66%, rgba(235,240,246,0) 84%),
       url(../hero-ending.jpg) 58% 100%/cover no-repeat var(--water)}
 }
 

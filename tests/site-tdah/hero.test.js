@@ -124,4 +124,13 @@ describe('vídeo do topo', () => {
       assert.deepEqual(outros, []);
     } finally { await s.close(); }
   });
+
+  it('deixa o vídeo pronto para o Safari: preload auto antes do src', async () => {
+    const s = await openPage({ viewport: DESK });
+    try {
+      await pronto(s.page);
+      assert.equal(await s.page.evaluate(() => document.querySelector('#hero-video').preload), 'auto');
+      assert.equal(await s.page.evaluate(() => document.querySelector('#hero-video').paused), true);
+    } finally { await s.close(); }
+  });
 });
