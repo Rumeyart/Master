@@ -239,14 +239,14 @@
             <button class="btn btn-acc" type="submit">Enviar minha rotina</button>
           </fieldset>
         </form>
-        <div class="estado estado-ok" hidden tabindex="-1">
-          <p class="estado-t">Recebido, <span data-f="nome"></span>. Seu pedido é o nº <span data-f="num"></span>. A gente te chama no WhatsApp para continuar.</p>
+        <div class="estado estado-ok" role="status" hidden tabindex="-1">
+          <p class="estado-t">Recebido, <span data-f="nome"></span>. <span class="ok-num">Seu pedido é o nº <span data-f="num"></span>. </span>A gente te chama no WhatsApp para continuar.</p>
           <a class="link-wa" data-wa href="https://wa.me/5511990234473" rel="noopener">Quer adiantar? Abrir o WhatsApp</a>
         </div>
-        <div class="estado estado-rep" hidden tabindex="-1">
+        <div class="estado estado-rep" role="status" hidden tabindex="-1">
           <p class="estado-t">Sua rotina já tinha chegado para nós há instantes.</p>
         </div>
-        <div class="estado estado-erro" hidden tabindex="-1">
+        <div class="estado estado-erro" role="status" hidden tabindex="-1">
           <p class="estado-t">Não conseguimos registrar agora. Manda pelo WhatsApp que chega do mesmo jeito.</p>
           <a class="btn btn-acc" data-wa href="https://wa.me/5511990234473" rel="noopener">Enviar pelo WhatsApp</a>
         </div>
