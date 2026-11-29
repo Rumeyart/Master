@@ -105,8 +105,11 @@ A escolha das fontes conta a mesma história do produto: feitas para quem lê de
 - Movimento: os flocos giram agitados, perdem velocidade, descem pelo centro do quadro e assentam em camadas suaves na parte de baixo. A câmera desce lentamente junto.
 - Final em repouso: água limpa e luminosa nos dois terços de cima, faixa de camadas coloridas assentadas no terço de baixo. Esse quadro final vira fundo da seção do formulário.
 - Guardas: "no text, no logos, no lettering anywhere" em todo prompt. Prompts em inglês.
-- Ordem de geração: imagem inicial (12 créditos) → inspeção → aprovação do Caio → escolha do modelo de vídeo com preços reais → vídeo → inspeção de quadros → GATE do vídeo (o Caio assiste antes de qualquer construção final).
-- Imagens de apoio: **nenhuma gerada**. As seções usam quadros tirados do próprio vídeo (de graça e no mesmo mundo) e desenhos SVG feitos à mão. Os créditos que sobram ficam reservados para um possível segundo vídeo.
+- **Gerar o final primeiro, depois inverter (decisão minha, desvio da skill dito em voz alta).** A imagem gerada e aprovada é o quadro final calmo (água limpa, flocos assentados). O vídeo é gerado a partir dela com os flocos sendo levantados por uma corrente suave e a câmera subindo devagar; o ffmpeg inverte o clipe. Resultado: o vídeo invertido termina exatamente na imagem aprovada (lei 4 garantida ao pixel) e a câmera desce junto com o scroll (lei 1). E o quadro calmo existe mesmo se nenhum vídeo passar: ele é o topo parado do celular e o fundo do formulário, sem gastar mais créditos. Risco a checar no gate: turbulência invertida pode parecer estranha; se parecer, o recuo é gerar de novo no sentido normal a partir da mesma imagem, com o prompt pedindo o assentamento.
+- Ordem: imagem final calma (12 créditos) → inspeção → aprovação do Caio → escolha do modelo com o preço real na tela → vídeo → inversão e inspeção de quadros → GATE do vídeo (o Caio assiste antes de qualquer construção final).
+- Dinheiro: depois da imagem sobram 26 créditos, e o vídeo mais barato listado custa 30 se a oferta de primeiro vídeo grátis não valer. A decisão de comprar créditos fica para o momento do cartão de aprovação, com o preço real na tela.
+- Se nenhum vídeo passar: o site publica com o topo parado em todos os aparelhos, usando o quadro calmo. Por isso a ordem de construção é **página completa sem vídeo primeiro**, motor de scroll depois (a skill exige a página completa sem vídeo de qualquer jeito).
+- Imagens de apoio: **nenhuma gerada**. As seções usam quadros tirados do próprio vídeo (de graça e no mesmo mundo) e desenhos SVG feitos à mão.
 
 ### Sistema de legibilidade (adaptado para filmagem clara)
 
@@ -202,7 +205,14 @@ Sobre o quadro final do vídeo:
 - Sucesso: "Recebido, {nome}. Seu pedido é o nº {n}. A gente te chama no WhatsApp para continuar." · link secundário "Quer adiantar? Abrir o WhatsApp"
 - Já enviado: "Sua rotina já tinha chegado para nós há instantes."
 - Erro de envio: "Não conseguimos registrar agora. Manda pelo WhatsApp que chega do mesmo jeito." · botão "Enviar pelo WhatsApp"
-- Destino (verdade dita ao Caio): o envio vai para o CRM da Rumëyart pela função `rumeyart_novo_pedido`, vira cliente, projeto em "Novo pedido", tarefa e aviso no celular, igual ao site atual. `p_ideia` = texto do passo 1; `p_respostas` = `{para, tipo, whats, origem}` (origem com os `utm_` da visita, como o site atual faz). O WhatsApp de apoio é +55 11 99023-4473, o mesmo do rodapé atual.
+- Destino (verdade dita ao Caio): o envio vai para o CRM da Rumëyart pela função `rumeyart_novo_pedido`, vira cliente, projeto em "Novo pedido", tarefa e aviso no celular, igual ao site atual. O WhatsApp de apoio é +55 11 99023-4473, o mesmo do rodapé atual. Sem migração no banco e sem mexer em `/crm/`.
+- Campos enviados (decisões minhas, conferidas no código em 29/11/2026):
+  - `p_ideia` = texto do passo 1; `p_nome` e `p_whatsapp` dos passos 2 e 3.
+  - `p_respostas.para`: a página traduz para os valores que a função reconhece. "Mim" vira `Para mim (uso pessoal)`; "Meu negócio" e "Os dois" viram `Para minha empresa` (quem empreende é o caso que paga a ferramenta; o tipo do cliente fica `empresa`).
+  - `p_respostas.tipo`: formatos marcados, separados por vírgula, como o site atual.
+  - `p_respostas.whats`: o número digitado.
+  - `p_respostas.origem`: `{source, medium, campaign, content, em}` só quando a visita chegou com `utm_`, guardado na sessão do navegador. É o formato que a tela de Marketing do CRM já lê. O site atual não envia isso hoje, apesar de `docs/ARQUITETURA.md` dizer que sim.
+  - `p_respostas.pagina = "assentar"`: marca os pedidos do site novo para medir o sucesso depois. Fica guardado e sai na cópia completa em JSON; não aparece nas telas do CRM sem uma mudança no CRM, que fica fora deste trabalho.
 
 ### 11.8 Rodapé · esqueleto: faixa escura com a marca grande em contorno
 - Logo claro (`site/img/rumeyart-marca-clara.png`).
@@ -232,10 +242,17 @@ Encode de scrub: `-g 8 -keyint_min 8`, crf pela bifurcação (partículas finas 
 - **Prévia:** link privado do claude.ai (Artifact) com a pasta inteira, para o Caio abrir no computador e no celular. O texto da entrega diz qual caminho ele está vendo (vídeo de scroll ou topo parado).
 - **Publicação (Fase 10, só quando o Caio pedir):** a Cloudflare já publica `site/` sozinha a partir do GitHub. A troca é: `site/index.html` atual vira `site/index-v2.html` (fora do Google, como o `index-antigo.html`), o conteúdo de `site-tdah/` passa a ser a home, commit no branch de trabalho e o Caio decide o merge. O CRM em `/crm/` não é tocado.
 
-## 15. O que fica com quem constrói
+## 15. Respostas da revisão independente (29/11/2026)
+
+Um revisor leu este documento como quem vai construir e levantou quatro pontos. Os dois técnicos foram resolvidos acima (seção 8: dinheiro e topo sem vídeo; seção 11.7: campos do CRM). Os dois que só o Caio decide:
+
+- **Pedidos de teste no CRM de verdade:** o Caio autorizou **um** pedido real, com o nome "TESTE Rumëyart". Ele recebe o aviso no celular e arquiva depois. Todos os outros testes interceptam o envio no navegador de testes, sem chegar ao CRM. A prévia envia de verdade.
+- **Logo em vetor:** não existe arquivo em vetor. A conversão foi testada aqui em 29/11/2026: o PNG do logo (700×223) ampliado 4 vezes e convertido em vetor com vtracer ficou limpo nas letras "Rumëy" e "criação"; o "art" de pincel mantém a forma, com pequenos furos de textura que somem com um filtro de manchas maior. Esse vetor é usado no contorno grande do rodapé. O ícone da aba é um redesenho simples do quadrado central do símbolo, feito à mão em SVG. O Caio não precisa converter nada.
+
+## 16. O que fica com quem constrói
 
 Valores exatos da paleta tirados da filmagem; números de faixa e platô depois do teste de flick; desenho exato dos SVGs; tamanhos tipográficos; crf final; escolha de entrada dos títulos de seção dentro da assinatura; detalhes da animação do rodapé.
 
-## 16. Gate de texto
+## 17. Gate de texto
 
 Cada linha voltada ao visitante neste documento embarca ao pé da letra. A página construída precisa passar o gate de grep da Fase 9 (zero travessões, zero palavras de estoque, mais a varredura por sinais de IA) antes de alguém ver. Os dispositivos de marca deliberados deste documento ficam: o staccato "Cinco apps. Cinco jeitos de pensar.", o trio "Mais uma lista... Mais um aviso... Mais uma senha." e os títulos curtos em frase única.
