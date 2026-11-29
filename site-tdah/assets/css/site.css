@@ -225,3 +225,69 @@ textarea:focus,input:focus{outline:none;border-color:var(--accent);box-shadow:0 
 .marca-grande{margin-top:56px;padding-bottom:clamp(20px, 3vw, 40px)}
 .marca-grande img{width:min(1180px, 100% - 2*var(--gutter));height:auto;margin-inline:auto}
 @media (max-width:760px){.rodape-in{grid-template-columns:1fr}}
+
+/* ---------- movimento (Task 7) ---------- */
+main,footer,.topo{position:relative;z-index:1}
+.topo{position:fixed;z-index:50}
+
+/* ambiente: flocos muito suaves descendo devagar atrás de tudo */
+.ambiente{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.ambiente i{position:absolute;top:-3vh;left:var(--x);width:var(--s);height:var(--s);background:var(--c);opacity:var(--o);
+  animation:deriva var(--d) linear infinite;animation-delay:var(--dl)}
+@keyframes deriva{to{transform:translate3d(var(--dx),106vh,0) rotate(90deg)}}
+
+/* entradas: só com JS, uma vez, escalonadas; o escalonamento se aposenta em .idle */
+.js .reveal .part{opacity:0;transform:translateY(18px);transition:opacity .9s var(--ease-out),transform .9s var(--ease-out)}
+.js .reveal.in .part{opacity:1;transform:none}
+.js .reveal.in .part:nth-child(2){transition-delay:90ms}
+.js .reveal.in .part:nth-child(3){transition-delay:180ms}
+.js .reveal.in .part:nth-child(4){transition-delay:270ms}
+.js .reveal.in .part:nth-child(5){transition-delay:360ms}
+.js .reveal.in.idle .part:nth-child(n){transition-delay:0s}
+
+/* assinatura: letras que assentam (caem até o lugar e ganham tinta com o scroll) */
+.settle .w{display:inline-block;white-space:nowrap}
+.settle .c{display:inline-block;--kc:clamp(0, (var(--k, 1) - var(--th, 0)) * 2.6, 1);
+  opacity:calc(.14 + .86 * var(--kc));transform:translateY(calc((1 - var(--kc)) * -0.6em))}
+
+/* trilhas: linhas finas que se desenham com o scroll, quadradinhos nas curvas */
+.trilha{position:absolute;top:22px;left:50%;transform:translateX(-50%);width:min(1180px, 100% - 2*var(--gutter));height:auto;pointer-events:none}
+.trilha path{stroke:var(--line-strong);stroke-width:1;vector-effect:non-scaling-stroke;stroke-dasharray:1;stroke-dashoffset:0}
+.trilha .no{fill:var(--c);opacity:0;transition:opacity .6s var(--ease-out)}
+.trilha .no.aceso{opacity:1}
+@media (max-width:720px),(max-height:560px){.trilha{display:none}}
+
+/* frase ativa em #familiar */
+.frases li::after{content:"";position:absolute;left:.15em;top:calc(24px + .45em);width:9px;height:9px;background:var(--flake-orange);opacity:0;transition:opacity .6s var(--ease-out)}
+.frases li.ativa::after{opacity:1}
+.familiar.live .frases li.ativa::after{animation:sussurro 4.2s var(--ease-inout) infinite alternate;animation-delay:-1.2s}
+
+/* um elemento vivo por seção, em nível de sussurro, só na tela */
+@keyframes sussurro{from{opacity:.45}to{opacity:1}}
+.jeito.live .ico .dot{animation:sussurro 4.6s var(--ease-inout) infinite alternate;animation-delay:-2s}
+.cria.live .draw .hl{animation:sussurro 5.2s var(--ease-inout) infinite alternate;animation-delay:-1.6s}
+.como.live .passo::before{animation:sussurro 4.4s var(--ease-inout) infinite alternate}
+.como.live .passo:nth-child(2)::before{animation-delay:-1.1s}
+.como.live .passo:nth-child(3)::before{animation-delay:-2.2s}
+.como.live .passo:nth-child(4)::before{animation-delay:-3.3s}
+.perguntas h2{position:relative}
+.perguntas h2::after{content:"";display:block;width:9px;height:9px;margin-top:22px;background:var(--flake-plum);opacity:.6}
+.perguntas.live h2::after{animation:sussurro 4.8s var(--ease-inout) infinite alternate;animation-delay:-.8s}
+.contar.live .painel .kicker::before{animation:sussurro 4s var(--ease-inout) infinite alternate;animation-delay:-1.4s}
+.marca-grande{position:relative}
+.pixels{position:absolute;inset:0;pointer-events:none}
+.pixels i{position:absolute;left:var(--px);top:var(--py);width:6px;height:6px;background:var(--c);opacity:.5}
+.rodape.live .pixels i{animation:pixel var(--pd) var(--ease-inout) infinite alternate;animation-delay:var(--pl)}
+@keyframes pixel{from{transform:translate(0,0);opacity:.25}to{transform:translate(14px,-10px);opacity:.7}}
+
+/* aba escondida: tudo pausa (animation-play-state não é herdada, por isso o seletor universal) */
+body.paused *,body.paused *::before,body.paused *::after{animation-play-state:paused!important}
+
+/* movimento reduzido: estados finais, nada se mexe */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;transition-delay:0s!important;scroll-behavior:auto!important}
+  .js .reveal .part{opacity:1;transform:none}
+  .settle .c{opacity:1;transform:none}
+  .trilha .no{opacity:1}
+  .ambiente{display:none}
+}
