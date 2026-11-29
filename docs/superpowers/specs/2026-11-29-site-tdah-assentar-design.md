@@ -113,9 +113,9 @@ A escolha das fontes conta a mesma história do produto: feitas para quem lê de
 
 ### Sistema de legibilidade (adaptado para filmagem clara)
 
-A skill descreve texto claro sobre filmagem escura. Aqui é o inverso, e o desvio é deliberado: **texto azul-marinho sobre filmagem clara**, com véus claros (cor do `--canvas` em transparência) em vez de véus escuros. Mesmas quatro camadas: véu base global, véu por faixa que aprofunda com `--k`, sombra de texto clara em três camadas (desligada nos botões), e chip com fundo desfocado claro para rótulos pequenos. Auditoria do pior quadro: para texto escuro o pior pixel é o **mais escuro** sob o texto, com o véu aplicado; mínimo 3.5:1 em cada faixa.
+A skill descreve texto claro sobre filmagem escura. Aqui é o inverso, e o desvio é deliberado: **texto azul-marinho sobre filmagem clara**, com véus claros (cor do `--canvas` em transparência) em vez de véus escuros. Mesmas quatro camadas: véu base global, véu por faixa que aprofunda com `--k`, sombra de texto clara em três camadas (desligada nos botões), e chip com fundo desfocado claro para rótulos pequenos. Auditoria do pior quadro: para texto escuro o pior pixel é o **mais escuro** sob o texto, com o véu aplicado; mínimo 3.5:1 em cada faixa. Resultado em 29/11/2026 (capturas reais com os glifos escondidos, caixas justas em cada palavra e linha): pior contraste 4,03:1 (faixa 3, subtítulo); véu por faixa com pico de 0,82 e fade até zero na borda (`closest-side`).
 
-## 9. Mapa de faixas do hero (400vh; intervalos são pontos de partida, validados pelo teste de flick)
+## 9. Mapa de faixas do hero (520vh, validado pelo teste de flick em 29/11/2026: cada faixa fica cheia por 5 a 6 flicks de 120 px e nenhuma é pulada a 360 px)
 
 | Faixa | Intervalo | Momento da filmagem | Texto (ao pé da letra) | Entrada |
 |---|---|---|---|---|

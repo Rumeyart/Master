@@ -318,10 +318,10 @@ body.paused *,body.paused *::before,body.paused *::after{animation-play-state:pa
 :root{--tshadow:0 1px 2px rgba(235,240,246,.95),0 3px 12px rgba(235,240,246,.8),0 10px 44px rgba(235,240,246,.75)}
 .band{position:absolute;z-index:2;isolation:isolate;opacity:0;visibility:hidden;--k:0;
   left:max(var(--gutter), (100% - 1180px) / 2);top:30%;width:min(560px, 46vw);text-shadow:var(--tshadow)}
-.band::before{content:"";position:absolute;inset:-22% -16%;z-index:-1;pointer-events:none;opacity:calc(.25 + .75 * var(--k));
-  background:radial-gradient(ellipse 74% 62% at 50% 50%, rgba(235,240,246,.66) 0%, rgba(235,240,246,.44) 46%, rgba(235,240,246,0) 76%)}
+.band::before{content:"";position:absolute;inset:-38% -26%;z-index:-1;pointer-events:none;opacity:calc(.25 + .75 * var(--k));
+  background:radial-gradient(closest-side ellipse at 50% 52%, rgba(235,240,246,.82) 0%, rgba(235,240,246,.7) 56%, rgba(235,240,246,.3) 80%, rgba(235,240,246,0) 100%)}
 .band.b4{left:50%;top:16%;width:min(920px, 90vw);transform:translateX(-50%);text-align:center}
-.band.b4::before{background:radial-gradient(ellipse 70% 64% at 50% 46%, rgba(235,240,246,.7) 0%, rgba(235,240,246,.46) 46%, rgba(235,240,246,0) 76%)}
+.band.b4::before{background:radial-gradient(closest-side ellipse at 50% 48%, rgba(235,240,246,.74) 0%, rgba(235,240,246,.56) 56%, rgba(235,240,246,.22) 80%, rgba(235,240,246,0) 100%)}
 .band .btn{text-shadow:none}
 .band .chip{display:inline-block;margin-bottom:22px;padding:8px 12px;border-radius:10px;background:rgba(246,248,251,.6);
   backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(210,217,228,.7);
