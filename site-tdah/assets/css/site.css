@@ -260,8 +260,9 @@ main,footer,.topo{position:relative;z-index:1}
 
 /* assinatura: letras que assentam (caem até o lugar e ganham tinta com o scroll) */
 .settle .w{display:inline-block;white-space:nowrap}
-.settle .c{display:inline-block;--kc:clamp(0, (var(--k, 1) - var(--th, 0)) * 2.6, 1);
-  opacity:calc(.14 + .86 * var(--kc));transform:translateY(calc((1 - var(--kc)) * -0.6em))}
+.settle .c{display:inline-block;--kc:clamp(0, (var(--k, 1) - var(--th, 0)) * 1.8, 1);
+  --ke:calc(var(--kc) * var(--kc) * (3 - 2 * var(--kc)));
+  opacity:calc(.14 + .86 * var(--ke));transform:translateY(calc((1 - var(--ke)) * -0.28em))}
 
 /* trilhas: linhas finas que se desenham com o scroll, quadradinhos nas curvas */
 .trilha{position:absolute;top:22px;left:50%;transform:translateX(-50%);width:min(1180px, 100% - 2*var(--gutter));height:auto;pointer-events:none}

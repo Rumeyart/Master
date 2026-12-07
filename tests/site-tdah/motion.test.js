@@ -31,13 +31,13 @@ describe('movimento da página', () => {
     const s = await openPage();
     try {
       const sel = '#t-familiar';
-      await s.page.waitForTimeout(300);
+      await s.page.waitForTimeout(900);
       assert.equal(await kDe(s.page, sel), 0);
       await scrollTo(s.page, await posTitulo(s.page, sel, 0.4));
-      await s.page.waitForTimeout(300);
+      await s.page.waitForTimeout(900);
       assert.equal(await kDe(s.page, sel), 1);
       await scrollTo(s.page, 0);
-      await s.page.waitForTimeout(300);
+      await s.page.waitForTimeout(900);
       assert.equal(await kDe(s.page, sel), 0);
       assert.equal(await s.page.locator(`${sel} .sr-only`).textContent(), 'Não é falta de força de vontade.');
     } finally { await s.close(); }
@@ -83,7 +83,7 @@ describe('movimento da página', () => {
       }));
       assert.deepEqual(fixo, { k: 1, trilha: 0, cria: '1' });
       await s.page.emulateMedia({ reducedMotion: 'no-preference' });
-      await s.page.waitForTimeout(300);
+      await s.page.waitForTimeout(900);
       assert.equal(await kDe(s.page, '#t-familiar'), 0);
     } finally { await s.close(); }
   });
@@ -92,13 +92,35 @@ describe('movimento da página', () => {
     const s = await openPage();
     try {
       const sel = '.frases li:nth-child(3)';
-      await s.page.waitForTimeout(300);
+      await s.page.waitForTimeout(900);
       assert.equal(await kDe(s.page, sel), 0);
       await scrollTo(s.page, await posTitulo(s.page, sel, 0.4));
-      await s.page.waitForTimeout(300);
+      await s.page.waitForTimeout(900);
       assert.equal(await kDe(s.page, sel), 1);
       assert.equal(await s.page.locator(`${sel} .sr-only`).textContent(), 'Cinco apps. Cinco jeitos de pensar.');
       assert.ok(await s.page.locator(`${sel} .c`).count() > 20);
+    } finally { await s.close(); }
+  });
+
+  it('o destaque das letras desliza até o lugar, sem pular junto com a roda do mouse', async () => {
+    const s = await openPage();
+    try {
+      const sel = '#t-familiar';
+      await s.page.waitForTimeout(400);
+      assert.equal(await kDe(s.page, sel), 0);
+      const y = await posTitulo(s.page, sel, 0.4);
+      // pula a rolagem de uma vez e registra o --k a cada quadro por 1,5 s
+      const valores = await s.page.evaluate(([alvoY, q]) => new Promise(ok => {
+        const el = document.querySelector(q), vals = [], t0 = performance.now();
+        window.scrollTo({ top: alvoY, behavior: 'instant' });
+        (function amostra() {
+          vals.push(parseFloat(el.style.getPropertyValue('--k') || '0'));
+          if (performance.now() - t0 < 1500) requestAnimationFrame(amostra); else ok(vals);
+        })();
+      }), [y, sel]);
+      const intermediarios = valores.filter(v => v > 0.02 && v < 0.98);
+      assert.ok(intermediarios.length >= 3, `valores no caminho: ${intermediarios.length} (${valores.slice(0, 12).join(', ')})`);
+      assert.equal(valores[valores.length - 1], 1);
     } finally { await s.close(); }
   });
 });

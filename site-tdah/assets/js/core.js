@@ -39,7 +39,8 @@
         var c = document.createElement('span');
         c.className = 'c';
         c.textContent = ch;
-        c.style.setProperty('--th', ((i / total) * 0.5 + r() * 0.08).toFixed(3));
+        /* limiar de cada letra: até 0.44, para todas terminarem em k = 1 com a curva de 1.8 */
+        c.style.setProperty('--th', ((i / total) * 0.38 + r() * 0.06).toFixed(3));
         if (opts.jitter) {
           c.style.setProperty('--jx', ((r() - 0.5) * 80).toFixed(1) + 'px');
           c.style.setProperty('--jy', ((r() - 0.5) * 60).toFixed(1) + 'px');
