@@ -1,8 +1,12 @@
 'use strict';
-// Task 8: o momento interativo "Segure para assentar".
+// Task 8, refeita pelo comentário do Caio (07/12/2026): folhas voando em volta de uma raposa
+// (a pessoa), legenda que muda ao segurar, e no fim a tela de um app com metas e bem-estar.
 const { describe, it } = require('node:test');
 const assert = require('node:assert/strict');
 const { openPage } = require('./_harness');
+
+const LEG_A = 'Esses são os seus assuntos, compromissos e tarefas.';
+const LEG_B = 'Nós escutamos, planejamos e criamos o seu app, do seu jeito.';
 
 async function abrir(opts) {
   const s = await openPage(opts);
@@ -12,8 +16,10 @@ async function abrir(opts) {
 }
 const estado = page => page.evaluate(() => {
   const r = document.querySelector('#assente');
+  const op = q => parseFloat(getComputedStyle(r.querySelector(q)).opacity);
   return { done: r.classList.contains('done'), p: parseFloat(r.dataset.progress || '0'),
-    hoje: getComputedStyle(r.querySelector('.hoje')).opacity, leg: getComputedStyle(r.querySelector('.hold-leg')).opacity };
+    app: op('.app'), appOculto: r.querySelector('.app').getAttribute('aria-hidden'), legA: op('.leg-a'), legB: op('.leg-b'),
+    raposa: op('.raposa'), voz: r.querySelector('#hold-voz').textContent.trim() };
 });
 async function segurarMouse(page, ms) {
   const b = await page.locator('#assente .hold-btn').boundingBox();
@@ -26,21 +32,28 @@ async function segurarMouse(page, ms) {
 }
 
 describe('Segure para assentar', () => {
-  it('começa armado, com o cartão Hoje escondido', async () => {
+  it('começa com a raposa, as folhas e a primeira legenda; o app ainda escondido', async () => {
     const s = await abrir();
     try {
       const e = await estado(s.page);
-      assert.deepEqual({ done: e.done, p: e.p, hoje: e.hoje }, { done: false, p: 0, hoje: '0' });
+      assert.deepEqual({ done: e.done, p: e.p, app: e.app, appOculto: e.appOculto, legA: e.legA, legB: e.legB, raposa: e.raposa },
+        { done: false, p: 0, app: 0, appOculto: 'true', legA: 1, legB: 0, raposa: 1 });
+      assert.equal((await s.page.textContent('#assente .leg-a')).replace(/\s+/g, ' ').trim(), LEG_A);
     } finally { await s.close(); }
   });
 
-  it('segurar até o fim acende o cartão Hoje e depois a legenda', async () => {
+  it('segurar troca a legenda e termina na tela do app com metas e bem-estar', async () => {
     const s = await abrir();
     try {
       await segurarMouse(s.page, 2000);
       await s.page.waitForTimeout(1400);
       const e = await estado(s.page);
-      assert.deepEqual({ done: e.done, hoje: e.hoje, leg: e.leg }, { done: true, hoje: '1', leg: '1' });
+      assert.deepEqual({ done: e.done, app: e.app, appOculto: e.appOculto, legA: e.legA, legB: e.legB },
+        { done: true, app: 1, appOculto: null, legA: 0, legB: 1 });
+      assert.equal(e.voz, LEG_B);
+      for (const t of ['Sua semana', 'Metas batidas', 'Índice de bem-estar', 'Tempo de qualidade', 'Facilidade']) {
+        assert.equal(await s.page.isVisible(`#assente .app :text("${t}")`), true, t);
+      }
     } finally { await s.close(); }
   });
 
@@ -66,12 +79,11 @@ describe('Segure para assentar', () => {
     } finally { await s.close(); }
   });
 
-  it('com movimento reduzido já carrega assentado e sem o botão', async () => {
+  it('com movimento reduzido já carrega no app, com a segunda legenda e sem o botão', async () => {
     const s = await abrir({ reducedMotion: 'reduce' });
     try {
       const e = await estado(s.page);
-      assert.equal(e.done, true);
-      assert.equal(e.hoje, '1');
+      assert.deepEqual({ done: e.done, app: e.app, appOculto: e.appOculto, legB: e.legB }, { done: true, app: 1, appOculto: null, legB: 1 });
       assert.equal(await s.page.isVisible('#assente .hold-btn'), false);
     } finally { await s.close(); }
   });

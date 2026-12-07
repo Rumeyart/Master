@@ -132,20 +132,23 @@
     <div class="wrap assente-in">
       <p class="kicker">Experimente</p>
       <h2 id="t-assente" class="settle">Segure para assentar.</h2>
-      <div class="fone" aria-hidden="true">
-        <canvas class="fone-tela" width="300" height="560"></canvas>
-        <div class="hoje">
-          <p class="hoje-t">Hoje · 3 coisas</p>
-          <ul>
-            <li>Responder a Ana</li>
-            <li>Enviar a proposta</li>
-            <li>Buscar as crianças às 17h</li>
+      <div class="fone">
+        <canvas class="fone-tela" width="300" height="560" aria-hidden="true"></canvas>
+        <div class="app" aria-hidden="true" tabindex="-1">
+          <div class="app-topo"><span class="app-avatar"></span><div><p class="app-ola">Sua semana</p><p class="app-sub">Do seu jeito</p></div></div>
+          <ul class="app-metricas">
+            <li><div class="m-linha"><span class="m-nome">Metas batidas</span><span class="m-valor">4 de 5</span></div><span class="barra" style="--v:.8"></span></li>
+            <li><div class="m-linha"><span class="m-nome">Índice de bem-estar</span><span class="m-valor">Elevado</span></div><span class="barra" style="--v:.88"></span></li>
+            <li><div class="m-linha"><span class="m-nome">Tempo de qualidade</span><span class="m-valor">+5 h livres</span></div><span class="barra" style="--v:.7"></span></li>
+            <li><div class="m-linha"><span class="m-nome">Facilidade</span><span class="m-valor">Tudo num lugar</span></div><span class="barra" style="--v:.92"></span></li>
           </ul>
         </div>
+        <div class="raposa" aria-hidden="true"><svg viewBox="0 0 100 100" focusable="false"><circle cx="50" cy="52" r="46" fill="#F6F8FB" stroke="#D2D9E4" stroke-width="2"/><path d="M50 86C31 86 19 72 18 54L14 20 34 35C39 33 45 32 50 32 55 32 61 33 66 35L86 20 82 54C81 72 69 86 50 86Z" fill="#E0703A"/><path d="M19 26 31 37 21 45Z M81 26 69 37 79 45Z" fill="#7A4466"/><path d="M50 86C40 86 31 79 27 68 35 70 43 66 50 59 57 66 65 70 73 68 69 79 60 86 50 86Z" fill="#F6F8FB"/><ellipse cx="38" cy="54" rx="3.4" ry="4.2" fill="#17203A"/><ellipse cx="62" cy="54" rx="3.4" ry="4.2" fill="#17203A"/><circle cx="39.2" cy="52.4" r="1.1" fill="#F6F8FB"/><circle cx="63.2" cy="52.4" r="1.1" fill="#F6F8FB"/><path d="M46 66Q50 63 54 66Q50 70.5 46 66Z" fill="#17203A"/></svg></div>
       </div>
+      <p class="hold-leg" aria-hidden="true"><span class="leg-a">Esses são os seus assuntos, compromissos e tarefas.</span><span class="leg-b">Nós escutamos, planejamos e criamos o <em>seu</em> app, do <em>seu</em> jeito.</span></p>
+      <p id="hold-voz" class="sr-only" aria-live="polite">Esses são os seus assuntos, compromissos e tarefas.</p>
       <button class="btn btn-acc hold-btn" type="button" aria-describedby="hold-dica">Segure aqui</button>
-      <p id="hold-dica" class="sr-only">Mantenha o botão pressionado, ou segure a barra de espaço, até os flocos assentarem.</p>
-      <p class="hold-leg">Uma ferramenta feita para você abre assim: só o que é de hoje.</p>
+      <p id="hold-dica" class="sr-only">Mantenha o botão pressionado, ou segure a barra de espaço, até as folhas se organizarem.</p>
     </div>
   </section>
 

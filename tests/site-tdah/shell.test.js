@@ -34,8 +34,9 @@ const REQUIRED_COPY = [
   'O tempo à vista.', 'Prazo aparece como "faltam 2 dias", e não só como uma data perdida no calendário.',
   'Tudo num lugar só.', 'O que hoje está em cinco apps e num caderno vira uma ferramenta, com os nomes que você já usa.',
   // §11.3
-  'Experimente', 'Segure para assentar.', 'Segure aqui', 'Hoje · 3 coisas', 'Responder a Ana', 'Enviar a proposta',
-  'Buscar as crianças às 17h', 'Uma ferramenta feita para você abre assim: só o que é de hoje.',
+  'Experimente', 'Segure para assentar.', 'Segure aqui',
+  'Esses são os seus assuntos, compromissos e tarefas.', 'Nós escutamos, planejamos e criamos o seu app, do seu jeito.',
+  'Sua semana', 'Metas batidas', 'Índice de bem-estar', 'Tempo de qualidade', 'Facilidade',
   // §11.4
   'O que a gente cria', 'Do jeito que a sua rotina já funciona.', 'Apps',
   'Seu dia num app com as suas cores e os seus nomes. Abre e mostra só o que é de hoje.', 'Sistemas',
@@ -74,7 +75,9 @@ const REQUIRED_COPY = [
   'WhatsApp +55 11 99023-4473', '© 2026 Rumëyart Criação', 'O vídeo e as imagens de fundo foram gerados com IA.'
 ];
 // Tirado a pedido do Caio (comentário na prévia, 07/12/2026): a pergunta ficou sem contexto.
-const REMOVED_COPY = ['Preciso ter diagnóstico de TDAH?', 'Não. Se a sua cabeça funciona de um jeito que os apps prontos não acompanham'];
+const REMOVED_COPY = ['Preciso ter diagnóstico de TDAH?', 'Não. Se a sua cabeça funciona de um jeito que os apps prontos não acompanham',
+  // trocados pela nova história do Segure para assentar (comentário do Caio, 07/12/2026)
+  'Hoje · 3 coisas', 'Responder a Ana', 'Buscar as crianças às 17h', 'Uma ferramenta feita para você abre assim'];
 const REQUIRED_PLACEHOLDERS = [
   'Ex.: Atendo clientes pelo WhatsApp, anoto os pedidos num caderno e sempre esqueço de cobrar alguém.',
   'Seu nome', '(11) 9 9999-9999'

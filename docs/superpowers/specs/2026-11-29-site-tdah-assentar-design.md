@@ -159,12 +159,14 @@ Sobre o quadro final do vídeo:
   5. "Tudo num lugar só." / "O que hoje está em cinco apps e num caderno vira uma ferramenta, com os nomes que você já usa."
 
 ### 11.3 Segure para assentar (`#assente`) · esqueleto: palco central de largura cheia · o momento interativo
+Refeito em 07/12/2026 a partir de um comentário do Caio na prévia.
 - Rótulo: "Experimente"
 - Título: "Segure para assentar."
-- Uma tela no formato de celular cheia de flocos girando (canvas, cores do símbolo). Botão "Segure aqui" (mouse, toque, ou espaço e Enter no teclado).
-- Segurando: os flocos desaceleram e assentam; o progresso cresce. Soltar cedo: o progresso desce suave e os flocos voltam a girar devagar, nunca estalam para zero.
-- Completo: dentro da tela aparece o cartão "Hoje · 3 coisas" com "Responder a Ana", "Enviar a proposta" e "Buscar as crianças às 17h". Depois acende a legenda: "Uma ferramenta feita para você abre assim: só o que é de hoje."
-- Movimento reduzido: estado final direto, sem segurar.
+- Uma tela no formato de celular. Antes de segurar: folhas nas cores do símbolo voam em volta de uma raposa desenhada em vetor, que representa a pessoa. Legenda: "Esses são os seus assuntos, compromissos e tarefas."
+- Botão "Segure aqui" (mouse, toque, ou espaço e Enter no teclado). Segurando: as folhas se organizam em fileiras exatamente onde ficam as barras do app, a raposa sobe até o lugar do avatar, e a legenda troca com suavidade para "Nós escutamos, planejamos e criamos o seu app, do seu jeito." ("seu" em destaque de cor, no lugar das maiúsculas do comentário). Soltar cedo: o progresso desce suave.
+- Completo: a tela do app "Sua semana" / "Do seu jeito", com a raposa de avatar e quatro barras que se enchem: "Metas batidas" (4 de 5), "Índice de bem-estar" (Elevado), "Tempo de qualidade" (+5 h livres) e "Facilidade" (Tudo num lugar). Os números são de exemplo, de uma tela ilustrativa.
+- Leitor de tela: a legenda que vale é anunciada numa região viva; a tela do app fica legível depois de completar.
+- Movimento reduzido: estado final direto (app, raposa no avatar, segunda legenda), sem botão.
 
 ### 11.4 O que a gente cria (`#cria`) · esqueleto: três faixas horizontais largas, desenho SVG de um lado e texto do outro, alternando
 - Rótulo: "O que a gente cria"
