@@ -227,7 +227,7 @@ Refeito em 07/12/2026 a partir de um comentário do Caio na prévia.
 ## 12. Camada vetorial e ambiente
 
 - **Trilhas:** linhas de 1px com curvas em ângulo reto e quadradinhos de 6px nas cores do símbolo, ligando seções e se desenhando no scroll (`stroke-dashoffset`).
-- **Ícones de traço** para os cinco princípios e **desenhos de traço** para os três itens de "O que a gente cria", todos feitos à mão em SVG, mesma espessura.
+- **Ilustrações detalhadas** (refeitas em 07/12/2026 a pedido do Caio: "seja detalhista para que tudo seja muito bem acabado nos mínimos detalhes"): os três itens de "O que a gente cria" viram cenas em vetor com camadas preenchidas, sombras suaves e detalhes de interface (Apps: celular com a raposa no cabeçalho, anel de progresso, tarefas, barra de abas, lembrete e calendário flutuando; Sistemas: painel com menu lateral, indicadores com mini gráficos, colunas de pedidos e um cartão sendo arrastado; Documentos inteligentes: ficha do cliente preenchendo sozinha os campos do documento, assinatura e selo). Os cinco ícones dos princípios ganham duas camadas (preenchimento claro e traço) e ficam em placas suaves. Tudo feito à mão em SVG, nas cores da marca.
 - **Ambiente fixo:** camada de fundo com poucos flocos muito suaves descendo devagar, ciclo de 60 s ou mais, parada fora da tela e em aba escondida.
 - **Movimento reduzido:** linhas já desenhadas, letras já assentadas, interação já completa, ambiente parado.
 
