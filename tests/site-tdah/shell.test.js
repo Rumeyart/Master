@@ -52,8 +52,6 @@ const REQUIRED_COPY = [
   'Antes de você perguntar.',
   'Já tentei vários apps e larguei todos. Por que esse seria diferente?',
   'Porque ele nasce da sua rotina, e não o contrário. Você testa as telas antes de tudo ficar pronto, e o que não encaixar a gente muda.',
-  'Preciso ter diagnóstico de TDAH?',
-  'Não. Se a sua cabeça funciona de um jeito que os apps prontos não acompanham, este lugar é para você.',
   'Vou ter que aprender a mexer num sistema complicado?',
   'Não. A ferramenta usa as suas palavras e mostra pouca coisa por vez. Se precisar de manual, a gente errou.',
   'Quanto custa?',
@@ -75,6 +73,8 @@ const REQUIRED_COPY = [
   'Apps, sistemas e documentos sob medida para quem tem TDAH e para quem empreende.',
   'WhatsApp +55 11 99023-4473', '© 2026 Rumëyart Criação', 'O vídeo e as imagens de fundo foram gerados com IA.'
 ];
+// Tirado a pedido do Caio (comentário na prévia, 07/12/2026): a pergunta ficou sem contexto.
+const REMOVED_COPY = ['Preciso ter diagnóstico de TDAH?', 'Não. Se a sua cabeça funciona de um jeito que os apps prontos não acompanham'];
 const REQUIRED_PLACEHOLDERS = [
   'Ex.: Atendo clientes pelo WhatsApp, anoto os pedidos num caderno e sempre esqueço de cobrar alguém.',
   'Seu nome', '(11) 9 9999-9999'
@@ -100,6 +100,7 @@ for (const vp of [{ width: 1280, height: 800 }, { width: 375, height: 812 }]) {
       const text = await s.page.evaluate(() => document.body.textContent.replace(/\s+/g, ' '));
       const missing = REQUIRED_COPY.filter(line => !text.includes(line));
       assert.deepEqual(missing, []);
+      assert.deepEqual(REMOVED_COPY.filter(line => text.includes(line)), []);
       for (const ph of REQUIRED_PLACEHOLDERS) {
         assert.equal(await s.page.locator(`[placeholder="${ph}"]`).count(), 1, `placeholder: ${ph}`);
       }

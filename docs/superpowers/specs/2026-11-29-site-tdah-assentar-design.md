@@ -186,13 +186,13 @@ Sobre o quadro final do vídeo:
 
 ### 11.6 Perguntas (`#perguntas`) · esqueleto: título à esquerda, sanfona à direita
 - Título: "Antes de você perguntar."
+- Em 07/12/2026 o Caio pediu, num comentário na prévia, para tirar a pergunta sobre diagnóstico de TDAH: ela ficou estranha e sem contexto. A seção fica com cinco perguntas.
 - Perguntas e respostas:
   1. "Já tentei vários apps e larguei todos. Por que esse seria diferente?" / "Porque ele nasce da sua rotina, e não o contrário. Você testa as telas antes de tudo ficar pronto, e o que não encaixar a gente muda."
-  2. "Preciso ter diagnóstico de TDAH?" / "Não. Se a sua cabeça funciona de um jeito que os apps prontos não acompanham, este lugar é para você."
-  3. "Vou ter que aprender a mexer num sistema complicado?" / "Não. A ferramenta usa as suas palavras e mostra pouca coisa por vez. Se precisar de manual, a gente errou."
-  4. "Quanto custa?" / "Depende do tamanho do que você precisa. Depois da primeira conversa você recebe uma proposta com escopo, prazo e valor. Nada começa sem a sua aprovação."
-  5. "Meus dados ficam seguros?" / "Cada pessoa entra com o próprio login e vê só o que é dela. Os dados ficam num banco com regras de acesso e cópia de segurança diária."
-  6. "Funciona no celular?" / "Funciona no celular e no computador, e instala na tela inicial como qualquer app."
+  2. "Vou ter que aprender a mexer num sistema complicado?" / "Não. A ferramenta usa as suas palavras e mostra pouca coisa por vez. Se precisar de manual, a gente errou."
+  3. "Quanto custa?" / "Depende do tamanho do que você precisa. Depois da primeira conversa você recebe uma proposta com escopo, prazo e valor. Nada começa sem a sua aprovação."
+  4. "Meus dados ficam seguros?" / "Cada pessoa entra com o próprio login e vê só o que é dela. Os dados ficam num banco com regras de acesso e cópia de segurança diária."
+  5. "Funciona no celular?" / "Funciona no celular e no computador, e instala na tela inicial como qualquer app."
 
 ### 11.7 Conta como é o seu dia (`#contar`) · esqueleto: quadro final do vídeo de fundo em largura cheia, painel central · a ÚNICA chamada para ação
 - Rótulo: "Leva uns 2 minutos"
