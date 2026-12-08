@@ -67,10 +67,16 @@ async function openPage({
       return route.fulfill({ status: crm.status || 200, body: crm.body || '', contentType: 'application/json' });
     });
   }
-  if (blockVideo) await page.route('**/hero-scrub.mp4', r => r.abort('failed'));
+  if (blockVideo) await page.route('**/hero-loop*.mp4', r => r.abort('failed'));
   await page.goto(server.url + pathName, { waitUntil: 'load' });
   const close = async () => { await browser.close(); await server.close(); };
   return { browser, context, page, requests, consoleErrors, crmCalls, server, close };
 }
 
-module.exports = { REPO, ROOT, ROOT_DIR, startServer, openPage, sleep };
+// No Windows, python3 aponta para outro interpretador; python é o que tem o Pillow.
+const PY = process.platform === 'win32' ? 'python' : 'python3';
+// -E -P protege como -I (ignora variáveis de ambiente e não carrega código da pasta do script),
+// mas mantém o Pillow instalado só para o usuário, como neste Windows.
+const PY_FLAGS = ['-E', '-P'];
+
+module.exports = { REPO, ROOT, ROOT_DIR, PY, PY_FLAGS, startServer, openPage, sleep };

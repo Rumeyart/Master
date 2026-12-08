@@ -33,8 +33,8 @@ describe('movimento da página', () => {
       const sel = '#t-familiar';
       await s.page.waitForTimeout(900);
       assert.equal(await kDe(s.page, sel), 0);
-      await scrollTo(s.page, await posTitulo(s.page, sel, 0.4));
-      await s.page.waitForTimeout(900);
+      await scrollTo(s.page, await posTitulo(s.page, sel, 0.38));
+      await s.page.waitForFunction(q => document.querySelector(q).style.getPropertyValue('--k') === '1.000', sel, { timeout: 3000 }).catch(() => {});
       assert.equal(await kDe(s.page, sel), 1);
       await scrollTo(s.page, 0);
       await s.page.waitForTimeout(900);
@@ -94,8 +94,8 @@ describe('movimento da página', () => {
       const sel = '.frases li:nth-child(3)';
       await s.page.waitForTimeout(900);
       assert.equal(await kDe(s.page, sel), 0);
-      await scrollTo(s.page, await posTitulo(s.page, sel, 0.4));
-      await s.page.waitForTimeout(900);
+      await scrollTo(s.page, await posTitulo(s.page, sel, 0.38));
+      await s.page.waitForFunction(q => document.querySelector(q).style.getPropertyValue('--k') === '1.000', sel, { timeout: 3000 }).catch(() => {});
       assert.equal(await kDe(s.page, sel), 1);
       assert.equal(await s.page.locator(`${sel} .sr-only`).textContent(), 'Cinco apps. Cinco jeitos de pensar.');
       assert.ok(await s.page.locator(`${sel} .c`).count() > 20);

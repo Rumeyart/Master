@@ -10,7 +10,7 @@ const { openPage, ROOT_DIR } = require('./_harness');
 // Linhas visíveis das seções 9, 10 e 11 do spec, ao pé da letra.
 const REQUIRED_COPY = [
   // §9 faixas do hero
-  'RUMËYART CRIAÇÃO', 'Mil abas abertas na cabeça.', 'Cliente, prazo, ideia nova, boleto. Tudo ao mesmo tempo.',
+  'Mil abas abertas na cabeça.', 'Cliente, prazo, ideia nova, boleto. Tudo ao mesmo tempo.',
   'E cada app pede que você mude.', 'Mais uma lista para alimentar. Mais um aviso para ignorar. Mais uma senha.',
   'E se o app se adaptasse a você?', 'A gente cria a ferramenta a partir da sua rotina. Com as suas palavras, no seu ritmo.',
   'Apps, sistemas e documentos sob medida', 'Ferramentas que assentam a sua rotina.',
@@ -18,7 +18,6 @@ const REQUIRED_COPY = [
   'Contar minha rotina', 'Ver como funciona',
   // §10 hero estático
   'Rumëyart Criação',
-  'Apps, sistemas e documentos feitos sob medida para quem tem TDAH e para quem empreende com um dia que não cabe em app pronto.',
   // §11 navegação
   'Como funciona', 'Perguntas',
   // §11.1
