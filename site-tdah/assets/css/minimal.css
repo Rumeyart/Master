@@ -31,6 +31,10 @@ a{color:inherit}
 body::before{content:"";position:fixed;top:50%;left:50%;width:150vmax;height:150vmax;margin:-75vmax 0 0 -75vmax;z-index:-2;pointer-events:none;background:#000 url(../img/ceu-estrelado.jpg) center/cover no-repeat;animation:gira 360s linear infinite;will-change:transform}
 html{overflow-x:hidden}
 @keyframes gira{to{transform:rotate(360deg)}}
+/* céu em 3D (estrelas.js): as estrelas ficam entre a foto e as linhas; a foto apaga um pouco e vira o fundo distante */
+.estrelas{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+body::before{transition:opacity 1.2s}
+html.gl body::before{opacity:.5}
 .fundo{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
 .folha{animation:boia 24s ease-in-out infinite alternate}
 .f2{animation-duration:30s}.f3{animation-duration:27s}

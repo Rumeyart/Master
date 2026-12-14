@@ -47,11 +47,12 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function openPage({
   viewport = { width: 1280, height: 800 }, isMobile = false, hasTouch = false,
   reducedMotion = 'no-preference', blockVideo = false,
-  crm = { status: 200, body: '777' }, pathName = '/', deviceScaleFactor = 1, js = true
+  crm = { status: 200, body: '777' }, pathName = '/', deviceScaleFactor = 1, js = true, init = null
 } = {}) {
   const server = await startServer();
   const browser = await chromium.launch();
   const context = await browser.newContext({ viewport, isMobile, hasTouch, reducedMotion, deviceScaleFactor, javaScriptEnabled: js });
+  if (init) await context.addInitScript(init);
   const page = await context.newPage();
   const requests = [];
   const consoleErrors = [];
