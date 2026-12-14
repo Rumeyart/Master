@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const { execFileSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
-const { openPage, ROOT_DIR } = require('./_harness');
+const { ROOT_DIR } = require('./_harness');
 
 const A = f => path.join(ROOT_DIR, 'assets', f);
 const probe = (args) => execFileSync('ffprobe', ['-v', 'error', ...args], { encoding: 'utf8' }).trim();
@@ -40,16 +40,10 @@ describe('arquivos de mídia', () => {
   });
 });
 
-describe('mídia ligada à página', () => {
-  it('no computador, o fundo do formulário só baixa perto de #contar', async () => {
-    const s = await openPage();
-    try {
-      await s.page.waitForTimeout(400);
-      assert.equal(s.requests.filter(u => u.includes('hero-ending.jpg')).length, 0);
-      await s.page.evaluate(() => document.querySelector('#contar').scrollIntoView({ behavior: 'instant' }));
-      await s.page.waitForTimeout(600);
-      const bg = await s.page.evaluate(() => getComputedStyle(document.querySelector('.contar-bg')).backgroundImage);
-      assert.match(bg, /hero-ending\.jpg/);
-    } finally { await s.close(); }
+describe('céu estrelado do fundo', () => {
+  it('existe e tem até 400 KB', () => {
+    const f = A('img/ceu-estrelado.jpg');
+    assert.ok(fs.existsSync(f), 'ceu-estrelado.jpg existe');
+    assert.ok(fs.statSync(f).size <= 400e3, `tamanho ${fs.statSync(f).size}`);
   });
 });

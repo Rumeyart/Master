@@ -22,7 +22,7 @@ async function medirTela(s, nome) {
     const rr = r => [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)];
     const rgb = el => getComputedStyle(el).color.match(/\d+/g).slice(0, 3).map(Number);
     const linhas = el => { const r = document.createRange(); r.selectNodeContents(el); return [...r.getClientRects()].map(rr); };
-    const l = document.querySelector('.hero-txt .hs-l'), t = document.querySelector('.hero-txt .hs-t');
+    const l = document.querySelector('.hero .lede'), t = document.querySelector('.hero h1');
     return { l: linhas(l), t: linhas(t), cl: rgb(l), ct: rgb(t) };
   });
   await s.page.evaluate(() => document.documentElement.classList.add('audit-hide'));
@@ -38,7 +38,7 @@ describe('contraste do texto do topo', () => {
     it(`${nome}: subtítulo 4.5:1 e título 3:1 no pior pixel em todo o vai e volta`, async () => {
       const s = await openPage(opts);
       try {
-        await s.page.addStyleTag({ content: '.audit-hide .hs-in > *{visibility:hidden!important}' });
+        await s.page.addStyleTag({ content: '.audit-hide .hero-txt > *{visibility:hidden!important}' });
         if (tempos[0] !== null) {
           await s.page.waitForFunction(() => document.querySelector('#hero-video').readyState >= 2, null, { timeout: 15000 });
           // o servidor de teste não aceita Range de propósito; com o vídeo inteiro na memória dá para pular entre momentos

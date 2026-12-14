@@ -25,6 +25,8 @@ describe('vídeo do topo em câmera lenta', () => {
     const s = await openPage({ viewport: DESK });
     try {
       await tocando(s.page);
+      // o vídeo entra com esmaecimento de 1,6 s
+      await s.page.waitForFunction(() => parseFloat(getComputedStyle(document.querySelector('#hero-video')).opacity) > 0.5, null, { timeout: 5000 });
       const v = await video(s.page);
       assert.match(v.src, /hero-loop\.mp4$/);
       assert.deepEqual({ loop: v.loop, muted: v.muted, ready: v.ready, visivel: v.visivel }, { loop: true, muted: true, ready: true, visivel: true });
@@ -38,7 +40,6 @@ describe('vídeo do topo em câmera lenta', () => {
       await tocando(s.page);
       const altura = await s.page.evaluate(() => document.querySelector('#hero').offsetHeight);
       assert.ok(altura <= DESK.height * 1.05, `altura do topo ${altura}`);
-      assert.equal(await s.page.evaluate(() => document.querySelectorAll('.band').length), 0);
     } finally { await s.close(); }
   });
 
@@ -58,7 +59,7 @@ describe('vídeo do topo em câmera lenta', () => {
       assert.equal(s.requests.filter(u => /hero-loop/.test(u)).length, 0);
       assert.equal((await video(s.page)).visivel, false);
       const bg = await s.page.evaluate(() => getComputedStyle(document.querySelector('.stage')).backgroundImage);
-      assert.match(bg, /hero-ending\.jpg/);
+      assert.match(bg, /hero-poster\.jpg/);
     } finally { await s.close(); }
   });
 
@@ -79,7 +80,7 @@ describe('vídeo do topo em câmera lenta', () => {
     const s = await openPage({ viewport: DESK });
     try {
       await tocando(s.page);
-      await s.page.evaluate(() => document.querySelector('#como').scrollIntoView({ behavior: 'instant' }));
+      await s.page.evaluate(() => document.querySelector('#conversar').scrollIntoView({ behavior: 'instant' }));
       await s.page.waitForTimeout(400);
       assert.equal((await video(s.page)).paused, true);
       await s.page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
@@ -91,19 +92,10 @@ describe('vídeo do topo em câmera lenta', () => {
     const s = await openPage({ viewport: DESK, blockVideo: true });
     try {
       await s.page.waitForSelector('.stage.video-failed', { timeout: 8000 });
-      assert.equal(await s.page.isVisible('.hero-txt .hs-t'), true);
+      assert.equal(await s.page.isVisible('.hero-txt h1'), true);
       assert.equal(await s.page.isVisible('.hero-txt .btn-acc'), true);
       const outros = s.consoleErrors.filter(m => !/ERR_FAILED|Failed to load resource|Failed to fetch|play\(\)/i.test(m));
       assert.deepEqual(outros, []);
-    } finally { await s.close(); }
-  });
-
-  it('as frases que saíram do topo abrem a seção Parece familiar', async () => {
-    const s = await openPage({ viewport: DESK });
-    try {
-      const txt = await s.page.evaluate(() => document.querySelector('#familiar .abertura').textContent.replace(/\s+/g, ' '));
-      for (const f of ['Mil abas abertas na cabeça.', 'E cada app pede que você mude.', 'E se o app se adaptasse a você?'])
-        assert.ok(txt.includes(f), f);
     } finally { await s.close(); }
   });
 });
