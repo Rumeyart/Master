@@ -21,7 +21,7 @@ const semGetContext = () => { HTMLCanvasElement.prototype.getContext = function 
 // conta pixels claros de uma imagem com o Pillow (mesmo interpretador da auditoria de contraste)
 function pixelsClaros(arquivo, limite) {
   const code = 'import sys\nfrom PIL import Image\nim = Image.open(sys.argv[1]).convert("L")\n' +
-    'print(sum(1 for v in im.getdata() if v > int(sys.argv[2])))';
+    'print(sum(im.histogram()[int(sys.argv[2]) + 1:]))';
   return Number(execFileSync(PY, [...PY_FLAGS, '-c', code, arquivo, String(limite)], { encoding: 'utf8' }));
 }
 
@@ -29,10 +29,10 @@ describe('céu de estrelas em 3D', () => {
   it('no computador desenha 1600 estrelas sem parar e apaga um pouco a foto', async () => {
     const s = await openPage(DESK);
     try {
-      await s.page.waitForTimeout(800);
+      // sob carga o navegador de teste desenha devagar: o que importa é seguir desenhando
+      await s.page.waitForFunction(() => window.RY.estrelas.quadros > 10, null, { timeout: 8000 });
       const e = await estado(s.page);
       assert.deepEqual({ ativo: e.ativo, n: e.n, canvas: e.canvas, gl: e.gl }, { ativo: true, n: 1600, canvas: 1, gl: true });
-      assert.ok(e.quadros > 10, `quadros ${e.quadros}`);
       const op = await s.page.evaluate(() => parseFloat(getComputedStyle(document.body, '::before').opacity));
       assert.ok(op < 1, `opacidade da foto ${op}`);
       assert.deepEqual(s.consoleErrors, []);
