@@ -5,8 +5,10 @@ const { describe, it } = require('node:test');
 const assert = require('node:assert/strict');
 const { openPage } = require('./_harness');
 
-const DESK = { viewport: { width: 1280, height: 800 } };
-const PHONE = { viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true };
+// o vídeo do topo fica de fora: estes testes não são sobre ele, e decodificar 1920 em CPU
+// em vários navegadores ao mesmo tempo deixa os quadros lentos demais
+const DESK = { viewport: { width: 1280, height: 800 }, blockVideo: true };
+const PHONE = { viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true, blockVideo: true };
 const varCard = (page, nome) => page.evaluate(n => document.querySelector('#trilha .card').style.getPropertyValue(n), nome);
 const graus = v => parseFloat(v);
 // a inclinação é aplicada no próximo quadro; sob carga um quadro do navegador de teste passa de 150 ms

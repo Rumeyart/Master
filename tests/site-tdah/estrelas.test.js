@@ -9,13 +9,17 @@ const os = require('os');
 const path = require('path');
 const { openPage, PY, PY_FLAGS } = require('./_harness');
 
-const DESK = { viewport: { width: 1280, height: 800 } };
-const PHONE = { viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true };
+// o vídeo do topo fica de fora: estes testes não são sobre ele, e decodificar 1920 em CPU
+// em vários navegadores ao mesmo tempo deixa os quadros lentos demais
+const DESK = { viewport: { width: 1280, height: 800 }, blockVideo: true };
+const PHONE = { viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true, blockVideo: true };
 const estado = page => page.evaluate(() => ({
   ...window.RY.estrelas, canvas: document.querySelectorAll('canvas.estrelas').length,
   gl: document.documentElement.classList.contains('gl')
 }));
 const quadros = page => page.evaluate(() => window.RY.estrelas.quadros);
+// o vídeo bloqueado de propósito gera um aviso de rede, que não conta como erro da página
+const errosDaPagina = s => s.consoleErrors.filter(m => !/ERR_FAILED|Failed to load resource/i.test(m));
 const semGetContext = () => { HTMLCanvasElement.prototype.getContext = function () { return null; }; };
 
 // conta pixels claros de uma imagem com o Pillow (mesmo interpretador da auditoria de contraste)
@@ -35,7 +39,7 @@ describe('céu de estrelas em 3D', () => {
       assert.deepEqual({ ativo: e.ativo, n: e.n, canvas: e.canvas, gl: e.gl }, { ativo: true, n: 1600, canvas: 1, gl: true });
       const op = await s.page.evaluate(() => parseFloat(getComputedStyle(document.body, '::before').opacity));
       assert.ok(op < 1, `opacidade da foto ${op}`);
-      assert.deepEqual(s.consoleErrors, []);
+      assert.deepEqual(errosDaPagina(s), []);
     } finally { await s.close(); }
   });
 
@@ -79,7 +83,7 @@ describe('céu de estrelas em 3D', () => {
       await s.page.waitForTimeout(600);
       const e = await estado(s.page);
       assert.deepEqual({ ativo: e.ativo, canvas: e.canvas, gl: e.gl }, { ativo: false, canvas: 0, gl: false });
-      assert.deepEqual(s.consoleErrors, []);
+      assert.deepEqual(errosDaPagina(s), []);
     } finally { await s.close(); }
   });
 
