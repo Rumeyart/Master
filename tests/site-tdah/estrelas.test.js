@@ -112,8 +112,8 @@ describe('céu de estrelas em 3D', () => {
         Object.defineProperty(document, 'hidden', { configurable: true, get: () => false });
         document.dispatchEvent(new Event('visibilitychange'));
       });
-      await s.page.waitForTimeout(400);
-      assert.ok(await quadros(s.page) > a + 5);
+      // sob carga o navegador de teste desenha devagar: o que importa é voltar a desenhar
+      await s.page.waitForFunction(n => window.RY.estrelas.quadros > n + 3, a, { timeout: 8000 });
     } finally { await s.close(); }
   });
 
