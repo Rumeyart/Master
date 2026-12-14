@@ -43,6 +43,20 @@ describe('profundidade no computador', () => {
     } finally { await s.close(); }
   });
 
+  it('com o mouse parado perto da borda o card fica inclinado, sem tremer', async () => {
+    const s = await openPage(DESK);
+    try {
+      await s.page.click('.no-btn[data-i="0"]');
+      await s.page.waitForFunction(() => document.querySelector('#trilha .card').getAnimations().length === 0, null, { timeout: 5000 });
+      const b = await s.page.locator('#trilha .card').boundingBox();
+      await s.page.mouse.move(b.x + 30, b.y + b.height / 2);
+      await s.page.mouse.move(b.x + 4, b.y + b.height / 2);
+      const ry = [];
+      for (let i = 0; i < 4; i++) { await s.page.waitForTimeout(120); ry.push(graus(await varCard(s.page, '--ry'))); }
+      assert.ok(ry.every(v => v < -3), `ry ${ry}`);
+    } finally { await s.close(); }
+  });
+
   it('a moeda da etapa aberta gira em 3D e as outras ficam paradas', async () => {
     const s = await openPage(DESK);
     try {
@@ -122,4 +136,62 @@ describe('profundidade desligada', () => {
       assert.deepEqual(op.filter(o => o !== '1'), []);
     } finally { await s.close(); }
   });
+});
+
+describe('anel em volta do convite', () => {
+  it('no computador o anel aparece e o astro passa na frente embaixo e atrás em cima', async () => {
+    const s = await openPage(DESK);
+    try {
+      await s.page.evaluate(() => document.querySelector('#conversar').scrollIntoView({ behavior: 'instant', block: 'center' }));
+      await s.page.waitForTimeout(1200);
+      const vis = await s.page.evaluate(() => ({
+        anel: getComputedStyle(document.querySelector('.anel')).display,
+        orbita: getComputedStyle(document.querySelector('.convite-orbita')).display
+      }));
+      assert.notEqual(vis.anel, 'none');
+      assert.equal(vis.orbita, 'none');
+      const amostras = await s.page.evaluate(() => {
+        const a = document.querySelector('.astro3d');
+        const anel = document.querySelector('.anel').getBoundingClientRect();
+        const meio = anel.top + anel.height / 2;
+        const anims = a.getAnimations();
+        return [0.25, 0.75].map(f => {
+          anims.forEach(an => { an.pause(); an.currentTime = f * 18000; });
+          const r = a.getBoundingClientRect();
+          return { z: getComputedStyle(a).zIndex, embaixo: r.top > meio };
+        });
+      });
+      assert.deepEqual(amostras, [{ z: '3', embaixo: true }, { z: '0', embaixo: false }]);
+    } finally { await s.close(); }
+  });
+
+  it('no celular o anel some e a órbita de dentro do card deita em perspectiva', async () => {
+    const s = await openPage(PHONE);
+    try {
+      const r = await s.page.evaluate(() => ({
+        anel: getComputedStyle(document.querySelector('.anel')).display,
+        orbita: getComputedStyle(document.querySelector('.convite-orbita')).transform
+      }));
+      assert.equal(r.anel, 'none');
+      assert.match(r.orbita, /^matrix3d/);
+    } finally { await s.close(); }
+  });
+
+  for (const [nome, opts] of [['computador', DESK], ['celular', PHONE]]) {
+    it(`${nome}: o anel não cria rolagem lateral nem cobre o botão do WhatsApp`, async () => {
+      const s = await openPage(opts);
+      try {
+        await s.page.evaluate(() => document.querySelector('#conversar').scrollIntoView({ behavior: 'instant', block: 'center' }));
+        await s.page.waitForTimeout(1200);
+        assert.ok(await s.page.evaluate(() => document.documentElement.scrollWidth - innerWidth) <= 0);
+        const ok = await s.page.evaluate(() => {
+          const b = document.querySelector('.btn-wa');
+          const r = b.getBoundingClientRect();
+          const el = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+          return b === el || b.contains(el);
+        });
+        assert.equal(ok, true);
+      } finally { await s.close(); }
+    });
+  }
 });

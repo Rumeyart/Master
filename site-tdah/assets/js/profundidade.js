@@ -11,13 +11,22 @@
   var revelas = [].slice.call(document.querySelectorAll('.revela'));
   var ligado = false, io = null, heroNaTela = true, rafTopo = 0, rafCard = 0, ponto = null;
 
-  /* card: inclina até MAX graus para o lado do ponteiro, com um brilho que acompanha */
+  /* card: inclina até MAX graus para o lado do ponteiro, com um brilho que acompanha.
+     A área do card é medida sem a inclinação (centro da caixa e tamanho sem transform),
+     senão a borda que afunda sai de baixo do mouse e o card treme. */
+  var tocando = false;
+  function areaReta() {
+    var r = card.getBoundingClientRect();
+    var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    var w = card.offsetWidth, h = card.offsetHeight;
+    return { left: cx - w / 2, top: cy - h / 2, width: w, height: h };
+  }
   function inclinar() {
     rafCard = 0;
-    if (!ligado || !ponto) return;
-    var r = card.getBoundingClientRect();
-    var nx = RY.clamp((ponto.x - r.left) / r.width, 0, 1);
-    var ny = RY.clamp((ponto.y - r.top) / r.height, 0, 1);
+    if (!ligado || !ponto || !card.classList.contains('aberto')) return;
+    var r = areaReta();
+    var nx = (ponto.x - r.left) / r.width, ny = (ponto.y - r.top) / r.height;
+    if (nx < 0 || nx > 1 || ny < 0 || ny > 1) { zerar(); return; }
     card.style.setProperty('--rx', ((0.5 - ny) * 2 * MAX).toFixed(2) + 'deg');
     card.style.setProperty('--ry', ((nx - 0.5) * 2 * MAX).toFixed(2) + 'deg');
     card.style.setProperty('--gx', (nx * 100).toFixed(1) + '%');
@@ -25,23 +34,25 @@
     card.classList.add('inclinado');
   }
   function pedirInclinar(e) {
-    if (!ligado) return;
-    if (e.pointerType === 'touch' && e.type === 'pointermove' && !ponto) return;
+    if (!ligado || (e.pointerType === 'touch' && !tocando)) return;
     ponto = { x: e.clientX, y: e.clientY };
     if (!rafCard) rafCard = requestAnimationFrame(inclinar);
   }
   function zerar() {
     ponto = null;
     if (rafCard) { cancelAnimationFrame(rafCard); rafCard = 0; }
-    if (!ligado) return;
+    if (!ligado || !card) return;
     card.style.setProperty('--rx', '0deg');
     card.style.setProperty('--ry', '0deg');
     card.classList.remove('inclinado');
   }
+  function soltar(e) { if (e.pointerType === 'touch') { tocando = false; zerar(); } }
   if (card) {
-    card.addEventListener('pointermove', pedirInclinar);
-    card.addEventListener('pointerdown', pedirInclinar);
-    ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (t) { card.addEventListener(t, zerar); });
+    card.addEventListener('pointerdown', function (e) { if (e.pointerType === 'touch') tocando = true; pedirInclinar(e); });
+    document.addEventListener('pointermove', pedirInclinar, { passive: true });
+    document.addEventListener('pointerup', soltar);
+    document.addEventListener('pointercancel', soltar);
+    document.documentElement.addEventListener('pointerleave', zerar);
   }
 
   /* topo: --s vai de 0 a 1 enquanto o topo sai da tela */
