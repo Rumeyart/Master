@@ -9,6 +9,11 @@ const DESK = { viewport: { width: 1280, height: 800 } };
 const PHONE = { viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true };
 const varCard = (page, nome) => page.evaluate(n => document.querySelector('#trilha .card').style.getPropertyValue(n), nome);
 const graus = v => parseFloat(v);
+// a inclinação é aplicada no próximo quadro; sob carga um quadro do navegador de teste passa de 150 ms
+const esperaVar = (page, nome, cond) => page.waitForFunction(([n, c]) => {
+  const v = parseFloat(document.querySelector('#trilha .card').style.getPropertyValue(n));
+  return new Function('v', 'return ' + c)(v);
+}, [nome, cond], { timeout: 5000 });
 const opacidadesRevela = page => page.evaluate(() => [...document.querySelectorAll('.revela')].map(el => getComputedStyle(el).opacity));
 
 describe('profundidade no computador', () => {
@@ -33,12 +38,12 @@ describe('profundidade no computador', () => {
       const b = await s.page.locator('#trilha .card').boundingBox();
       await s.page.mouse.move(b.x + 12, b.y + 12);
       await s.page.mouse.move(b.x + 10, b.y + 10);
-      await s.page.waitForTimeout(150);
+      await esperaVar(s.page, '--rx', 'v !== 0 && !Number.isNaN(v)');
       const rx = graus(await varCard(s.page, '--rx')), ry = graus(await varCard(s.page, '--ry'));
       assert.ok(rx !== 0 && ry !== 0, `rx ${rx} ry ${ry}`);
       assert.ok(Math.abs(rx) <= 3.5 && Math.abs(ry) <= 3.5, `rx ${rx} ry ${ry}`);
       await s.page.mouse.move(5, 5);
-      await s.page.waitForTimeout(150);
+      await esperaVar(s.page, '--rx', 'v === 0');
       assert.deepEqual([graus(await varCard(s.page, '--rx')), graus(await varCard(s.page, '--ry'))], [0, 0]);
     } finally { await s.close(); }
   });
@@ -51,6 +56,7 @@ describe('profundidade no computador', () => {
       const b = await s.page.locator('#trilha .card').boundingBox();
       await s.page.mouse.move(b.x + 30, b.y + b.height / 2);
       await s.page.mouse.move(b.x + 4, b.y + b.height / 2);
+      await esperaVar(s.page, '--ry', 'v < -3');
       const ry = [];
       for (let i = 0; i < 4; i++) { await s.page.waitForTimeout(120); ry.push(graus(await varCard(s.page, '--ry'))); }
       assert.ok(ry.every(v => v < -3), `ry ${ry}`);
@@ -102,7 +108,7 @@ describe('profundidade no celular', () => {
         card.dispatchEvent(new PointerEvent(t, { bubbles: true, pointerType: 'touch', clientX: r.left + 20, clientY: r.top + 20 }));
       }, tipo);
       await toque('pointerdown');
-      await s.page.waitForTimeout(100);
+      await esperaVar(s.page, '--rx', 'v !== 0 && !Number.isNaN(v)');
       const rx = graus(await varCard(s.page, '--rx'));
       assert.ok(rx !== 0 && Math.abs(rx) <= 3.5, `rx ${rx}`);
       await toque('pointerup');
