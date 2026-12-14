@@ -3,7 +3,7 @@
 // topo com paralaxe, seções que sobem do fundo. Movimento reduzido e falta de JS deixam tudo parado e visível.
 const { describe, it } = require('node:test');
 const assert = require('node:assert/strict');
-const { openPage } = require('./_harness');
+const { openPage, rolagemLateral } = require('./_harness');
 
 // o vídeo do topo fica de fora: estes testes não são sobre ele, e decodificar 1920 em CPU
 // em vários navegadores ao mesmo tempo deixa os quadros lentos demais
@@ -62,6 +62,28 @@ describe('profundidade no computador', () => {
       const ry = [];
       for (let i = 0; i < 4; i++) { await s.page.waitForTimeout(120); ry.push(graus(await varCard(s.page, '--ry'))); }
       assert.ok(ry.every(v => v < -3), `ry ${ry}`);
+    } finally { await s.close(); }
+  });
+
+  it('o card desinclina quando a rolagem tira ele de baixo do mouse parado', async () => {
+    const s = await openPage(DESK);
+    try {
+      await s.page.click('.no-btn[data-i="0"]');
+      await s.page.waitForFunction(() => document.querySelector('#trilha .card').getAnimations().length === 0, null, { timeout: 5000 });
+      await s.page.evaluate(() => document.querySelector('#trilha .card').scrollIntoView({ behavior: 'instant', block: 'center' }));
+      const b = await s.page.locator('#trilha .card').boundingBox();
+      assert.ok(b.y >= 0 && b.y + b.height <= 800, `card fora da tela: ${JSON.stringify(b)}`);
+      await s.page.mouse.move(b.x + 40, b.y + b.height - 40);
+      await s.page.mouse.move(b.x + 30, b.y + b.height - 30);
+      await s.page.waitForFunction(() => document.querySelector('#trilha .card').classList.contains('inclinado'), null, { timeout: 5000 });
+      const y0 = await s.page.evaluate(() => scrollY);
+      // rodinha do mouse para cima: o conteúdo desce e o mouse, parado, fica acima do card
+      await s.page.mouse.wheel(0, -(b.height + 200));
+      await s.page.waitForFunction(y => scrollY < y - 300, y0, { timeout: 5000 });
+      await s.page.waitForFunction(() => {
+        const c = document.querySelector('#trilha .card');
+        return !c.classList.contains('inclinado') && c.style.getPropertyValue('--rx') === '0deg';
+      }, null, { timeout: 3000 });
     } finally { await s.close(); }
   });
 
@@ -132,6 +154,22 @@ describe('profundidade no celular', () => {
       await toque('pointerup');
       await s.page.waitForTimeout(100);
       assert.equal(graus(await varCard(s.page, '--rx')), 0);
+    } finally { await s.close(); }
+  });
+
+  it('pelo teclado o foco nunca cai numa parte ainda escondida', async () => {
+    const s = await openPage(PHONE);
+    try {
+      let achou = false;
+      for (let i = 0; i < 30 && !achou; i++) {
+        await s.page.keyboard.press('Tab');
+        achou = await s.page.evaluate(() => document.activeElement.matches('.no-btn'));
+      }
+      assert.equal(achou, true, 'o Tab não chegou nas etapas da trilha');
+      await s.page.waitForFunction(() => {
+        const el = document.activeElement.closest('.revela');
+        return el && el.classList.contains('visivel') && getComputedStyle(el).opacity === '1';
+      }, null, { timeout: 3000 });
     } finally { await s.close(); }
   });
 });
@@ -207,7 +245,7 @@ describe('anel em volta do convite', () => {
       try {
         await s.page.evaluate(() => document.querySelector('#conversar').scrollIntoView({ behavior: 'instant', block: 'center' }));
         await s.page.waitForTimeout(1200);
-        assert.ok(await s.page.evaluate(() => document.documentElement.scrollWidth - innerWidth) <= 0);
+        assert.ok(await rolagemLateral(s.page) <= 0);
         const ok = await s.page.evaluate(() => {
           const b = document.querySelector('.btn-wa');
           const r = b.getBoundingClientRect();
@@ -218,4 +256,18 @@ describe('anel em volta do convite', () => {
       } finally { await s.close(); }
     });
   }
+
+  it('a medida de rolagem lateral pega um estouro de verdade no celular', async () => {
+    // guarda do próprio teste acima: se a medida não enxerga estouro, aquele teste nunca falha
+    const s = await openPage(PHONE);
+    try {
+      await s.page.evaluate(() => {
+        const d = document.createElement('div');
+        d.style.cssText = 'width:600px;height:10px';
+        document.body.appendChild(d);
+      });
+      const px = await rolagemLateral(s.page);
+      assert.ok(px > 0, `estouro medido: ${px}`);
+    } finally { await s.close(); }
+  });
 });

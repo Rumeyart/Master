@@ -53,6 +53,8 @@
     document.addEventListener('pointerup', soltar);
     document.addEventListener('pointercancel', soltar);
     document.documentElement.addEventListener('pointerleave', zerar);
+    /* rolar com o mouse parado tira o card de baixo dele: confere de novo com o último ponto */
+    window.addEventListener('scroll', function () { if (ligado && ponto && !rafCard) rafCard = requestAnimationFrame(inclinar); }, { passive: true });
   }
 
   /* topo: --s vai de 0 a 1 enquanto o topo sai da tela */
@@ -75,6 +77,13 @@
     }, { rootMargin: '0px 0px -10% 0px' });
     revelas.forEach(function (el) { if (!el.classList.contains('visivel')) io.observe(el); });
   }
+  /* o foco do teclado nunca pode cair numa parte ainda escondida: ela aparece na hora */
+  document.addEventListener('focusin', function (e) {
+    var el = e.target.closest && e.target.closest('.revela');
+    if (!el || el.classList.contains('visivel')) return;
+    el.classList.add('visivel');
+    if (io) io.unobserve(el);
+  });
 
   function ligar() {
     ligado = true;

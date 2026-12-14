@@ -10,6 +10,11 @@
   var estreito = window.matchMedia('(max-width: 760px)');
   var canvas = null, gl = null, prog = null, raf = 0, perdido = false;
   var u = {}, t0 = 0, alvoPar = [0, 0], par = [0, 0];
+  /* relógio próprio: só anda enquanto desenha, para a aba escondida não virar um salto na volta */
+  var tempo = 0, ultimo = 0;
+  /* escala do céu: só muda quando a largura muda ou a altura muda muito. A barra do navegador
+     do celular some e volta ao rolar; sem isso o céu inteiro dava um zoom de uns 13%. */
+  var base = { w: 0, h: 0 }, escala = 0;
 
   var VS = [
     'attribute vec3 a; attribute vec4 c;',
@@ -101,26 +106,32 @@
   function medir() {
     if (!canvas) return;
     var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    var w = window.innerWidth, h = window.innerHeight, L = Math.max(w, h);
+    var w = window.innerWidth, h = window.innerHeight;
+    if (w !== base.w || Math.abs(h - base.h) > base.h * 0.25) { base.w = w; base.h = h; escala = Math.max(w, h); }
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
     gl.viewport(0, 0, canvas.width, canvas.height);
-    gl.uniform2f(u.uEsc, L / w, L / h);
+    gl.uniform2f(u.uEsc, escala / w, escala / h);
     gl.uniform1f(u.uPx, 2.2 * dpr);
   }
 
   function quadro(agora) {
     raf = 0;
     if (!est.ativo || document.hidden) return;
+    /* o giro segue a hora de verdade, junto com a foto; o avanço e o brilho seguem o relógio
+       próprio, e a suavização vale o mesmo em tela de 60 ou de 120 Hz */
     var t = (agora - t0) / 1000;
-    var alvo = window.scrollY * 0.00035 + t * 0.004;
-    est.cam += (alvo - est.cam) * 0.08;
+    var dt = ultimo ? Math.min(agora - ultimo, 100) : 16.7;
+    ultimo = agora;
+    tempo += dt / 1000;
+    var alvo = window.scrollY * 0.00035 + tempo * 0.004;
+    est.cam += (alvo - est.cam) * (1 - Math.pow(0.92, dt / 16.7));
     par[0] += (alvoPar[0] - par[0]) * 0.05;
     par[1] += (alvoPar[1] - par[1]) * 0.05;
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.uniform1f(u.uCam, est.cam);
     gl.uniform1f(u.uRot, t * Math.PI * 2 / 360);
-    gl.uniform1f(u.uT, t);
+    gl.uniform1f(u.uT, tempo);
     gl.uniform2f(u.uPar, par[0], par[1]);
     gl.drawArrays(gl.POINTS, 0, est.n);
     est.quadros++;
@@ -143,6 +154,7 @@
 
   function desligar() {
     est.ativo = false;
+    ultimo = 0;
     html.classList.remove('gl');
     if (raf) { cancelAnimationFrame(raf); raf = 0; }
     if (canvas) canvas.style.display = 'none';
@@ -150,7 +162,7 @@
 
   RY.rm.addEventListener('change', function (e) { if (e.matches) desligar(); else ligar(); });
   document.addEventListener('visibilitychange', function () {
-    if (document.hidden) { if (raf) { cancelAnimationFrame(raf); raf = 0; } } else rodar();
+    if (document.hidden) { ultimo = 0; if (raf) { cancelAnimationFrame(raf); raf = 0; } } else rodar();
   });
   window.addEventListener('resize', medir);
   window.addEventListener('pointermove', function (e) {

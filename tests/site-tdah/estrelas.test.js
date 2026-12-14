@@ -21,6 +21,19 @@ const quadros = page => page.evaluate(() => window.RY.estrelas.quadros);
 // o vídeo bloqueado de propósito gera um aviso de rede, que não conta como erro da página
 const errosDaPagina = s => s.consoleErrors.filter(m => !/ERR_FAILED|Failed to load resource/i.test(m));
 const semGetContext = () => { HTMLCanvasElement.prototype.getContext = function () { return null; }; };
+// relógio na mão: os quadros só rodam quando o teste chama __quadro(ts), com o horário que o teste quiser
+const relogioManual = () => {
+  let id = 0; const fila = new Map();
+  window.requestAnimationFrame = cb => { fila.set(++id, cb); return id; };
+  window.cancelAnimationFrame = i => { fila.delete(i); };
+  window.__quadro = ts => { const cbs = [...fila.values()]; fila.clear(); cbs.forEach(cb => cb(ts)); };
+};
+// escala do céu em pixels por unidade, lida do próprio WebGL (uEsc = escala / largura)
+const escalaDoCeu = page => page.evaluate(() => {
+  const gl = document.querySelector('canvas.estrelas').getContext('webgl');
+  const prog = gl.getParameter(gl.CURRENT_PROGRAM);
+  return gl.getUniform(prog, gl.getUniformLocation(prog, 'uEsc'))[0] * innerWidth;
+});
 
 // conta pixels claros de uma imagem com o Pillow (mesmo interpretador da auditoria de contraste)
 function pixelsClaros(arquivo, limite) {
@@ -131,6 +144,66 @@ describe('céu de estrelas em 3D', () => {
       await s.page.waitForTimeout(1500);
       const depois = await s.page.evaluate(() => window.RY.estrelas.cam);
       assert.ok(depois - antes > 0.25, `câmera ${antes} → ${depois} com rolagem ${y}`);
+    } finally { await s.close(); }
+  });
+
+  it('ao voltar para a aba depois de minutos fora, as estrelas seguem no mesmo passo, sem disparar', async () => {
+    // caso comum: o visitante abre o WhatsApp em outra aba e volta
+    const s = await openPage({ ...DESK, init: relogioManual });
+    try {
+      const max = await s.page.evaluate(() => {
+        const vis = v => {
+          Object.defineProperty(document, 'hidden', { configurable: true, get: () => !v });
+          document.dispatchEvent(new Event('visibilitychange'));
+        };
+        let ts = performance.now();
+        for (let i = 0; i < 60; i++) window.__quadro(ts += 16.7);
+        vis(false);
+        ts += 180000;
+        vis(true);
+        let ant = window.RY.estrelas.cam, m = 0;
+        for (let i = 0; i < 60; i++) {
+          window.__quadro(ts += 16.7);
+          m = Math.max(m, Math.abs(window.RY.estrelas.cam - ant));
+          ant = window.RY.estrelas.cam;
+        }
+        return m;
+      });
+      assert.ok(max < 0.001, `maior passo da câmera num quadro: ${max}`);
+    } finally { await s.close(); }
+  });
+
+  it('a câmera anda no mesmo ritmo em tela de 60 Hz e de 120 Hz', async () => {
+    const s = await openPage({ ...DESK, init: relogioManual });
+    try {
+      const [a, b] = await s.page.evaluate(() => {
+        scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
+        const E = window.RY.estrelas;
+        let ts = performance.now();
+        window.__quadro(ts);
+        const andar = passo => { E.cam = 0; for (let t = 0; t < 300; t += passo) window.__quadro(ts += passo); return E.cam; };
+        return [andar(16.7), andar(8.35)];
+      });
+      assert.ok(a > 0.1, `câmera ${a}`);
+      assert.ok(Math.abs(a - b) / Math.max(a, b) < 0.03, `60 Hz ${a} contra 120 Hz ${b}`);
+    } finally { await s.close(); }
+  });
+
+  it('no celular, a barra do navegador sumir ao rolar não dá zoom no céu', async () => {
+    const s = await openPage({ ...PHONE, viewport: { width: 375, height: 700 } });
+    try {
+      await s.page.waitForFunction(() => window.RY.estrelas.ativo);
+      const antes = await escalaDoCeu(s.page);
+      await s.page.setViewportSize({ width: 375, height: 790 });
+      await s.page.waitForFunction(() => innerHeight === 790);
+      await s.page.waitForTimeout(100);
+      const depois = await escalaDoCeu(s.page);
+      assert.ok(Math.abs(depois - antes) < 1, `escala ${antes} → ${depois}`);
+      // girar o celular muda a largura: aí a escala acompanha a tela nova
+      await s.page.setViewportSize({ width: 812, height: 375 });
+      await s.page.waitForFunction(() => innerWidth === 812);
+      await s.page.waitForTimeout(100);
+      assert.equal(Math.round(await escalaDoCeu(s.page)), 812);
     } finally { await s.close(); }
   });
 });

@@ -5,7 +5,7 @@ const { describe, it, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
 const path = require('path');
-const { openPage, ROOT_DIR } = require('./_harness');
+const { openPage, ROOT_DIR, rolagemLateral } = require('./_harness');
 
 // Linhas visíveis da versão escura da prévia (14/12/2026), ao pé da letra.
 const REQUIRED_COPY = [
@@ -86,7 +86,7 @@ for (const vp of [{ width: 1280, height: 800 }, { width: 375, height: 812 }]) {
     });
 
     it('não rola para o lado, nem depois de um link de âncora', async () => {
-      const wide = () => s.page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+      const wide = () => rolagemLateral(s.page);
       assert.ok(await wide() <= 0);
       await s.page.evaluate(() => { location.hash = '#trilha'; });
       await s.page.waitForTimeout(300);

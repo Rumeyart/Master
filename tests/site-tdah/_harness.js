@@ -80,4 +80,8 @@ const PY = process.platform === 'win32' ? 'python' : 'python3';
 // mas mantém o Pillow instalado só para o usuário, como neste Windows.
 const PY_FLAGS = ['-E', '-P'];
 
-module.exports = { REPO, ROOT, ROOT_DIR, PY, PY_FLAGS, startServer, openPage, sleep };
+// quantos pixels a página passa da largura da tela (0 ou menos = sem rolagem lateral).
+// Pelo clientWidth: no celular emulado o innerWidth cresce junto com o conteúdo e esconde o estouro.
+const rolagemLateral = page => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+
+module.exports = { REPO, ROOT, ROOT_DIR, PY, PY_FLAGS, startServer, openPage, sleep, rolagemLateral };
