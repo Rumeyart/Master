@@ -85,6 +85,22 @@ describe('profundidade no computador', () => {
     } finally { await s.close(); }
   });
 
+  it('ao rolar só o vídeo afunda: o véu fica parado e a base do topo se dissolve no céu', async () => {
+    const s = await openPage(DESK);
+    try {
+      await s.page.evaluate(() => scrollTo({ top: document.querySelector('#hero').offsetHeight / 2, behavior: 'instant' }));
+      await s.page.waitForTimeout(300);
+      const r = await s.page.evaluate(() => ({
+        stage: getComputedStyle(document.querySelector('.stage')).transform,
+        video: getComputedStyle(document.querySelector('#hero-video')).transform,
+        mask: getComputedStyle(document.querySelector('.stage')).maskImage || getComputedStyle(document.querySelector('.stage')).webkitMaskImage
+      }));
+      assert.equal(r.stage, 'none');
+      assert.notEqual(r.video, 'none');
+      assert.match(r.mask, /linear-gradient/);
+    } finally { await s.close(); }
+  });
+
   it('as partes da trilha sobem do fundo quando chegam na tela', async () => {
     const s = await openPage(DESK);
     try {
