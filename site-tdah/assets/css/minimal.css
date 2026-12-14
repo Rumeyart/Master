@@ -36,9 +36,16 @@ html{overflow-x:hidden}
 body::before{transition:opacity 1.2s}
 html.gl body::before{opacity:.5}
 .fundo{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
-.folha{animation:boia 24s ease-in-out infinite alternate}
-.f2{animation-duration:30s}.f3{animation-duration:27s}
-@keyframes boia{to{translate:0 -16px;rotate:6deg}}
+/* folhas do fundo: giram devagar no espaço, com a luz mudando de lado */
+.folhas{position:fixed;inset:0;z-index:-1;pointer-events:none;perspective:600px}
+.folha3d{position:absolute;width:48px;height:48px;margin:-24px 0 0 -24px;overflow:visible;animation:folha3d 24s ease-in-out infinite alternate}
+.folha3d.f1{left:82%;top:18%;--r:-28deg}
+.folha3d.f2{left:9.7%;top:52%;--r:34deg;animation-duration:30s;animation-delay:-9s}
+.folha3d.f3{left:91.7%;top:84%;--r:12deg;animation-duration:27s;animation-delay:-15s}
+@keyframes folha3d{
+  0%{transform:rotate(var(--r)) rotateY(-20deg) rotateX(8deg);filter:brightness(.8)}
+  100%{transform:rotate(var(--r)) translateY(-16px) rotateY(35deg) rotateX(-14deg);filter:brightness(1.4)}
+}
 body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at 50% 40%,transparent 45%,rgba(0,0,0,.5) 100%)}
 
 /* botões */
@@ -210,3 +217,38 @@ textarea:focus,input:focus{outline:1px solid var(--accent);outline-offset:0;back
 .afirma-fim{margin-top:28px;font:italic 300 22px/1.35 var(--f-tit);color:var(--ink);max-width:none;text-wrap:balance}
 #p3 .afirma{margin-top:18px}
 .card-p>.card-t:first-child,.card-p>.card-l:first-child{margin-top:0}
+
+/* ===== profundidade 3D (opção Misto, 14/12/2026). Tudo sob html.p3d, que só liga com JS e sem pedido de menos movimento ===== */
+
+/* trilha: as bolinhas viram moedas com espessura; a da etapa aberta gira e vem para a frente */
+html.p3d .no-ponto{transform-style:preserve-3d;box-shadow:0 3px 0 #0B0E1A,0 8px 16px -6px rgba(0,0,0,.7);transition:transform .9s cubic-bezier(.2,.7,.2,1),background .35s,border-color .35s,color .35s,box-shadow .35s}
+html.p3d .no-ponto::before{content:"";position:absolute;inset:-1px;border-radius:50%;background:#0B0E1A;border:1px solid var(--line);transform:translateZ(-4px)}
+html.p3d .no-btn[aria-expanded="true"] .no-ponto{transform:perspective(500px) rotateY(360deg) translateZ(18px) scale(1.08);box-shadow:0 4px 0 #1A2036,0 0 30px -4px rgba(169,182,255,.55)}
+@media (hover:hover){html.p3d .no-btn:hover:not([aria-expanded="true"]) .no-ponto{transform:perspective(500px) rotateY(22deg) translateZ(6px)}}
+
+/* card: sobe do fundo ao abrir, vira como página ao trocar de etapa e inclina com o mouse ou o dedo */
+html.p3d .card{transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+html.p3d .card.inclinado{transform:perspective(1200px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition-duration:.25s}
+html.p3d .card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(circle at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.08),transparent 55%);opacity:0;transition:opacity .4s}
+html.p3d .card.inclinado::after{opacity:1}
+html.p3d .card.aberto{animation:surge .8s cubic-bezier(.2,.7,.2,1)}
+@keyframes surge{from{opacity:0;transform:perspective(1200px) translateZ(-140px) rotateX(10deg)}}
+html.p3d .card.vai .card-p.ativo{animation:vira-vai .7s cubic-bezier(.2,.7,.2,1)}
+html.p3d .card.volta .card-p.ativo{animation:vira-volta .7s cubic-bezier(.2,.7,.2,1)}
+@keyframes vira-vai{from{opacity:0;transform:perspective(1200px) translateX(28px) translateZ(-60px) rotateY(-12deg)}}
+@keyframes vira-volta{from{opacity:0;transform:perspective(1200px) translateX(-28px) translateZ(-60px) rotateY(12deg)}}
+html.p3d .card-p.ativo :is(.grade3,.passos,.afirma)>li{animation:sobe .7s cubic-bezier(.2,.7,.2,1) .12s backwards}
+html.p3d .card-p.ativo :is(.grade3,.passos,.afirma)>li:nth-child(2){animation-delay:.2s}
+html.p3d .card-p.ativo :is(.grade3,.passos,.afirma)>li:nth-child(3){animation-delay:.28s}
+html.p3d .card-p.ativo :is(.grade3,.passos,.afirma)>li:nth-child(4){animation-delay:.36s}
+@keyframes sobe{from{opacity:0;transform:perspective(800px) translateY(12px) translateZ(-50px)}}
+
+/* topo: o vídeo afunda devagar e o texto sobe um pouco mais rápido ao rolar */
+html.p3d .stage{transform:translate3d(0,calc(var(--s,0) * 90px),0) scale(calc(1.02 + var(--s,0) * .05))}
+html.p3d .hero-txt{transform:translate3d(0,calc(var(--s,0) * -50px),0);opacity:calc(1 - var(--s,0) * .55)}
+
+/* seções: sobem do fundo uma vez, ao chegar na tela */
+html.p3d .revela{opacity:0;transform:perspective(900px) translateY(28px) rotateX(10deg);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
+html.p3d .revela.visivel{opacity:1;transform:none}
+html.p3d #t-trilha.revela{transition-delay:.08s}
+html.p3d .nos.revela{transition-delay:.16s}

@@ -51,6 +51,9 @@
       marcar();
       return;
     }
+    /* direção da troca: o card vira para a frente ao avançar e para trás ao voltar */
+    card.classList.remove('vai', 'volta');
+    card.classList.add(ativo >= 0 && i < ativo ? 'volta' : 'vai');
     ativo = i;
     vistos[i] = true;
     paineis.forEach(function (p, j) { p.classList.toggle('ativo', j === i); });

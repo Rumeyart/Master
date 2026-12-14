@@ -1,0 +1,125 @@
+'use strict';
+// Profundidade em CSS 3D (opção Misto, 14/12/2026): moedas na trilha, card que vira e inclina,
+// topo com paralaxe, seções que sobem do fundo. Movimento reduzido e falta de JS deixam tudo parado e visível.
+const { describe, it } = require('node:test');
+const assert = require('node:assert/strict');
+const { openPage } = require('./_harness');
+
+const DESK = { viewport: { width: 1280, height: 800 } };
+const PHONE = { viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true };
+const varCard = (page, nome) => page.evaluate(n => document.querySelector('#trilha .card').style.getPropertyValue(n), nome);
+const graus = v => parseFloat(v);
+const opacidadesRevela = page => page.evaluate(() => [...document.querySelectorAll('.revela')].map(el => getComputedStyle(el).opacity));
+
+describe('profundidade no computador', () => {
+  it('o card vira para trás ao voltar de etapa e para a frente ao avançar', async () => {
+    const s = await openPage(DESK);
+    try {
+      await s.page.click('.no-btn[data-i="2"]');
+      await s.page.click('.no-btn[data-i="1"]');
+      assert.equal(await s.page.evaluate(() => document.querySelector('#trilha .card').classList.contains('volta')), true);
+      await s.page.click('.no-btn[data-i="3"]');
+      const c = await s.page.evaluate(() => document.querySelector('#trilha .card').className);
+      assert.match(c, /\bvai\b/);
+      assert.doesNotMatch(c, /\bvolta\b/);
+    } finally { await s.close(); }
+  });
+
+  it('o card inclina até 3,5 graus seguindo o mouse e volta a zero quando o mouse sai', async () => {
+    const s = await openPage(DESK);
+    try {
+      await s.page.click('.no-btn[data-i="0"]');
+      await s.page.waitForTimeout(900);
+      const b = await s.page.locator('#trilha .card').boundingBox();
+      await s.page.mouse.move(b.x + 12, b.y + 12);
+      await s.page.mouse.move(b.x + 10, b.y + 10);
+      await s.page.waitForTimeout(150);
+      const rx = graus(await varCard(s.page, '--rx')), ry = graus(await varCard(s.page, '--ry'));
+      assert.ok(rx !== 0 && ry !== 0, `rx ${rx} ry ${ry}`);
+      assert.ok(Math.abs(rx) <= 3.5 && Math.abs(ry) <= 3.5, `rx ${rx} ry ${ry}`);
+      await s.page.mouse.move(5, 5);
+      await s.page.waitForTimeout(150);
+      assert.deepEqual([graus(await varCard(s.page, '--rx')), graus(await varCard(s.page, '--ry'))], [0, 0]);
+    } finally { await s.close(); }
+  });
+
+  it('a moeda da etapa aberta gira em 3D e as outras ficam paradas', async () => {
+    const s = await openPage(DESK);
+    try {
+      await s.page.click('.no-btn[data-i="1"]');
+      await s.page.mouse.move(5, 5);
+      await s.page.waitForTimeout(1100);
+      const t = await s.page.evaluate(() => [...document.querySelectorAll('.no-ponto')].map(p => getComputedStyle(p).transform));
+      assert.match(t[1], /^matrix3d/);
+      assert.deepEqual(t.filter((_, i) => i !== 1), ['none', 'none', 'none', 'none']);
+    } finally { await s.close(); }
+  });
+
+  it('no meio do topo a paralaxe está na metade do caminho', async () => {
+    const s = await openPage(DESK);
+    try {
+      await s.page.evaluate(() => scrollTo({ top: document.querySelector('#hero').offsetHeight / 2, behavior: 'instant' }));
+      await s.page.waitForTimeout(300);
+      const v = parseFloat(await s.page.evaluate(() => document.querySelector('#hero').style.getPropertyValue('--s')));
+      assert.ok(v >= 0.3 && v <= 0.7, `--s ${v}`);
+    } finally { await s.close(); }
+  });
+
+  it('as partes da trilha sobem do fundo quando chegam na tela', async () => {
+    const s = await openPage(DESK);
+    try {
+      assert.equal(await s.page.evaluate(() => document.documentElement.classList.contains('p3d')), true);
+      await s.page.evaluate(() => document.querySelector('#trilha').scrollIntoView({ behavior: 'instant' }));
+      await s.page.waitForFunction(() => [...document.querySelectorAll('#trilha .revela')].every(el => el.classList.contains('visivel')), null, { timeout: 3000 });
+      assert.ok(await s.page.evaluate(() => document.querySelectorAll('#trilha .revela').length) >= 3);
+    } finally { await s.close(); }
+  });
+});
+
+describe('profundidade no celular', () => {
+  it('o card inclina quando o dedo encosta e volta a zero quando solta', async () => {
+    const s = await openPage(PHONE);
+    try {
+      await s.page.click('.no-btn[data-i="0"]');
+      await s.page.waitForTimeout(900);
+      const toque = tipo => s.page.evaluate(t => {
+        const card = document.querySelector('#trilha .card');
+        const r = card.getBoundingClientRect();
+        card.dispatchEvent(new PointerEvent(t, { bubbles: true, pointerType: 'touch', clientX: r.left + 20, clientY: r.top + 20 }));
+      }, tipo);
+      await toque('pointerdown');
+      await s.page.waitForTimeout(100);
+      const rx = graus(await varCard(s.page, '--rx'));
+      assert.ok(rx !== 0 && Math.abs(rx) <= 3.5, `rx ${rx}`);
+      await toque('pointerup');
+      await s.page.waitForTimeout(100);
+      assert.equal(graus(await varCard(s.page, '--rx')), 0);
+    } finally { await s.close(); }
+  });
+});
+
+describe('profundidade desligada', () => {
+  it('com movimento reduzido nada inclina e nada fica escondido esperando aparecer', async () => {
+    const s = await openPage({ ...DESK, reducedMotion: 'reduce' });
+    try {
+      assert.equal(await s.page.evaluate(() => document.documentElement.classList.contains('p3d')), false);
+      await s.page.click('.no-btn[data-i="0"]');
+      const b = await s.page.locator('#trilha .card').boundingBox();
+      await s.page.mouse.move(b.x + 10, b.y + 10);
+      await s.page.waitForTimeout(150);
+      assert.equal(await varCard(s.page, '--rx'), '');
+      const op = await opacidadesRevela(s.page);
+      assert.ok(op.length >= 4, `revela ${op.length}`);
+      assert.deepEqual(op.filter(o => o !== '1'), []);
+    } finally { await s.close(); }
+  });
+
+  it('sem JavaScript tudo aparece de primeira', async () => {
+    const s = await openPage({ ...DESK, js: false });
+    try {
+      const op = await opacidadesRevela(s.page);
+      assert.ok(op.length >= 4, `revela ${op.length}`);
+      assert.deepEqual(op.filter(o => o !== '1'), []);
+    } finally { await s.close(); }
+  });
+});

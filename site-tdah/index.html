@@ -24,6 +24,7 @@
 <script src="assets/js/estrelas.js" defer></script>
 <script src="assets/js/hero.js" defer></script>
 <script src="assets/js/trilha.js" defer></script>
+<script src="assets/js/profundidade.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Pular para o conteúdo</a>
@@ -32,10 +33,12 @@
   <path d="M-60 640C300 540 520 780 860 660S1300 500 1500 580" stroke="#FFFFFF" stroke-opacity=".05" fill="none"/>
   <path d="M-60 720C280 640 560 860 900 740S1320 600 1500 670" stroke="#FFFFFF" stroke-opacity=".035" fill="none"/>
   <path d="M-60 210C260 150 420 310 720 250S1200 130 1500 190" stroke="#8FA3FF" stroke-opacity=".08" fill="none"/>
-  <g class="folha f1" transform="translate(1180 160) rotate(-28)"><path d="M0-22C13-11 13 11 0 22C-13 11-13-11 0-22Z" fill="#E0703A" fill-opacity=".18"/><path d="M0-18V18" stroke="#E0703A" stroke-opacity=".3"/></g>
-  <g class="folha f2" transform="translate(140 470) rotate(34)"><path d="M0-18C11-9 11 9 0 18C-11 9-11-9 0-18Z" fill="#B7A9EC" fill-opacity=".14"/><path d="M0-14V14" stroke="#B7A9EC" stroke-opacity=".25"/></g>
-  <g class="folha f3" transform="translate(1320 760) rotate(12)"><path d="M0-16C10-8 10 8 0 16C-10 8-10-8 0-16Z" fill="#8FA3FF" fill-opacity=".14"/><path d="M0-12V12" stroke="#8FA3FF" stroke-opacity=".25"/></g>
 </svg>
+<div class="folhas" aria-hidden="true">
+  <svg class="folha3d f1" viewBox="-24 -24 48 48" focusable="false"><path d="M0-22C13-11 13 11 0 22C-13 11-13-11 0-22Z" fill="#E0703A" fill-opacity=".18"/><path d="M0-18V18" stroke="#E0703A" stroke-opacity=".3"/></svg>
+  <svg class="folha3d f2" viewBox="-24 -24 48 48" focusable="false"><path d="M0-18C11-9 11 9 0 18C-11 9-11-9 0-18Z" fill="#B7A9EC" fill-opacity=".14"/><path d="M0-14V14" stroke="#B7A9EC" stroke-opacity=".25"/></svg>
+  <svg class="folha3d f3" viewBox="-24 -24 48 48" focusable="false"><path d="M0-16C10-8 10 8 0 16C-10 8-10-8 0-16Z" fill="#8FA3FF" fill-opacity=".14"/><path d="M0-12V12" stroke="#8FA3FF" stroke-opacity=".25"/></svg>
+</div>
 
 <header class="topo">
   <nav class="nav wrap" aria-label="Principal">
@@ -61,10 +64,10 @@
 
   <section id="trilha" class="trilha" aria-labelledby="t-trilha">
     <div class="wrap">
-      <p class="kicker">Siga a trilha</p>
-      <h2 id="t-trilha">Cinco etapas, uma de cada vez.</h2>
+      <p class="kicker revela">Siga a trilha</p>
+      <h2 id="t-trilha" class="revela">Cinco etapas, uma de cada vez.</h2>
 
-      <ol class="nos">
+      <ol class="nos revela">
         <li><button class="no-btn" type="button" aria-expanded="false" aria-controls="p1" data-i="0"><span class="no-ponto">1</span><span class="no-nome">Quem somos</span><span class="no-dica">comece aqui</span></button></li>
         <li><button class="no-btn" type="button" aria-expanded="false" aria-controls="p2" data-i="1"><span class="no-ponto">2</span><span class="no-nome">O que criamos</span><span class="no-dica">próximo</span></button></li>
         <li><button class="no-btn" type="button" aria-expanded="false" aria-controls="p3" data-i="2"><span class="no-ponto">3</span><span class="no-nome">Para quem</span><span class="no-dica">próximo</span></button></li>
@@ -136,7 +139,7 @@
 
   <section id="conversar" class="convite" aria-labelledby="t-convite" tabindex="-1">
     <div class="wrap">
-      <div class="convite-card">
+      <div class="convite-card revela">
         <svg class="convite-orbita" viewBox="0 0 400 400" aria-hidden="true" focusable="false"><circle cx="200" cy="200" r="150" fill="none" stroke="#FFFFFF" stroke-opacity=".08"/><circle cx="200" cy="200" r="110" fill="none" stroke="#FFFFFF" stroke-opacity=".06" stroke-dasharray="2 6"/><circle class="astro" cx="350" cy="200" r="3.5" fill="#E8936A"/></svg>
         <p class="kicker">Um convite</p>
         <h2 id="t-convite">Seu negócio merece uma ferramenta feita para ele.</h2>
