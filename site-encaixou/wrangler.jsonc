@@ -1,0 +1,9 @@
+{
+  "name": "encaixou-site",
+  "compatibility_date": "2026-12-15",
+  "assets": { "directory": "." },
+  "routes": [
+    { "pattern": "encaixou.ia.br", "custom_domain": true },
+    { "pattern": "www.encaixou.ia.br", "custom_domain": true }
+  ]
+}
