@@ -107,7 +107,7 @@ describe('cores na página (1280x800)', () => {
     for (const [bg, cor] of bs) { assert.equal(bg, SINAL); assert.equal(cor, 'rgb(5, 9, 20)'); }
   });
 
-  it('o laranja só aparece no WhatsApp, na palavra "peça", no ".ia" do card Quem somos e na peça da figura do topo', async () => {
+  it('o laranja só aparece no WhatsApp, na palavra "peça", no ".ia" do card Quem somos, nas palavras-chave do card Para quem e na peça da figura do topo', async () => {
     const r = await s.page.evaluate(sinal => {
       const props = ['color', 'backgroundColor', 'borderTopColor', 'borderRightColor', 'borderBottomColor', 'borderLeftColor', 'outlineColor', 'fill', 'stroke', 'boxShadow'];
       const fora = [];
@@ -115,7 +115,7 @@ describe('cores na página (1280x800)', () => {
         const cs = getComputedStyle(el);
         if (cs.display === 'none' || cs.visibility === 'hidden') continue;
         if (!props.some(p => (cs[p] || '').includes(sinal))) continue;
-        if (el.closest('.btn-primario') || el.closest('#t-hero .sinal') || el.closest('#p1 h3 .nome-ia') || el.closest('#figura')) continue;
+        if (el.closest('.btn-primario') || el.closest('#t-hero .sinal') || el.closest('#p1 h3 .nome-ia') || el.closest('#figura') || el.closest('#p3 .afirma .chave')) continue;
         fora.push(el.tagName + '.' + (el.getAttribute('class') || ''));
       }
       const palavra = document.querySelector('#t-hero .sinal');

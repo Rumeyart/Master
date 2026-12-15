@@ -115,7 +115,7 @@ html:not(.js) .hero-txt { grid-column: 1 / -1; }
 /* baralho: os cartões ficam empilhados, só o de cima aparece inteiro; ao rolar ele sai inclinando e o de baixo sobe (afirmacoes.js) */
 .js .afirma li { position: relative; flex: none; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: var(--space-sm); height: var(--afirma-h); min-height: var(--afirma-min, 11rem); max-width: none; margin-inline: var(--space-2xs); padding: var(--space-lg) calc(var(--space-xl) + var(--space-xs)); border: var(--rule-hair) solid var(--color-rule-2); border-radius: var(--radius-tile); background-color: var(--color-cartao); background-image: url("../img/textura-modulos.svg"); background-position: center; color: var(--color-ink); font-family: var(--font-body); font-weight: 200; font-size: var(--text-xl); line-height: 1.5; letter-spacing: 0.005em; text-wrap: balance; transform-origin: 50% 100%; transform: translate3d(0, var(--ty, 0px), 0) scale(var(--sc, 1)) rotateX(calc(var(--rx, 0deg) + var(--giro-x, 0deg))) rotateY(var(--giro-y, 0deg)); will-change: transform, opacity; }
 .js .afirma li:first-child { padding-top: var(--space-lg); }
-.afirma .chave { color: var(--color-sinal); font-weight: 400; }
+.afirma .chave { color: var(--color-sinal); }
 .js .afirma .frase { display: block; }
 .js .afirma li.inclina { border-color: var(--color-azul-texto); }
 @media (prefers-reduced-motion: no-preference) { .js .afirma li { transition: border-color var(--dur-short) var(--ease-out); } .js .afirma li.solta { transition: transform var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out); } }
@@ -128,7 +128,7 @@ html:not(.js) .hero-txt { grid-column: 1 / -1; }
 .js .seta[data-fim="true"] { visibility: hidden; }
 @media (hover: none) { .js .seta { opacity: 0.7; } }
 @media (prefers-reduced-motion: no-preference) { .js .seta { transition: opacity var(--dur-short) var(--ease-out); } }
-@media (max-width: 40rem) { .js .afirma { --afirma-h: 14rem; --afirma-min: 12rem; } .js .afirma li { padding: var(--space-md) var(--space-xl) var(--space-md) var(--space-lg); font-size: var(--text-lg); } }
+@media (max-width: 40rem) { .js .afirma { --afirma-h: 14rem; --afirma-min: 12rem; } .js .afirma li { padding: var(--space-md) var(--space-xl); font-size: var(--text-lg); } }
 #p3 { --afirma-min: 11rem; }
 .js #p3.card-p.ativo { grid-template-columns: minmax(0, 1fr); }
 .card-p .afirma-fim { color: var(--color-accent); }

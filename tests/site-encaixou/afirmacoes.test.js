@@ -127,7 +127,7 @@ describe('afirmações em cartões que rolam', () => {
           const u = document.querySelector('#p3 .afirma');
           const lis = [...u.children];
           const h = lis[0].offsetHeight;
-          const mede = lis.map(l => { const c = getComputedStyle(l); const rg = document.createRange(); rg.selectNodeContents(l); const num = getComputedStyle(l, '::before'); return rg.getBoundingClientRect().height + parseFloat(num.height || 0) + parseFloat(c.rowGap || 0) + parseFloat(c.paddingTop) + parseFloat(c.paddingBottom) + 2; });
+          const mede = lis.map(l => { const c = getComputedStyle(l); const rg = document.createRange(); rg.selectNodeContents(l); return rg.getBoundingClientRect().height + parseFloat(c.paddingTop) + parseFloat(c.paddingBottom) + 2; });
           return { h, minimo: parseFloat(getComputedStyle(lis[0]).minHeight) || 0, maior: Math.max(...mede), iguais: new Set(lis.map(l => l.offsetHeight)).size, sobra: lis.every(l => l.scrollHeight <= l.clientHeight + 1) };
         });
         assert.equal(r.iguais, 1);
@@ -207,7 +207,7 @@ describe('afirmações em cartões que rolam', () => {
         const p = document.querySelector('#p3'), u = p.querySelector('.afirma'), li = u.children[0], c = getComputedStyle(li);
         const pw = p.getBoundingClientRect().width, uw = u.getBoundingClientRect().width;
         return { fundo: c.backgroundColor, img: c.backgroundImage, raio: parseFloat(c.borderTopLeftRadius), razao: uw / pw, borda: c.borderTopColor,
-          num: getComputedStyle(li, '::before').content, mais: getComputedStyle(p.closest('.card') || p).backgroundColor };
+          mais: getComputedStyle(p.closest('.card') || p).backgroundColor };
       });
       assert.equal(r.fundo, 'rgb(4, 10, 28)', 'azul mais escuro que o card');
       assert.match(r.img, /url\(.*textura-modulos\.svg/, 'textura dos módulos');
@@ -215,11 +215,10 @@ describe('afirmações em cartões que rolam', () => {
       assert.ok(r.raio >= 20, `cantos: ${r.raio}`);
       assert.equal(r.borda, 'rgb(23, 55, 128)', 'linha azul suave');
       assert.ok(r.razao >= 0.95, `largura ocupada: ${r.razao}`);
-      assert.match(r.num, /counter\(afirma|01/, 'número do cartão');
     } finally { await s.close(); }
   });
 
-  it('composição: número no alto, frase logo abaixo, tudo alinhado à esquerda e sem quadrado vazio', async () => {
+  it('composição: frase centralizada no cartão, com respiro igual dos dois lados e sem quadrado vazio', async () => {
     for (const vp of [{ width: 1280, height: 800 }, { width: 375, height: 812 }]) {
       const s = await abre({ viewport: vp });
       try {
@@ -227,12 +226,12 @@ describe('afirmações em cartões que rolam', () => {
           const li = document.querySelector('#p3 .afirma li'), c = getComputedStyle(li);
           const rg = document.createRange(); rg.selectNodeContents(li);
           const t = rg.getBoundingClientRect(), b = li.getBoundingClientRect();
-          return { alinha: c.alignItems, dir: c.flexDirection, texto: t.height, caixa: b.height, esq: t.left - b.left };
+          return { alinha: c.alignItems, texto: c.textAlign, h: t.height, caixa: b.height, esq: t.left - b.left, dir: b.right - t.right };
         });
-        assert.equal(r.dir, 'column');
-        assert.match(r.alinha, /^(flex|flow)-start$/);
-        assert.ok(r.caixa - r.texto <= 150, `sobra de ${Math.round(r.caixa - r.texto)}px no cartão (${vp.width}px)`);
-        assert.ok(r.esq >= 16, 'respiro à esquerda');
+        assert.equal(r.alinha, 'center');
+        assert.equal(r.texto, 'center');
+        assert.ok(Math.abs(r.esq - r.dir) <= 8, `respiro esquerdo ${r.esq} e direito ${r.dir}`);
+        assert.ok(r.caixa - r.h <= 150, `sobra de ${Math.round(r.caixa - r.h)}px no cartão (${vp.width}px)`);
       } finally { await s.close(); }
     }
   });
@@ -247,13 +246,33 @@ describe('afirmações em cartões que rolam', () => {
 });
 
 describe('letra dos cartões', () => {
-  it('fonte de frase mais charmosa, fina e sem engrossar', async () => {
+  it('letra reta e simples do site, bem fina, e o destaque das palavras-chave é só a cor laranja', async () => {
     const s = await abre();
     try {
-      const r = await s.page.$eval('#p3 .afirma li', l => { const c = getComputedStyle(l); return { fam: c.fontFamily, peso: c.fontWeight, tam: parseFloat(c.fontSize) }; });
-      assert.match(r.fam, /Fraunces/);
-      assert.ok(Number(r.peso) <= 300, `peso: ${r.peso}`);
+      const r = await s.page.$eval('#p3 .afirma li', l => {
+        const c = getComputedStyle(l), k = l.querySelector('.chave'), ck = getComputedStyle(k);
+        return { fam: c.fontFamily, peso: c.fontWeight, estilo: c.fontStyle, sombra: c.textShadow, tam: parseFloat(c.fontSize), kPeso: ck.fontWeight, kEstilo: ck.fontStyle, kCor: ck.color, kSombra: ck.textShadow };
+      });
+      assert.match(r.fam, /Geologica/);
+      assert.ok(Number(r.peso) <= 200, `peso: ${r.peso}`);
+      assert.equal(r.estilo, 'normal');
+      assert.equal(r.sombra, 'none');
       assert.ok(r.tam >= 20, `tamanho: ${r.tam}`);
+      assert.equal(r.kPeso, r.peso, 'sem negrito nas palavras destacadas');
+      assert.equal(r.kEstilo, 'normal');
+      assert.equal(r.kSombra, 'none');
+      assert.equal(r.kCor, 'rgb(255, 90, 10)', 'laranja sinal');
+    } finally { await s.close(); }
+  });
+
+  it('cada frase tem palavras-chave em laranja e o texto continua igual', async () => {
+    const s = await abre();
+    try {
+      const r = await s.page.$$eval('#p3 .afirma li', ls => ls.map(l => ({ n: l.querySelectorAll('.chave').length, txt: l.textContent.replace(/\s+/g, ' ').trim() })));
+      assert.ok(r.every(x => x.n >= 1), 'toda frase tem destaque');
+      assert.ok(r[0].txt.includes('otimizar o seu negócio e a sua rotina'));
+      const chaves = await s.page.$$eval('#p3 .afirma .chave', es => es.map(e => e.textContent));
+      assert.ok(chaves.includes('otimizar o seu negócio e a sua rotina'), 'negócio e rotina em laranja');
     } finally { await s.close(); }
   });
 });
