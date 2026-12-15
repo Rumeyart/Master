@@ -14,9 +14,13 @@
   function ajusta() {
     lista.classList.add('medindo');
     var maior = 0;
-    cartoes.forEach(function (c) { maior = Math.max(maior, c.getBoundingClientRect().height); });
+    cartoes.forEach(function (c) { maior = Math.max(maior, c.offsetHeight + 1); });
     lista.classList.remove('medindo');
-    if (maior > 0) lista.style.setProperty('--afirma-h', Math.ceil(maior) + 'px');
+    if (maior > 2) {
+      lista.style.setProperty('--afirma-h', Math.ceil(maior) + 'px');
+      lista.style.setProperty('--afirma-peek', Math.max(8, Math.round(maior * 0.06)) + 'px');
+    }
+    baralho();
   }
   ajusta();
   if ('ResizeObserver' in window) {
@@ -30,6 +34,35 @@
 
   function passo() { return cartoes.length > 1 ? cartoes[1].offsetTop - cartoes[0].offsetTop : 0; }
   function indice() { var p = passo(); return p ? Math.max(0, Math.min(cartoes.length - 1, Math.round(lista.scrollTop / p))) : 0; }
+  /* baralho: cada cartão recebe a sua posição p na pilha (0 = o de cima, 1 = o de baixo dele, negativo = já passou) */
+  function baralho() {
+    var pa = passo(), pk = parseFloat(lista.style.getPropertyValue('--afirma-peek')) || 8;
+    if (!pa) return;
+    var base = cartoes[0].offsetTop;
+    cartoes.forEach(function (c) {
+      var p = (c.offsetTop - base) / pa - lista.scrollTop / pa;
+      var ty = 0, sc = 1, rx = 0, op = 1, z;
+      if (p >= 0) {
+        var q = Math.min(p, 3);
+        ty = -pa * q + pk * q;
+        sc = 1 - 0.05 * q;
+        op = q <= 1 ? 1 - 0.45 * q : Math.max(0, 0.55 - 0.3 * (q - 1) - (q > 2 ? (q - 2) * 0.25 : 0));
+        z = 60 - Math.round(q * 10);
+      } else {
+        var n = Math.max(p, -1);
+        rx = -n * 16;
+        sc = 1 + n * 0.04;
+        op = Math.max(0, 1 + n);
+        z = 70;
+      }
+      c.style.setProperty('--ty', ty.toFixed(1) + 'px');
+      c.style.setProperty('--sc', sc.toFixed(3));
+      c.style.setProperty('--rx', rx.toFixed(2) + 'deg');
+      c.style.opacity = op.toFixed(3);
+      c.style.zIndex = z;
+      c.style.visibility = op <= 0.01 ? 'hidden' : '';
+    });
+  }
   function marca() {
     var i = indice();
     if (i === atual) return;
@@ -47,8 +80,9 @@
   lista.addEventListener('scroll', function () {
     if (tick) return;
     tick = true;
-    requestAnimationFrame(function () { tick = false; marca(); });
+    requestAnimationFrame(function () { tick = false; baralho(); marca(); });
   }, { passive: true });
+  baralho();
   marca();
 
   cima.addEventListener('click', function () { ir(indice() - 1); });
@@ -67,9 +101,13 @@
       var x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
       c.style.setProperty('--giro-x', (-y * 6).toFixed(2) + 'deg');
       c.style.setProperty('--giro-y', (x * 8).toFixed(2) + 'deg');
-      c.classList.add('inclina');
+      c.classList.remove('solta'); c.classList.add('inclina');
     });
-    c.addEventListener('pointerleave', function () { c.classList.remove('inclina'); });
+    c.addEventListener('pointerleave', function () {
+      c.classList.add('solta'); c.classList.remove('inclina');
+      c.style.removeProperty('--giro-x'); c.style.removeProperty('--giro-y');
+      setTimeout(function () { c.classList.remove('solta'); }, 300);
+    });
   });
 
   var arrasto = null;

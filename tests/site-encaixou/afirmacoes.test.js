@@ -4,6 +4,7 @@
 // (só ícone, quase transparentes até o mouse chegar perto).
 const { describe, it } = require('node:test');
 const assert = require('node:assert/strict');
+const parado = t => t === 'none' || t === 'matrix(1, 0, 0, 1, 0, 0)';
 const { openPage, rolagemLateral, errosDaPagina } = require('./_harness');
 
 async function abre(opts = {}) {
@@ -33,7 +34,7 @@ describe('afirmações em cartões que rolam', () => {
       assert.match(r.snap, /y/);
       assert.equal(r.lis.length, 4);
       assert.equal(new Set(r.lis.map(l => l.h)).size, 1, 'cartões do mesmo tamanho');
-      assert.ok(r.vis >= r.lis[0].h && r.vis <= r.lis[0].h + 24, `um cartão visível por vez (janela ${r.vis}, cartão ${r.lis[0].h})`);
+      assert.ok(r.vis >= r.lis[0].h && r.vis <= r.lis[0].h * 1.16 + 24, `um cartão visível por vez (janela ${r.vis}, cartão ${r.lis[0].h})`);
       for (const l of r.lis) { assert.ok(l.raio >= 8, 'cantos arredondados como os quadradinhos'); assert.notEqual(l.fundo, 'rgba(0, 0, 0, 0)'); assert.equal(l.borda, '1px'); }
     } finally { await s.close(); }
   });
@@ -125,9 +126,9 @@ describe('afirmações em cartões que rolam', () => {
         const r = await s.page.evaluate(() => {
           const u = document.querySelector('#p3 .afirma');
           const lis = [...u.children];
-          const h = lis[0].getBoundingClientRect().height;
+          const h = lis[0].offsetHeight;
           const mede = lis.map(l => { const c = getComputedStyle(l); const rg = document.createRange(); rg.selectNodeContents(l); return rg.getBoundingClientRect().height + parseFloat(c.paddingTop) + parseFloat(c.paddingBottom) + 2; });
-          return { h, maior: Math.max(...mede), iguais: new Set(lis.map(l => Math.round(l.getBoundingClientRect().height))).size, sobra: lis.every(l => l.scrollHeight <= l.clientHeight + 1) };
+          return { h, maior: Math.max(...mede), iguais: new Set(lis.map(l => l.offsetHeight)).size, sobra: lis.every(l => l.scrollHeight <= l.clientHeight + 1) };
         });
         assert.equal(r.iguais, 1);
         assert.ok(r.sobra, 'texto cabe inteiro');
@@ -142,7 +143,7 @@ describe('afirmações em cartões que rolam', () => {
       const li = '#p3 .afirma li:first-child';
       const tr = () => s.page.$eval(li, l => getComputedStyle(l).transform);
       await s.page.mouse.move(2, 2); await s.page.waitForTimeout(400);
-      assert.equal(await tr(), 'none');
+      assert.ok(parado(await tr()), 'parado');
       const b = await s.page.$eval(li, l => { const r = l.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; });
       await s.page.mouse.move(b[0] + b[2] * 0.85, b[1] + b[3] * 0.2, { steps: 4 }); await s.page.waitForTimeout(400);
       const dentro = await tr();
@@ -151,7 +152,7 @@ describe('afirmações em cartões que rolam', () => {
       assert.notEqual(await tr(), dentro, 'a inclinação acompanha o mouse');
       assert.notEqual(await s.page.$eval(li, l => getComputedStyle(l).boxShadow), 'none', 'aresta de espessura');
       await s.page.mouse.move(2, 2); await s.page.waitForTimeout(500);
-      assert.equal(await tr(), 'none');
+      assert.ok(parado(await tr()), 'parado');
     } finally { await s.close(); }
   });
 
@@ -160,7 +161,35 @@ describe('afirmações em cartões que rolam', () => {
     try {
       const b = await s.page.$eval('#p3 .afirma li', l => { const r = l.getBoundingClientRect(); return [r.left + r.width * 0.8, r.top + r.height * 0.2]; });
       await s.page.mouse.move(b[0], b[1], { steps: 3 }); await s.page.waitForTimeout(300);
-      assert.equal(await s.page.$eval('#p3 .afirma li', l => getComputedStyle(l).transform), 'none');
+      assert.ok(parado(await s.page.$eval('#p3 .afirma li', l => getComputedStyle(l).transform)));
+    } finally { await s.close(); }
+  });
+
+  it('pilha em profundidade: o cartão de trás aparece menor e mais apagado, o que passa sai inclinando e some', async () => {
+    const s = await abre({ reducedMotion: 'no-preference' });
+    try {
+      await s.page.mouse.move(2, 2); await s.page.waitForTimeout(300);
+      const f = () => s.page.evaluate(() => [...document.querySelectorAll('#p3 .afirma li')].map(l => { const c = getComputedStyle(l); return { t: c.transform, o: parseFloat(c.opacity) }; }));
+      let e = await f();
+      assert.ok(parado(e[0].t)); assert.equal(e[0].o, 1);
+      assert.ok(!parado(e[1].t), 'o de trás fica recuado e menor');
+      assert.ok(e[1].o > 0.2 && e[1].o < 0.9, `o de trás é mais apagado: ${e[1].o}`);
+      assert.equal(e[3].o, 0, 'o terceiro fica escondido');
+      await s.page.evaluate(() => { const u = document.querySelector('#p3 .afirma'); u.style.scrollSnapType = 'none'; u.scrollTop = (u.children[1].offsetTop - u.children[0].offsetTop) * 0.5; });
+      await s.page.waitForTimeout(150);
+      e = await f();
+      assert.ok(e[0].o < 1 && e[0].o > 0, `o que sai vai sumindo: ${e[0].o}`);
+      assert.match(e[0].t, /^matrix3d\(/, 'o que sai inclina em 3D');
+      assert.ok(e[1].o > 0.6, 'o que chega ganha força');
+    } finally { await s.close(); }
+  });
+
+  it('nada de aresta empilhada de botão: sem sombra dura embaixo do cartão', async () => {
+    const s = await abre();
+    try {
+      const sh = await s.page.$eval('#p3 .afirma li', l => getComputedStyle(l).boxShadow);
+      const duras = sh.split(/\)\s*,\s*(?=rgb)/).filter(x => !/inset/.test(x)).filter(x => /\s0px\s+[1-9]\d*px\s+0px\s/.test(x.replace(/rgba?\([^)]*\)?/g, '')));
+      assert.deepEqual(duras, [], `sombra dura: ${sh}`);
     } finally { await s.close(); }
   });
 
