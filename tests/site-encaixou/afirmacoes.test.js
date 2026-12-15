@@ -225,3 +225,15 @@ describe('afirmações em cartões que rolam', () => {
     } finally { await s.close(); }
   });
 });
+
+describe('letra dos cartões', () => {
+  it('fonte de frase mais charmosa, fina e sem engrossar', async () => {
+    const s = await abre();
+    try {
+      const r = await s.page.$eval('#p3 .afirma li', l => { const c = getComputedStyle(l); return { fam: c.fontFamily, peso: c.fontWeight, tam: parseFloat(c.fontSize) }; });
+      assert.match(r.fam, /Fraunces/);
+      assert.ok(Number(r.peso) <= 300, `peso: ${r.peso}`);
+      assert.ok(r.tam >= 20, `tamanho: ${r.tam}`);
+    } finally { await s.close(); }
+  });
+});

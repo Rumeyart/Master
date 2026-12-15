@@ -69,6 +69,7 @@
   --fundo-traco: #0B1838; --fundo-quina: #0E2048; --fundo-claro: var(--color-violeta);
 
   --font-display: "Geologica", ui-sans-serif, system-ui, sans-serif;
+  --font-frase: "Fraunces", Georgia, "Times New Roman", serif;
   --font-body: "Geologica", ui-sans-serif, system-ui, sans-serif;
 
   --radius-card: 4px; --radius-control: 8px; --radius-pill: 999px;
