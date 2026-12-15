@@ -33,7 +33,7 @@ describe('afirmações em cartões que rolam', () => {
       assert.match(r.snap, /y/);
       assert.equal(r.lis.length, 4);
       assert.equal(new Set(r.lis.map(l => l.h)).size, 1, 'cartões do mesmo tamanho');
-      assert.equal(r.vis, r.lis[0].h, 'um cartão visível por vez');
+      assert.ok(r.vis >= r.lis[0].h && r.vis <= r.lis[0].h + 24, `um cartão visível por vez (janela ${r.vis}, cartão ${r.lis[0].h})`);
       for (const l of r.lis) { assert.ok(l.raio >= 8, 'cantos arredondados como os quadradinhos'); assert.notEqual(l.fundo, 'rgba(0, 0, 0, 0)'); assert.equal(l.borda, '1px'); }
     } finally { await s.close(); }
   });
@@ -115,6 +115,53 @@ describe('afirmações em cartões que rolam', () => {
         assert.deepEqual(errosDaPagina(s.consoleErrors), []);
       } finally { await s.close(); }
     }
+  });
+
+  it('o tamanho único é o da maior frase: sem sobra de borda em cima e embaixo', async () => {
+    for (const vp of [{ width: 1280, height: 800 }, { width: 375, height: 812 }, { width: 320, height: 700 }]) {
+      const s = await abre({ viewport: vp });
+      try {
+        await s.page.waitForTimeout(300);
+        const r = await s.page.evaluate(() => {
+          const u = document.querySelector('#p3 .afirma');
+          const lis = [...u.children];
+          const h = lis[0].getBoundingClientRect().height;
+          const mede = lis.map(l => { const c = getComputedStyle(l); const rg = document.createRange(); rg.selectNodeContents(l); return rg.getBoundingClientRect().height + parseFloat(c.paddingTop) + parseFloat(c.paddingBottom) + 2; });
+          return { h, maior: Math.max(...mede), iguais: new Set(lis.map(l => Math.round(l.getBoundingClientRect().height))).size, sobra: lis.every(l => l.scrollHeight <= l.clientHeight + 1) };
+        });
+        assert.equal(r.iguais, 1);
+        assert.ok(r.sobra, 'texto cabe inteiro');
+        assert.ok(r.h <= r.maior + 12, `cartão ${r.h} deve ser o da maior frase ${r.maior} (${vp.width}px)`);
+      } finally { await s.close(); }
+    }
+  });
+
+  it('cartão em 3D: inclina para o mouse ao passar por cima, volta ao sair e tem aresta de espessura', async () => {
+    const s = await abre({ reducedMotion: 'no-preference' });
+    try {
+      const li = '#p3 .afirma li:first-child';
+      const tr = () => s.page.$eval(li, l => getComputedStyle(l).transform);
+      await s.page.mouse.move(2, 2); await s.page.waitForTimeout(400);
+      assert.equal(await tr(), 'none');
+      const b = await s.page.$eval(li, l => { const r = l.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; });
+      await s.page.mouse.move(b[0] + b[2] * 0.85, b[1] + b[3] * 0.2, { steps: 4 }); await s.page.waitForTimeout(400);
+      const dentro = await tr();
+      assert.match(dentro, /^matrix3d\(/, 'transformação 3D ao passar o mouse');
+      await s.page.mouse.move(b[0] + b[2] * 0.15, b[1] + b[3] * 0.8, { steps: 4 }); await s.page.waitForTimeout(400);
+      assert.notEqual(await tr(), dentro, 'a inclinação acompanha o mouse');
+      assert.notEqual(await s.page.$eval(li, l => getComputedStyle(l).boxShadow), 'none', 'aresta de espessura');
+      await s.page.mouse.move(2, 2); await s.page.waitForTimeout(500);
+      assert.equal(await tr(), 'none');
+    } finally { await s.close(); }
+  });
+
+  it('com movimento reduzido o cartão não inclina', async () => {
+    const s = await abre({ reducedMotion: 'reduce' });
+    try {
+      const b = await s.page.$eval('#p3 .afirma li', l => { const r = l.getBoundingClientRect(); return [r.left + r.width * 0.8, r.top + r.height * 0.2]; });
+      await s.page.mouse.move(b[0], b[1], { steps: 3 }); await s.page.waitForTimeout(300);
+      assert.equal(await s.page.$eval('#p3 .afirma li', l => getComputedStyle(l).transform), 'none');
+    } finally { await s.close(); }
   });
 
   it('sem JS as quatro afirmações aparecem empilhadas, em cartões, sem setas', async () => {

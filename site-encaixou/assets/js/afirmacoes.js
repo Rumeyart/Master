@@ -10,6 +10,22 @@
   var reduz = window.matchMedia('(prefers-reduced-motion: reduce)');
   var atual = -1;
 
+  /* todos do tamanho da maior frase: mede cada cartão solto, pega o maior e aplica em todos */
+  function ajusta() {
+    lista.classList.add('medindo');
+    var maior = 0;
+    cartoes.forEach(function (c) { maior = Math.max(maior, c.getBoundingClientRect().height); });
+    lista.classList.remove('medindo');
+    if (maior > 0) lista.style.setProperty('--afirma-h', Math.ceil(maior) + 'px');
+  }
+  ajusta();
+  if ('ResizeObserver' in window) {
+    var larg = 0;
+    new ResizeObserver(function () { var w = lista.clientWidth; if (w && w !== larg) { larg = w; ajusta(); } }).observe(lista);
+  }
+  window.addEventListener('resize', ajusta);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(ajusta);
+
   lista.setAttribute('tabindex', '0');
 
   function passo() { return cartoes.length > 1 ? cartoes[1].offsetTop - cartoes[0].offsetTop : 0; }
@@ -43,6 +59,19 @@
   });
 
   /* arrastar com o mouse: clicar, segurar e puxar para cima ou para baixo; o dedo já rola sozinho */
+  /* inclina o cartão para o lado do mouse (só com mouse e sem pedido de movimento reduzido) */
+  cartoes.forEach(function (c) {
+    c.addEventListener('pointermove', function (e) {
+      if (e.pointerType !== 'mouse' || reduz.matches || arrasto) return;
+      var r = c.getBoundingClientRect();
+      var x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+      c.style.setProperty('--giro-x', (-y * 6).toFixed(2) + 'deg');
+      c.style.setProperty('--giro-y', (x * 8).toFixed(2) + 'deg');
+      c.classList.add('inclina');
+    });
+    c.addEventListener('pointerleave', function () { c.classList.remove('inclina'); });
+  });
+
   var arrasto = null;
   lista.addEventListener('pointerdown', function (e) {
     if (e.pointerType !== 'mouse' || e.button !== 0) return;
