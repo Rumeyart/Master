@@ -23,7 +23,7 @@ const estado = page => page.evaluate(() => {
 });
 
 describe('afirmações em cartões que rolam', () => {
-  it('quatro cartões do mesmo tamanho, num trilho que rola na vertical e trava em cada um', async () => {
+  it('quatro cartões do mesmo tamanho, num trilho que rola na vertical', async () => {
     const s = await abre();
     try {
       const r = await s.page.evaluate(() => {
@@ -32,7 +32,6 @@ describe('afirmações em cartões que rolam', () => {
         return { oy: cs.overflowY, snap: cs.scrollSnapType, vis: u.clientHeight, lis };
       });
       assert.equal(r.oy, 'auto');
-      assert.match(r.snap, /y/);
       assert.equal(r.lis.length, 4);
       assert.equal(new Set(r.lis.map(l => l.h)).size, 1, 'cartões do mesmo tamanho');
       assert.ok(r.vis >= r.lis[0].h && r.vis <= r.lis[0].h * 1.16 + 24, `um cartão visível por vez (janela ${r.vis}, cartão ${r.lis[0].h})`);
@@ -175,7 +174,7 @@ describe('afirmações em cartões que rolam', () => {
       assert.ok(!parado(e[1].t), 'o de trás fica recuado e menor');
       assert.ok(e[1].o > 0.2 && e[1].o < 0.9, `o de trás é mais apagado: ${e[1].o}`);
       assert.equal(e[3].o, 0, 'o terceiro fica escondido');
-      await s.page.evaluate(() => { const u = document.querySelector('#p3 .afirma'); u.style.scrollSnapType = 'none'; u.scrollTop = (u.children[1].offsetTop - u.children[0].offsetTop) * 0.5; });
+      await s.page.evaluate(() => { const u = document.querySelector('#p3 .afirma'); u.scrollTop = (u.children[1].offsetTop - u.children[0].offsetTop) * 0.5; });
       await s.page.waitForTimeout(150);
       e = await f();
       assert.ok(e[0].o < 1 && e[0].o > 0, `o que sai vai sumindo: ${e[0].o}`);

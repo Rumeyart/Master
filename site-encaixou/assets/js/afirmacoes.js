@@ -76,11 +76,14 @@
     lista.scrollTo({ top: i * passo(), behavior: reduz.matches ? 'auto' : 'smooth' });
   }
 
-  var tick = false;
+  var tick = false, assenta = 0;
   lista.addEventListener('scroll', function () {
     if (tick) return;
     tick = true;
     requestAnimationFrame(function () { tick = false; baralho(); marca(); });
+    /* sem encaixe do CSS (as transformações do baralho mexem nele): ao parar de rolar, assenta no cartão mais próximo */
+    clearTimeout(assenta);
+    assenta = setTimeout(function () { if (!arrasto) ir(indice()); }, 140);
   }, { passive: true });
   baralho();
   marca();
@@ -114,7 +117,6 @@
   lista.addEventListener('pointerdown', function (e) {
     if (e.pointerType !== 'mouse' || e.button !== 0) return;
     arrasto = { y: e.clientY, topo: lista.scrollTop, de: indice(), moveu: false };
-    lista.style.scrollSnapType = 'none';
     lista.setPointerCapture(e.pointerId);
   });
   lista.addEventListener('pointermove', function (e) {
@@ -126,7 +128,6 @@
     if (!arrasto) return;
     var a = arrasto, p = passo(), d = lista.scrollTop - a.topo;
     arrasto = null;
-    lista.style.scrollSnapType = '';
     try { lista.releasePointerCapture(e.pointerId); } catch (x) { /* já solto */ }
     ir(Math.abs(d) > p * 0.2 ? a.de + (d > 0 ? 1 : -1) : a.de);
   }
