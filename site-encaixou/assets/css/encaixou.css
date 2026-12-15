@@ -104,6 +104,26 @@ html:not(.js) .hero-txt { grid-column: 1 / -1; }
 .afirma { margin: 0; padding: 0; list-style: none; }
 .afirma li { max-width: 65ch; padding-block: var(--space-sm); border-top: var(--rule-hair) solid var(--color-rule); color: var(--color-ink); }
 .afirma li:first-child { border-top: 0; padding-top: 0; }
+.afirma-caixa { position: relative; }
+.seta { display: none; }
+/* com JS: cada afirmação é um cartão retangular, como os quadradinhos do fundo, e os cartões rolam na vertical */
+.js .afirma { --afirma-h: 9.5rem; display: flex; flex-direction: column; gap: var(--space-sm); height: var(--afirma-h); overflow-y: auto; overscroll-behavior: contain; scroll-snap-type: y mandatory; scrollbar-width: none; cursor: grab; user-select: none; touch-action: pan-y; }
+.js .afirma::-webkit-scrollbar { display: none; }
+.js .afirma:active { cursor: grabbing; }
+.js .afirma:focus-visible { outline: 2px solid var(--color-focus); outline-offset: var(--space-2xs); }
+.js .afirma li { flex: none; box-sizing: border-box; display: flex; align-items: center; height: var(--afirma-h); max-width: none; padding: var(--space-md) var(--space-2xl) var(--space-md) var(--space-lg); border: var(--rule-hair) solid var(--color-rule-2); border-radius: var(--radius-control); background: var(--color-paper-3); scroll-snap-align: start; scroll-snap-stop: always; }
+.js .afirma li:first-child { padding-top: var(--space-md); }
+.js .afirma li[aria-current="true"] { border-color: var(--color-azul); }
+.js .seta { position: absolute; right: var(--space-xs); display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--color-accent); opacity: 0.18; cursor: pointer; }
+.js .seta-cima { top: var(--space-xs); }
+.js .seta-baixo { bottom: var(--space-xs); }
+.js .afirma-caixa:hover .seta { opacity: 0.6; }
+.js .afirma-caixa .seta:hover, .js .afirma-caixa .seta:focus-visible { opacity: 1; }
+.js .seta:focus-visible { outline: 2px solid var(--color-focus); outline-offset: var(--space-3xs); }
+.js .seta[data-fim="true"] { visibility: hidden; }
+@media (hover: none) { .js .seta { opacity: 0.7; } }
+@media (prefers-reduced-motion: no-preference) { .js .seta { transition: opacity var(--dur-short) var(--ease-out); } }
+@media (max-width: 40rem) { .js .afirma { --afirma-h: 15rem; } .js .afirma li { padding-inline: var(--space-md) var(--space-xl); } }
 .card-p .afirma-fim { color: var(--color-accent); }
 .passos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-lg) var(--gap-columns); margin: var(--space-lg) 0 0; padding: 0; list-style: none; }
 .passos li { display: grid; align-content: start; gap: var(--space-xs); padding-top: var(--space-sm); border-top: var(--rule-hair) solid var(--color-rule-2); }

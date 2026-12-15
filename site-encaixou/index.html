@@ -30,6 +30,7 @@
 <script src="assets/js/cards.js" defer></script>
 <script src="assets/js/fundo.js" defer></script>
 <script src="assets/js/trilha.js" defer></script>
+<script src="assets/js/afirmacoes.js" defer></script>
 <script src="assets/js/entrada.js" defer></script>
 </head>
 <body>
@@ -99,12 +100,16 @@
 
         <div id="p3" class="card-p" role="region" aria-label="Para quem">
           <div class="card-figura" data-figura="praquem"></div>
-          <ul class="afirma">
+          <div class="afirma-caixa">
+          <ul class="afirma" aria-label="Você se reconhece aqui?">
             <li>Você sabe o quanto a inteligência artificial pode otimizar o seu negócio e a sua rotina, mas não consegue acompanhar tantos aplicativos e funções novas lançados todos os dias.</li>
             <li>Você quer gerenciar o negócio com mais facilidade e gastar menos tempo preenchendo campos e tirando relatórios.</li>
             <li>Você quer escolher o que o seu aplicativo prioriza e como ele conversa com você.</li>
             <li>Você paga mais de uma assinatura porque nenhuma plataforma atende tudo o que você precisa.</li>
           </ul>
+          <button class="seta seta-cima" type="button" aria-label="Subir para a afirmação de cima" data-fim="true"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button class="seta seta-baixo" type="button" aria-label="Descer para a afirmação de baixo" data-fim="false"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          </div>
           <p class="afirma-fim">Se você se reconheceu aqui, é para você que criamos as nossas soluções.</p>
           <div class="card-fim"><button class="btn-texto" type="button" data-ir="1">Voltar</button><button class="btn-texto" type="button" data-ir="3">Ver como funciona</button></div>
         </div>
