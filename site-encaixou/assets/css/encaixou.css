@@ -3,6 +3,7 @@
  * axes: dark/grotesk-sans/chromatic-violet-blue-signal-orange · posture: restrained · contrast: pass · fold: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E4 S4 R5 V4 · weakest: S, um topo de texto e figura poderia ser de qualquer software; a figura mostra o próprio encaixe dos módulos e o E do logo repete a peça */
 /* Hallmark · waive 38iii · the coloured word sits once, in the h1, and the stamp names it as the signature · a palavra peça em laranja sinal é a assinatura da marca: a mesma cor da peça que encaixa na figura ao lado e do botão do WhatsApp */
+/* Hallmark · exception 38iii · pedido do Caio: no título do card Quem somos, "encaixou" em negrito e ".ia" em laranja sinal; a regra aceita um destaque só, e a marca aparece em dois (a palavra peça no topo e o nome no card) */
 /* Hallmark · waive 26b · not a form control, no aria-disabled anywhere · a página não tem formulário, só links de WhatsApp e os botões da trilha, que nunca ficam desligados */
 /* Hallmark · dismissed 77 · o Caio pediu esta estrutura de topo, trilha de cinco pontos e convite para o WhatsApp, com pouco texto */
 /* Hallmark · dismissed 58 · copy: verbatim, os textos dos cards são do Caio, copiados palavra por palavra da versão anterior; o título da trilha também é dele */
@@ -89,7 +90,8 @@ html:not(.js) .hero-txt { grid-column: 1 / -1; }
 .card-p p { max-width: 65ch; }
 .card-p > * + * { margin-top: var(--space-md); }
 .card-p h3 { max-width: 26ch; }
-.card-p h3 .nome { display: block; font-size: 1.25em; }
+.card-p h3 .nome { font-weight: 700; }
+.card-p h3 .nome-ia { color: var(--color-sinal); }
 .card-p p { color: var(--color-ink-2); }
 .card-fim { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-sm); padding-top: var(--space-md); }
 .card-fim > :only-child { margin-left: auto; }

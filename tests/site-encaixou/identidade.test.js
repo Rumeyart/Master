@@ -107,7 +107,7 @@ describe('cores na página (1280x800)', () => {
     for (const [bg, cor] of bs) { assert.equal(bg, SINAL); assert.equal(cor, 'rgb(5, 9, 20)'); }
   });
 
-  it('o laranja só aparece no WhatsApp, na palavra "peça" do título e na peça da figura do topo', async () => {
+  it('o laranja só aparece no WhatsApp, na palavra "peça", no ".ia" do card Quem somos e na peça da figura do topo', async () => {
     const r = await s.page.evaluate(sinal => {
       const props = ['color', 'backgroundColor', 'borderTopColor', 'borderRightColor', 'borderBottomColor', 'borderLeftColor', 'outlineColor', 'fill', 'stroke', 'boxShadow'];
       const fora = [];
@@ -115,7 +115,7 @@ describe('cores na página (1280x800)', () => {
         const cs = getComputedStyle(el);
         if (cs.display === 'none' || cs.visibility === 'hidden') continue;
         if (!props.some(p => (cs[p] || '').includes(sinal))) continue;
-        if (el.closest('.btn-primario') || el.closest('#t-hero .sinal') || el.closest('#figura')) continue;
+        if (el.closest('.btn-primario') || el.closest('#t-hero .sinal') || el.closest('#p1 h3 .nome-ia') || el.closest('#figura')) continue;
         fora.push(el.tagName + '.' + (el.getAttribute('class') || ''));
       }
       const palavra = document.querySelector('#t-hero .sinal');
@@ -164,20 +164,20 @@ describe('cores na página (1280x800)', () => {
 });
 
 describe('nome da empresa em destaque no card Quem somos', () => {
-  it('"A encaixou.ia" abre o título numa linha própria, maior que o resto, sem mudar o texto', async () => {
+  it('"encaixou" em negrito com o ".ia" em laranja sinal, na mesma linha, sem mudar o texto', async () => {
     const s = await openPage({ reducedMotion: 'reduce' });
     try {
       await s.page.click('.no-btn[data-i="0"]');
       const r = await s.page.evaluate(() => {
-        const h = document.querySelector('#p1 h3'), n = h.querySelector('.nome');
-        return n && { txt: n.textContent, tit: h.textContent.replace(/\s+/g, ' ').trim(), disp: getComputedStyle(n).display,
-          maior: parseFloat(getComputedStyle(n).fontSize) > parseFloat(getComputedStyle(h).fontSize) };
+        const h = document.querySelector('#p1 h3'), n = h.querySelector('.nome'), ia = n && n.querySelector('.nome-ia');
+        return n && { txt: n.textContent, tit: h.textContent.replace(/\s+/g, ' ').trim(), peso: getComputedStyle(n).fontWeight, ia: getComputedStyle(ia).color, disp: getComputedStyle(n).display };
       });
       assert.ok(r, 'o nome está marcado');
-      assert.equal(r.txt, 'A encaixou.ia');
+      assert.equal(r.txt, 'encaixou.ia');
       assert.equal(r.tit, 'A encaixou.ia faz tudo que se encaixa na sua rotina');
-      assert.equal(r.disp, 'block');
-      assert.ok(r.maior);
+      assert.equal(r.peso, '700');
+      assert.equal(r.ia, SINAL);
+      assert.equal(r.disp, 'inline');
     } finally { await s.close(); }
   });
 });
