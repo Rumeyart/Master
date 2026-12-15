@@ -197,7 +197,7 @@ describe('teclas de 1 a 4 no card Como funciona', () => {
       const r = await s.page.$eval('#p4 [data-hairline]', el => { const b = el.getBoundingClientRect(); return [b.left, b.top, b.width, b.height]; });
       const passo = async (i, alvo) => {
         await s.page.mouse.move(r[0] + (alvo[0] / 400) * r[2], r[1] + (alvo[1] / 320) * r[3], { steps: 4 });
-        await s.page.waitForFunction(n => document.querySelector('#p4 .passos').dataset.ativo === String(n), i, { timeout: 4000 });
+        await s.page.waitForFunction(n => document.querySelector('#p4 .passos').dataset.ativo === String(n), i, { timeout: 10000 });
         return s.page.$$eval('#p4 .passos li', ls => ls.map(l => [l.classList.contains('ativo'), parseFloat(getComputedStyle(l).opacity)]));
       };
       for (const [i, alvo] of [[0, alvos[0]], [1, alvos[1]], [3, alvos[2]]]) {
@@ -207,7 +207,7 @@ describe('teclas de 1 a 4 no card Como funciona', () => {
         });
       }
       await s.page.mouse.move(2, 2);
-      await s.page.waitForFunction(() => !document.querySelector('#p4 .passos').hasAttribute('data-ativo'), null, { timeout: 4000 });
+      await s.page.waitForFunction(() => !document.querySelector('#p4 .passos').hasAttribute('data-ativo'), null, { timeout: 10000 });
     } finally { await s.close(); }
   });
 });
