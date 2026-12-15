@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 56" role="img" aria-label="encaixou.ia">
+  <title>encaixou.ia</title>
+  <rect width="260" height="56" fill="#040f20"/>
+  <g transform="translate(8 8)">
+    <path d="M9 4H28a5 5 0 0 1 5 5v6.2a5 5 0 1 1 0 9.6V31a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9a5 5 0 0 1 5-5Z" fill="#51ddd2"/>
+    <path d="M12 11v18M12 11h12M12 20h22.4M12 29h12" fill="none" stroke="#040f20" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M24 11 34.4 20 24 29" fill="none" stroke="#040f20" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+    <g fill="#040f20"><circle cx="12" cy="11" r="2.4"/><circle cx="24" cy="11" r="2.4"/><circle cx="12" cy="29" r="2.4"/><circle cx="24" cy="29" r="2.4"/><circle cx="34.4" cy="20" r="2.6"/></g>
+  </g>
+  <text x="60" y="37" font-family="Geologica, ui-sans-serif, system-ui, sans-serif" font-size="28" font-weight="500" letter-spacing="-0.5" fill="#eaf4f8">encaixou<tspan fill="#51ddd2">.ia</tspan></text>
+</svg>
