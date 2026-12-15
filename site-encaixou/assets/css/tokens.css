@@ -55,6 +55,8 @@
   --hairline-hi: var(--color-accent);
   --hairline-lo: var(--color-rule);
   --hairline-stroke: 1;
+  /* o fundo de módulos: traços bem apagados, e o azul só no módulo mais perto do cursor */
+  --fundo-traco: oklch(25% 0.045 256); --fundo-quina: oklch(29% 0.05 255); --fundo-claro: oklch(58% 0.12 250);
 
   --font-display: "Geologica", ui-sans-serif, system-ui, sans-serif;
   --font-body: "Geologica", ui-sans-serif, system-ui, sans-serif;

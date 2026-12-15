@@ -97,3 +97,85 @@ describe('figura do encaixe', () => {
     } finally { await s.close(); }
   });
 });
+
+// Uma figura interativa em cada card, no mesmo traço da figura do topo.
+describe('figuras dos cards', () => {
+  for (let i = 1; i <= 5; i++) {
+    it(`card ${i}: a figura monta em repouso e responde ao cursor`, async () => {
+      const s = await openPage({ reducedMotion: 'reduce' });
+      try {
+        await s.page.click(`.no-btn[data-i="${i - 1}"]`);
+        await s.page.$eval(`#p${i} [data-hairline]`, el => el.scrollIntoView({ block: 'center' }));
+        const info = await s.page.evaluate(n => {
+          const st = document.querySelector(`#p${n} [data-hairline]`);
+          if (!st) return null;
+          const fig = window.hairline.figuras[st.dataset.hairline];
+          return { nome: st.dataset.hairline, role: st.getAttribute('role'), label: st.getAttribute('aria-label'),
+            paths: st.querySelectorAll('path').length, estado: st.dataset.estado, alvo: fig.tour[fig.tour.length - 2] };
+        }, i);
+        assert.ok(info, 'o card tem uma figura');
+        assert.equal(info.role, 'img');
+        assert.ok(info.label && info.label.length > 20, 'descrição da figura');
+        assert.ok(info.paths > 6, `poucos traços: ${info.paths}`);
+        assert.equal(info.estado, 'rest');
+        const r = await s.page.$eval(`#p${i} [data-hairline]`, el => { const b = el.getBoundingClientRect(); return [b.left, b.top, b.width, b.height]; });
+        await s.page.mouse.move(r[0] + (info.alvo[0] / 400) * r[2], r[1] + (info.alvo[1] / 320) * r[3]);
+        await s.page.waitForFunction(n => document.querySelector(`#p${n} [data-hairline]`).dataset.estado !== 'rest', i, { timeout: 3000 });
+        assert.deepEqual(errosDaPagina(s.consoleErrors), []);
+      } finally { await s.close(); }
+    });
+  }
+});
+
+// O fundo: módulos de linhas finas atrás da página, que sobem perto do cursor.
+describe('fundo de módulos', () => {
+  it('fica atrás de tudo, não pega cliques e tem poucos traços', async () => {
+    const s = await openPage({ reducedMotion: 'reduce' });
+    try {
+      const r = await s.page.evaluate(() => {
+        const st = document.querySelector('[data-hairline="fundo"]');
+        const caixa = st.closest('.fundo'), cs = getComputedStyle(caixa);
+        return { pos: cs.position, eventos: cs.pointerEvents, z: cs.zIndex, oculto: caixa.getAttribute('aria-hidden'), paths: st.querySelectorAll('path').length };
+      });
+      assert.equal(r.pos, 'fixed');
+      assert.equal(r.eventos, 'none');
+      assert.equal(r.z, '-1');
+      assert.equal(r.oculto, 'true');
+      assert.ok(r.paths > 40 && r.paths < 1200, `traços no fundo: ${r.paths}`);
+    } finally { await s.close(); }
+  });
+
+  // O navegador sempre informa onde o cursor está, já ao carregar (no teste, no canto 0,0).
+  // Por isso o teste não espera um fundo todo parado: confere que o módulo aceso segue o cursor.
+  it('o cursor passando sobre o texto levanta os módulos perto dele', async () => {
+    const s = await openPage();
+    try {
+      const b = await s.page.$eval('.hero h1', el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+      await s.page.mouse.move(b[0] - 40, b[1]);
+      await s.page.mouse.move(b[0], b[1], { steps: 4 });
+      await s.page.waitForFunction(() => document.querySelector('[data-hairline="fundo"]').dataset.estado !== 'rest', null, { timeout: 3000 });
+      await s.page.waitForTimeout(900);
+      const d = await s.page.evaluate(([x, y]) => {
+        const acesos = document.querySelectorAll('[data-hairline="fundo"] .hi');
+        if (acesos.length !== 1) return -acesos.length;
+        const r = acesos[0].getBoundingClientRect();
+        return Math.hypot(r.left + r.width / 2 - x, r.top + r.height / 2 - y);
+      }, b);
+      assert.ok(d >= 0, `módulos acesos: ${-d}`);
+      assert.ok(d < 160, `o módulo aceso está a ${Math.round(d)}px do cursor`);
+      // o clique continua chegando no botão por cima do fundo
+      await s.page.click('.hero [data-ir="0"]');
+      assert.equal(await s.page.$eval('#p1', p => p.offsetParent !== null), true);
+    } finally { await s.close(); }
+  });
+
+  it('com movimento reduzido, o fundo fica parado', async () => {
+    const s = await openPage({ reducedMotion: 'reduce' });
+    try {
+      const b = await s.page.$eval('.hero h1', el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+      await s.page.mouse.move(b[0], b[1], { steps: 4 });
+      await s.page.waitForTimeout(600);
+      assert.equal(await s.page.$eval('[data-hairline="fundo"]', el => el.dataset.estado), 'rest');
+    } finally { await s.close(); }
+  });
+});

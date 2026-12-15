@@ -60,15 +60,24 @@ for (const vp of [{ width: 1280, height: 800 }, { width: 375, height: 812 }]) {
       const t = await s.page.$eval('#r1', p => p.textContent);
       assert.match(t, /implantação/);
       assert.match(t, /mensalidade/);
+      assert.match(t, /nada começa sem a sua aprovação/);
       assert.ok(!/R\$/.test(t));
     });
   });
 }
 
-describe('atalho do topo', () => {
-  it('"Ver as etapas" abre a etapa 1', async () => {
+describe('título da trilha e atalho do topo', () => {
+  it('a trilha se chama "Como otimizamos o seu negócio e a sua rotina"', async () => {
     const s = await openPage();
     try {
+      assert.equal(await s.page.$eval('#t-trilha', h => h.textContent.trim()), 'Como otimizamos o seu negócio e a sua rotina');
+    } finally { await s.close(); }
+  });
+
+  it('"Como otimizamos o seu negócio" no topo abre o primeiro card', async () => {
+    const s = await openPage();
+    try {
+      assert.equal(await s.page.$eval('.hero [data-ir="0"]', a => a.textContent.trim()), 'Como otimizamos o seu negócio');
       await s.page.click('.hero [data-ir="0"]');
       assert.deepEqual(await visiveis(s.page), ['p1']);
     } finally { await s.close(); }
@@ -81,5 +90,48 @@ describe('trilha sem JavaScript', () => {
     try {
       assert.deepEqual(await visiveis(s.page), ['p1', 'p2', 'p3', 'p4', 'p5']);
     } finally { await s.close(); }
+  });
+});
+
+// Textos dos cards: os mesmos que o Caio usou na versão anterior (prévia da Rumëyart), com a marca trocada.
+describe('textos dos cards vindos da versão anterior', () => {
+  let s, txt;
+  before(async () => {
+    s = await openPage({ js: false });
+    txt = await s.page.evaluate(() => Object.fromEntries([...document.querySelectorAll('.card-p')].map(p => [p.id, p.textContent.replace(/\s+/g, ' ').trim()])));
+  });
+  after(async () => { await s.close(); });
+
+  it('Quem somos', () => {
+    assert.ok(txt.p1.includes('Existimos para facilitar e otimizar o dia a dia de microempreendedores, autônomos e empresários que querem usar a inteligência artificial a favor do próprio negócio.'));
+    assert.ok(txt.p1.includes('Não vendemos pacotes prontos. Entendemos a sua rotina e desenhamos a solução exata para a sua necessidade, porque para cada desafio do dia a dia existe uma solução excelente com as capacidades da IA.'));
+    assert.ok(!/Rumëyart/.test(txt.p1));
+  });
+
+  it('O que criamos', () => {
+    for (const t of ['Apps, sistemas e documentos com IA, feitos para o seu negócio', 'O dia a dia da empresa num app com a sua marca.',
+      'Clientes, pedidos e cobranças num painel só.', 'Propostas e contratos que se preenchem sozinhos.']) assert.ok(txt.p2.includes(t), t);
+  });
+
+  it('Para quem: as quatro frases e o fechamento do Caio', () => {
+    for (const t of [
+      'Você sabe o quanto a inteligência artificial pode otimizar o seu negócio e a sua rotina, mas não consegue acompanhar tantos aplicativos e funções novas lançados todos os dias.',
+      'Você quer gerenciar o negócio com mais facilidade e gastar menos tempo preenchendo campos e tirando relatórios.',
+      'Você quer escolher o que o seu aplicativo prioriza e como ele conversa com você.',
+      'Você paga mais de uma assinatura porque nenhuma plataforma atende tudo o que você precisa.',
+      'Se você se reconheceu aqui, é para você que criamos as nossas soluções.'
+    ]) assert.ok(txt.p3.includes(t), t);
+  });
+
+  it('Como funciona: quatro passos', () => {
+    for (const t of ['Quatro passos. Você aprova cada um', 'Escuta', 'Uma conversa sobre como o negócio roda hoje.', 'Protótipo',
+      'Telas para testar antes de construir.', 'Construção', 'No celular e no computador, com login e dados protegidos.',
+      'Evolução', 'A ferramenta acompanha o crescimento.']) assert.ok(txt.p4.includes(t), t);
+  });
+
+  it('Perguntas: as quatro perguntas e respostas', () => {
+    for (const t of ['Quanto custa?', 'Meus dados ficam seguros?', 'Funciona no celular?', 'Vou ter que aprender um sistema novo?',
+      'Cada pessoa entra com o próprio login e vê só o que é dela.', 'Funciona no celular e no computador, e instala na tela inicial como qualquer app.',
+      'Não. A ferramenta usa as palavras do seu negócio e mostra pouca coisa por vez.']) assert.ok(txt.p5.includes(t), t);
   });
 });

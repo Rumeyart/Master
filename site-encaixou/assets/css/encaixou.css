@@ -1,9 +1,11 @@
-/* Hallmark · shape: kept (topo, trilha de 5 etapas, convite) · genre: modern-minimal · theme: Vantage (by request) · redesign: restyle
- * hero: Stage, texto em 5 colunas e a figura do encaixe em 7 · nav: marca e um link · footer: uma linha · imagery: the product, a figura de módulos e a peça que encaixa · signature: o encaixe, no logo e na figura · vantage: turquesa no lugar do limão, azul de apoio, laranja só no aviso de próximo
+/* Hallmark · shape: kept (topo, trilha de 5 pontos, convite) · genre: modern-minimal · theme: Vantage (by request) · redesign: restyle
+ * hero: Stage, texto em 5 colunas e a figura do encaixe em 7 · nav: marca e um link · footer: uma linha · imagery: the product, a figura de módulos e a peça que encaixa, uma figura de linhas finas por card e o fundo de módulos · signature: o encaixe, no logo e na figura · vantage: turquesa no lugar do limão, azul de apoio, laranja só no aviso de próximo
  * axes: dark/grotesk-sans/chromatic-turquoise · posture: restrained · contrast: pass · fold: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E4 S4 R5 V4 · weakest: S, um topo de texto e figura poderia ser de qualquer software; a figura mostra o próprio encaixe dos módulos e o E do logo repete a peça */
 /* Hallmark · waive 26b · not a form control, no aria-disabled anywhere · a página não tem formulário, só links de WhatsApp e os botões da trilha, que nunca ficam desligados */
-/* Hallmark · dismissed 77 · o Caio pediu esta estrutura de topo, trilha de cinco etapas e convite para o WhatsApp, com pouco texto */
+/* Hallmark · dismissed 77 · o Caio pediu esta estrutura de topo, trilha de cinco pontos e convite para o WhatsApp, com pouco texto */
+/* Hallmark · dismissed 58 · copy: verbatim, os textos dos cards são do Caio, copiados palavra por palavra da versão anterior; o título da trilha também é dele */
+/* Hallmark · motion: por pedido do Caio, o fundo de módulos e as figuras dos cards respondem ao cursor; parados em repouso, sem laço, e desligados com movimento reduzido */
 /* Créditos: Hallmark (MIT), unslop by Damir Sokolovsky (@heydamir, CC BY 4.0), Hairline (MIT, Lucas Marques). */
 @import url("./tokens.css");
 @import url("./base.css");
@@ -46,6 +48,11 @@ main:focus { outline: none; }
 .btn-linha:hover { box-shadow: inset 0 0 0 var(--rule-hair) var(--color-ink-2); }
 .btn-linha:active { background: var(--color-paper-2); }
 
+/* o fundo: módulos de linhas finas atrás de tudo, que sobem perto do cursor (fundo.js) */
+.fundo { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; --hairline-plate: var(--color-paper); --hairline-mid: var(--fundo-traco); --hairline-edge: var(--fundo-quina); --hairline-lo: var(--fundo-traco); --hairline-hi: var(--fundo-claro); }
+.fundo > [data-hairline] { position: absolute; left: 50%; top: 50%; width: max(100%, 125vh); aspect-ratio: 5 / 4; transform: translate(-50%, -50%); }
+html:not(.js) .fundo { display: none; }
+
 /* topo da página: texto e a figura do encaixe */
 .hero { display: flex; align-items: center; min-height: calc(100svh - var(--nav-h)); padding-block: var(--space-xl); }
 .hero-grade { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gap-columns); align-items: center; }
@@ -73,7 +80,7 @@ html:not(.js) .hero-txt { grid-column: 1 / -1; }
 .no-dica { display: none; padding-left: var(--space-xs); color: var(--color-warm); font-size: var(--text-sm); }
 .js .no-btn.proximo + .no-dica { display: block; }
 
-/* o card que abre abaixo da etapa */
+/* o card que abre abaixo de cada ponto da trilha */
 .card { min-width: 0; margin-top: var(--space-xl); padding: var(--space-xl); background: var(--color-paper-2); color: var(--color-ink); border-radius: var(--radius-card); }
 .card-p { max-width: none; }
 .card-p p { max-width: 65ch; }
@@ -86,16 +93,26 @@ html:not(.js) .hero-txt { grid-column: 1 / -1; }
 .btn-texto:hover { text-decoration-color: var(--color-accent); }
 .btn-texto:active { color: var(--color-accent); }
 
-.modulos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 var(--gap-columns); margin: var(--space-lg) 0 0; padding: 0; list-style: none; }
-.modulos li { display: grid; gap: var(--space-3xs); padding-block: var(--space-sm); border-top: var(--rule-hair) solid var(--color-rule); color: var(--color-muted); }
-.lista { margin: var(--space-md) 0 0; padding: 0; list-style: none; }
-.lista li { padding-block: var(--space-sm); border-top: var(--rule-hair) solid var(--color-rule); color: var(--color-ink); }
-.passos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap-columns); margin: var(--space-lg) 0 0; padding: 0; list-style: none; }
+.ofertas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 var(--gap-columns); margin: var(--space-lg) 0 0; padding: 0; list-style: none; }
+.ofertas li { display: grid; align-content: start; gap: var(--space-2xs); padding-block: var(--space-sm); border-top: var(--rule-hair) solid var(--color-rule-2); }
+.afirma { margin: 0; padding: 0; list-style: none; }
+.afirma li { max-width: 65ch; padding-block: var(--space-sm); border-top: var(--rule-hair) solid var(--color-rule); color: var(--color-ink); }
+.afirma li:first-child { border-top: 0; padding-top: 0; }
+.card-p .afirma-fim { color: var(--color-accent); }
+.passos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-lg) var(--gap-columns); margin: var(--space-lg) 0 0; padding: 0; list-style: none; }
 .passos li { display: grid; align-content: start; gap: var(--space-xs); padding-top: var(--space-sm); border-top: var(--rule-hair) solid var(--color-rule-2); }
 .passos .num { color: var(--color-blue); }
 .passos p { color: var(--color-ink-2); }
 
 .perg { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
+
+/* a figura de cada card: texto à esquerda, figura à direita */
+.card-figura { width: 100%; aspect-ratio: 5 / 4; }
+.card-p > .card-figura + * { margin-top: 0; }
+.js .card-p.ativo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 22rem); column-gap: var(--space-2xl); align-items: start; }
+.js .card-p > * { grid-column: 1; }
+.js .card-p > .card-figura { grid-column: 2; grid-row: 1 / span 8; align-self: center; margin: 0; }
+html:not(.js) .card-figura { display: none; }
 .q-btn { min-height: 44px; padding: var(--space-xs) var(--space-md); white-space: nowrap; border: 0; border-radius: var(--radius-control); background: transparent; color: var(--color-ink-2); box-shadow: inset 0 0 0 var(--rule-hair) var(--color-rule-2); font: inherit; text-align: left; cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out); }
 .q-btn:hover { color: var(--color-ink); }
 .q-btn:active { background: var(--color-paper-3); }
@@ -138,7 +155,7 @@ html:not(.js) .card-fim, html:not(.js) .perg { display: none; }
 .js .entra.chegou { opacity: 1; transform: none; transition: opacity var(--dur-long) var(--ease-out), transform var(--dur-long) var(--ease-out); }
 @media (prefers-reduced-motion: reduce) { .js .entra { opacity: 1; transform: none; } }
 
-/* tablet e celular: a trilha vira lista e o card abre logo abaixo da etapa */
+/* tablet e celular: a trilha vira lista e o card abre logo abaixo do ponto */
 @media (max-width: 63.99rem) {
   .hero { min-height: 0; padding-block: var(--space-2xl) var(--space-3xl); }
   .hero-txt, .hero-figura { grid-column: 1 / -1; }
@@ -148,12 +165,14 @@ html:not(.js) .card-fim, html:not(.js) .perg { display: none; }
   .nos > li > .card { grid-column: 1 / -1; margin-top: var(--space-xs); }
   .no-dica { padding-left: 0; }
   .convite-txt, .convite-acao { grid-column: 1 / -1; }
-  .modulos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .js .card-p.ativo { grid-template-columns: minmax(0, 1fr); }
+  .js .card-p > .card-figura { grid-column: 1; grid-row: auto; justify-self: center; max-width: 16rem; margin-bottom: var(--space-sm); }
 }
 @media (max-width: 40rem) {
   .marca-e { width: 34px; }
   .marca-txt { font-size: var(--text-lg); }
   .card { padding: var(--space-lg) var(--space-md); }
-  .modulos, .passos { grid-template-columns: minmax(0, 1fr); }
-  .acoes .btn { flex: 1 1 auto; }
+  .ofertas, .passos { grid-template-columns: minmax(0, 1fr); }
+  .acoes .btn { flex: 1 1 auto; padding-inline: var(--space-md); }
+  .q-btn { white-space: normal; }
 }

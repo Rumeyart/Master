@@ -62,11 +62,21 @@ async function openPage({
 
 // quantos pixels algum elemento visível passa da largura da tela (0 ou menos = nada cortado nem rolando de lado).
 // Mede cada caixa, e não o scrollWidth: com overflow-x: clip a página nunca rola, só corta.
+// O que está dentro de uma caixa que recorta (overflow hidden ou clip, como o fundo) não conta:
+// a própria caixa é medida no lugar.
 const rolagemLateral = page => page.evaluate(() => {
   const w = document.documentElement.clientWidth;
+  const recortado = el => {
+    for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) {
+      const o = getComputedStyle(a).overflowX;
+      if (o === 'hidden' || o === 'clip') return true;
+    }
+    return false;
+  };
   let pior = document.documentElement.scrollWidth - w;
   for (const el of document.querySelectorAll('body *')) {
     if (el.closest('svg') && el.tagName.toLowerCase() !== 'svg') continue;
+    if (recortado(el)) continue;
     const r = el.getBoundingClientRect();
     if (!r.width || !r.height) continue;
     pior = Math.max(pior, Math.round(r.right - w), Math.round(-r.left));

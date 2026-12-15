@@ -26,7 +26,7 @@ Respostas do Caio nas perguntas clicáveis: movimento só o que explica; topo co
 - Gênero: modern-minimal. Tema: Vantage (fundo azul-escuro, Geologica, molduras finas com cantos marcados, sem sombra).
   Troca pedida: o acento limão vira turquesa; entra um azul de apoio e um laranja suave só em detalhe pequeno.
 - Topo: postura "palco" (texto à esquerda, figura à direita). Navegação: marca e um link. Rodapé: uma linha.
-- Movimento: só transform e opacity; uma entrada suave por página; o card vira para a frente ou para trás ao trocar de etapa; a figura reage ao cursor e faz uma demonstração única ao aparecer. Sem estrelas, folhas, órbita, parallax ou loops.
+- Movimento: só transform e opacity; uma entrada suave por página; o card vira para a frente ou para trás ao trocar de ponto da trilha; a figura reage ao cursor e faz uma demonstração única ao aparecer. Sem estrelas, folhas, órbita, parallax ou loops.
 - Copy: título até 7 palavras, frase de apoio até 12, títulos de seção até 6, cerca de 450 palavras na página.
 - Arquivos: cria `site-encaixou/*` e `tests/site-encaixou/*`; não apaga nada.
 
@@ -47,9 +47,20 @@ Quando o cursor chega perto da vaga, ela desce numa mola e encaixa rente aos out
 Em repouso, a única marca clara é o ponto no centro da vaga. Kernel do Hairline sem alteração (sha256 346b48bd…).
 Validação com `validate.mjs` do repositório oficial.
 
+## Segunda rodada (pedido do Caio, 15/12)
+
+- A palavra "etapa" sai da página. Título da trilha: "Como otimizamos o seu negócio e a sua rotina". Botão do topo: "Como otimizamos o seu negócio".
+- Textos dos cinco cards copiados palavra por palavra da prévia da Rumëyart Criação (a outra aba), com a marca trocada e sem setas.
+  "Quanto custa?" junta a resposta dele com as duas partes do valor (implantação e mensalidade). A lista de módulos da primeira versão saiu.
+- Cada card ganha uma figura Hairline que responde ao cursor ou ao toque: agenda (quem), app, painel e documentos (criamos),
+  peças que se juntam numa base (para quem), escada de quatro passos (como funciona) e gaveta de perguntas (perguntas). Arquivo `cards.js`.
+- Fundo de módulos (`fundo.js`): placas rasas atrás da página inteira, numa caixa fixa e recortada, sem cliques; as perto do cursor crescem
+  e a mais próxima acende em azul. Parado em repouso, sem laço, desligado com movimento reduzido. Vai contra a regra de pouco movimento
+  do Hallmark e do Unslop, e fica registrado como pedido do Caio.
+- O texto passou de 450 palavras (aviso 58 do Hallmark) porque os cards são do Caio, palavra por palavra.
+
 ## Pendências conhecidas
 
-- Push bloqueado (403) até o Caio reconectar o GitHub.
 - Domínio encaixou.ia.br não publicado: `og:url` e `og:image` ficam como passo de deploy.
 - Logo em SVG é primeira versão; para impressão, converter o texto em contornos.
 
