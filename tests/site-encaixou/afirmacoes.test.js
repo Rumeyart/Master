@@ -128,7 +128,7 @@ describe('afirmações em cartões que rolam', () => {
           const u = document.querySelector('#p3 .afirma');
           const lis = [...u.children];
           const h = lis[0].offsetHeight;
-          const mede = lis.map(l => { const c = getComputedStyle(l); const rg = document.createRange(); rg.selectNodeContents(l); return rg.getBoundingClientRect().height + parseFloat(c.paddingTop) + parseFloat(c.paddingBottom) + 2; });
+          const mede = lis.map(l => { const c = getComputedStyle(l); const rg = document.createRange(); rg.selectNodeContents(l); const num = getComputedStyle(l, '::before'); return rg.getBoundingClientRect().height + parseFloat(num.height || 0) + parseFloat(c.rowGap || 0) + parseFloat(c.paddingTop) + parseFloat(c.paddingBottom) + 2; });
           return { h, minimo: parseFloat(getComputedStyle(lis[0]).minHeight) || 0, maior: Math.max(...mede), iguais: new Set(lis.map(l => l.offsetHeight)).size, sobra: lis.every(l => l.scrollHeight <= l.clientHeight + 1) };
         });
         assert.equal(r.iguais, 1);
@@ -138,7 +138,7 @@ describe('afirmações em cartões que rolam', () => {
     }
   });
 
-  it('cartão em 3D: inclina para o mouse ao passar por cima, volta ao sair e tem aresta de espessura', async () => {
+  it('cartão em 3D: inclina para o mouse ao passar por cima, volta ao sair e e acende a linha', async () => {
     const s = await abre({ reducedMotion: 'no-preference' });
     try {
       const li = '#p3 .afirma li:first-child';
@@ -151,7 +151,6 @@ describe('afirmações em cartões que rolam', () => {
       assert.match(dentro, /^matrix3d\(/, 'transformação 3D ao passar o mouse');
       await s.page.mouse.move(b[0] + b[2] * 0.15, b[1] + b[3] * 0.8, { steps: 4 }); await s.page.waitForTimeout(400);
       assert.notEqual(await tr(), dentro, 'a inclinação acompanha o mouse');
-      assert.notEqual(await s.page.$eval(li, l => getComputedStyle(l).boxShadow), 'none', 'aresta de espessura');
       await s.page.mouse.move(2, 2); await s.page.waitForTimeout(500);
       assert.ok(parado(await tr()), 'parado');
     } finally { await s.close(); }
@@ -202,19 +201,41 @@ describe('afirmações em cartões que rolam', () => {
     } finally { await s.close(); }
   });
 
-  it('cartões pretos com linhas azuis, como os quadradinhos flutuantes, ocupando o card quase inteiro', async () => {
+  it('cartões delicados: azul mais escuro que o card, textura dos módulos do fundo, cantos bem arredondados e a página ocupada', async () => {
     const s = await abre();
     try {
       const r = await s.page.evaluate(() => {
         const p = document.querySelector('#p3'), u = p.querySelector('.afirma'), li = u.children[0], c = getComputedStyle(li);
         const pw = p.getBoundingClientRect().width, uw = u.getBoundingClientRect().width;
-        return { fundo: c.backgroundColor, borda: c.borderTopColor, razao: uw / pw, alto: li.offsetHeight };
+        return { fundo: c.backgroundColor, img: c.backgroundImage, raio: parseFloat(c.borderTopLeftRadius), razao: uw / pw, borda: c.borderTopColor,
+          num: getComputedStyle(li, '::before').content, mais: getComputedStyle(p.closest('.card') || p).backgroundColor };
       });
-      assert.equal(r.fundo, 'rgb(5, 9, 20)', 'preto do fundo da página');
-      assert.equal(r.borda, 'rgb(37, 99, 235)', 'linha azul');
+      assert.equal(r.fundo, 'rgb(7, 17, 42)', 'azul mais escuro que o card');
+      assert.match(r.img, /url\(.*textura-modulos\.svg/, 'textura dos módulos');
+      assert.ok(!/gradient/.test(r.img));
+      assert.ok(r.raio >= 20, `cantos: ${r.raio}`);
+      assert.equal(r.borda, 'rgb(23, 55, 128)', 'linha azul suave');
       assert.ok(r.razao >= 0.95, `largura ocupada: ${r.razao}`);
-      assert.ok(r.alto >= 200, `altura: ${r.alto}`);
+      assert.match(r.num, /counter\(afirma|01/, 'número do cartão');
     } finally { await s.close(); }
+  });
+
+  it('composição: número no alto, frase logo abaixo, tudo alinhado à esquerda e sem quadrado vazio', async () => {
+    for (const vp of [{ width: 1280, height: 800 }, { width: 375, height: 812 }]) {
+      const s = await abre({ viewport: vp });
+      try {
+        const r = await s.page.evaluate(() => {
+          const li = document.querySelector('#p3 .afirma li'), c = getComputedStyle(li);
+          const rg = document.createRange(); rg.selectNodeContents(li);
+          const t = rg.getBoundingClientRect(), b = li.getBoundingClientRect();
+          return { alinha: c.alignItems, dir: c.flexDirection, texto: t.height, caixa: b.height, esq: t.left - b.left };
+        });
+        assert.equal(r.dir, 'column');
+        assert.match(r.alinha, /^(flex|flow)-start$/);
+        assert.ok(r.caixa - r.texto <= 150, `sobra de ${Math.round(r.caixa - r.texto)}px no cartão (${vp.width}px)`);
+        assert.ok(r.esq >= 16, 'respiro à esquerda');
+      } finally { await s.close(); }
+    }
   });
 
   it('sem JS as quatro afirmações aparecem empilhadas, em cartões, sem setas', async () => {

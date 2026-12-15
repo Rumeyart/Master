@@ -113,10 +113,12 @@ html:not(.js) .hero-txt { grid-column: 1 / -1; }
 .js .afirma:focus-visible { outline: 2px solid var(--color-focus); outline-offset: var(--space-2xs); }
 .js .afirma.medindo li { height: auto; }
 /* baralho: os cartões ficam empilhados, só o de cima aparece inteiro; ao rolar ele sai inclinando e o de baixo sobe (afirmacoes.js) */
-.js .afirma li { position: relative; flex: none; box-sizing: border-box; display: flex; align-items: center; height: var(--afirma-h); min-height: var(--afirma-min, 14rem); max-width: none; margin-inline: var(--space-2xs); padding: var(--space-lg) calc(var(--space-xl) + var(--space-xs)) var(--space-lg) var(--space-xl); border: var(--rule-hair) solid var(--color-azul); border-radius: var(--radius-control); background-color: var(--color-paper); color: var(--color-ink); font-family: var(--font-frase); font-weight: 300; font-variation-settings: "SOFT" 100, "opsz" 48; font-size: var(--text-xl); line-height: 1.4; letter-spacing: 0.005em; text-wrap: balance; box-shadow: inset 0 0 0 var(--space-2xs) var(--color-paper), inset 0 0 0 calc(var(--space-2xs) + var(--rule-hair)) var(--color-rule-2); transform-origin: 50% 100%; transform: translate3d(0, var(--ty, 0px), 0) scale(var(--sc, 1)) rotateX(calc(var(--rx, 0deg) + var(--giro-x, 0deg))) rotateY(var(--giro-y, 0deg)); scroll-snap-align: start; scroll-snap-stop: always; will-change: transform, opacity; }
+.js .afirma li { position: relative; flex: none; box-sizing: border-box; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: var(--space-sm); height: var(--afirma-h); min-height: var(--afirma-min, 11rem); max-width: none; margin-inline: var(--space-2xs); padding: var(--space-lg) calc(var(--space-xl) + var(--space-xs)) var(--space-lg) var(--space-xl); border: var(--rule-hair) solid var(--color-rule-2); border-radius: var(--radius-tile); background-color: var(--color-cartao); background-image: url("../img/textura-modulos.svg"); background-position: center; color: var(--color-ink); font-family: var(--font-frase); font-weight: 300; font-variation-settings: "SOFT" 100, "opsz" 48; font-size: var(--text-xl); line-height: 1.4; letter-spacing: 0.005em; text-wrap: balance; transform-origin: 50% 100%; transform: translate3d(0, var(--ty, 0px), 0) scale(var(--sc, 1)) rotateX(calc(var(--rx, 0deg) + var(--giro-x, 0deg))) rotateY(var(--giro-y, 0deg)); scroll-snap-align: start; scroll-snap-stop: always; will-change: transform, opacity; counter-increment: afirma; }
+.js .afirma { counter-reset: afirma; }
+.js .afirma li::before { content: counter(afirma, decimal-leading-zero) " / 04"; font-family: var(--font-body); font-weight: 400; font-size: var(--text-xs); letter-spacing: 0.12em; color: var(--color-accent); }
 .js .afirma li:first-child { padding-top: var(--space-lg); }
-.js .afirma li.inclina { border-color: var(--color-accent); box-shadow: inset 0 0 0 var(--space-2xs) var(--color-paper), inset 0 0 0 calc(var(--space-2xs) + var(--rule-hair)) var(--color-azul); }
-@media (prefers-reduced-motion: no-preference) { .js .afirma li { transition: box-shadow var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out); } .js .afirma li.solta { transition: transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out); } }
+.js .afirma li.inclina { border-color: var(--color-azul-texto); }
+@media (prefers-reduced-motion: no-preference) { .js .afirma li { transition: border-color var(--dur-short) var(--ease-out); } .js .afirma li.solta { transition: transform var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out); } }
 .js .seta { position: absolute; right: var(--space-sm); display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--color-accent); opacity: 0.18; cursor: pointer; }
 .js .seta-cima { top: var(--space-md); }
 .js .seta-baixo { bottom: calc(var(--space-xl) + var(--space-xs)); }
@@ -126,8 +128,8 @@ html:not(.js) .hero-txt { grid-column: 1 / -1; }
 .js .seta[data-fim="true"] { visibility: hidden; }
 @media (hover: none) { .js .seta { opacity: 0.7; } }
 @media (prefers-reduced-motion: no-preference) { .js .seta { transition: opacity var(--dur-short) var(--ease-out); } }
-@media (max-width: 40rem) { .js .afirma { --afirma-h: 18rem; --afirma-min: 16rem; } .js .afirma li { padding: var(--space-md) var(--space-xl) var(--space-md) var(--space-md); font-size: var(--text-lg); } }
-#p3 { --afirma-min: 15rem; }
+@media (max-width: 40rem) { .js .afirma { --afirma-h: 14rem; --afirma-min: 12rem; } .js .afirma li { padding: var(--space-md) var(--space-xl) var(--space-md) var(--space-lg); font-size: var(--text-lg); } }
+#p3 { --afirma-min: 11rem; }
 .js #p3.card-p.ativo { grid-template-columns: minmax(0, 1fr); }
 .card-p .afirma-fim { color: var(--color-accent); }
 .passos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-lg) var(--gap-columns); margin: var(--space-lg) 0 0; padding: 0; list-style: none; }
