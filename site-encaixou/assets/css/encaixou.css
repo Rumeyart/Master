@@ -89,6 +89,7 @@ html:not(.js) .hero-txt { grid-column: 1 / -1; }
 .card-p p { max-width: 65ch; }
 .card-p > * + * { margin-top: var(--space-md); }
 .card-p h3 { max-width: 26ch; }
+.card-p h3 .nome { display: block; font-size: 1.25em; }
 .card-p p { color: var(--color-ink-2); }
 .card-fim { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-sm); padding-top: var(--space-md); }
 .card-fim > :only-child { margin-left: auto; }

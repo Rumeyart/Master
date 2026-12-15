@@ -163,6 +163,25 @@ describe('cores na página (1280x800)', () => {
   });
 });
 
+describe('nome da empresa em destaque no card Quem somos', () => {
+  it('"A encaixou.ia" abre o título numa linha própria, maior que o resto, sem mudar o texto', async () => {
+    const s = await openPage({ reducedMotion: 'reduce' });
+    try {
+      await s.page.click('.no-btn[data-i="0"]');
+      const r = await s.page.evaluate(() => {
+        const h = document.querySelector('#p1 h3'), n = h.querySelector('.nome');
+        return n && { txt: n.textContent, tit: h.textContent.replace(/\s+/g, ' ').trim(), disp: getComputedStyle(n).display,
+          maior: parseFloat(getComputedStyle(n).fontSize) > parseFloat(getComputedStyle(h).fontSize) };
+      });
+      assert.ok(r, 'o nome está marcado');
+      assert.equal(r.txt, 'A encaixou.ia');
+      assert.equal(r.tit, 'A encaixou.ia faz tudo que se encaixa na sua rotina');
+      assert.equal(r.disp, 'block');
+      assert.ok(r.maior);
+    } finally { await s.close(); }
+  });
+});
+
 describe('foco de luz do topo', () => {
   for (const vp of [{ width: 1280, height: 800 }, { width: 375, height: 812 }]) {
     it(`${vp.width}px: fica atrás da figura, contido, e não encosta no texto`, async () => {
