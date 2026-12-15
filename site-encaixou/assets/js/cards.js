@@ -197,49 +197,6 @@
     });
   })();
 
-  /* ------------------------------------------------------------- praquem */
-  (function () {
-    const PAD = 6, T = 20, GAP = 6, LIFT = 26;
-    const EX = 3 * T + 2 * GAP, EY = 2 * T + GAP;
-    // onde cada peça fica junta, na base, e onde ela flutua espalhada
-    const junto = [];
-    for (let j = 0; j < 2; j++) for (let i = 0; i < 3; i++) junto.push([i * (T + GAP), j * (T + GAP)]);
-    const solto = [[-16, -8, 24], [30, -18, 34], [74, -4, 16], [-12, 40, 20], [40, 48, 30], [80, 38, 10]];
-    const cam = camera([[-PAD - 16, -PAD - 18, -4], [EX + PAD + 14, EY + PAD + 14, -4], [EX + PAD + 14, -PAD - 18, -4], [-PAD - 16, EY + PAD + 14, -4],
-      [-16, -18, 34 + 5 + LIFT * 0.2], [96, -18, 34 + 5], [-16, 68, 34 + 5], [96, 68, 34 + 5]]);
-    const centro = cam.P(EX / 2, EY / 2, 0);
-
-    function mount(ctx, value) {
-      return montar(ctx, value, {
-        cam, base: [-PAD, -PAD, EX + PAD, EY + PAD], grupos: 1,
-        pose: ([t]) => {
-          const u = clamp(t, 0, 1);
-          return junto.map(([jx, jy], n) => {
-            const [sx, sy, sz] = solto[n];
-            const x = lerp(sx, jx, u), y = lerp(sy, jy, u), z = lerp(sz, 0, u);
-            return bloco(x, y, x + T, y + T, z, 5, { lo: u < 0.5 });
-          }).sort(ordem);
-        },
-        baseHi: ([t]) => t > 0.92,
-        alvos: (over, R) => {
-          if (!over) return [0];
-          const d = Math.hypot(over[0] - centro[0], over[1] - centro[1]);
-          return [clamp((R - d) / (R * 0.6), 0, 1)];
-        },
-        estado: ([t]) => (t > 0.92 ? "junto" : t > 0.05 ? "juntando" : "rest"),
-      });
-    }
-
-    hairline({
-      name: "praquem",
-      means: "Peças espalhadas em alturas diferentes, como aplicativos que não conversam; com o cursor no centro, elas descem e se juntam numa base só.",
-      rules: [1, 3, 4, 5, 6],
-      range: [70, 100, 130],
-      tour: [[60, 70], [340, 250], centro, null],
-      mount,
-    });
-  })();
-
   /* ------------------------------------------------------------ funciona */
   (function () {
     const N = 4, CELL = 24, FOOT = 19, H0 = 4, STEP = 9, PAD = 6;

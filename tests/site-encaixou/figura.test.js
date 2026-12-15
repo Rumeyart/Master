@@ -103,6 +103,7 @@ describe('figura do encaixe', () => {
 // Uma figura interativa em cada card, no mesmo traço da figura do topo.
 describe('figuras dos cards', () => {
   for (let i = 1; i <= 5; i++) {
+    if (i === 3) continue; // o card 3 (Para quem) é só os cartões das frases, sem desenho
     it(`card ${i}: a figura monta em repouso e responde ao cursor`, async () => {
       const s = await openPage({ reducedMotion: 'reduce' });
       try {

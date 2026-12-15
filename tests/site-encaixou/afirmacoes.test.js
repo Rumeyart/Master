@@ -11,6 +11,7 @@ async function abre(opts = {}) {
   const s = await openPage({ reducedMotion: 'reduce', ...opts });
   await s.page.click('.no-btn[data-i="2"]');
   await s.page.$eval('#p3 .afirma-caixa', el => el.scrollIntoView({ block: 'center' }));
+  await s.page.waitForTimeout(150); // o tamanho único é medido quando o card aparece
   return s;
 }
 const estado = page => page.evaluate(() => {
@@ -42,7 +43,7 @@ describe('afirmações em cartões que rolam', () => {
   it('setas só com ícone: sem texto, com nome para leitor de tela, quase transparentes longe do mouse', async () => {
     const s = await abre();
     try {
-      await s.page.mouse.move(2, 2);
+      await s.page.mouse.move(2, 2); await s.page.waitForTimeout(200);
       const r = await s.page.evaluate(() => ['.seta-cima', '.seta-baixo'].map(q => { const b = document.querySelector('#p3 ' + q); return { txt: b.textContent.trim(), nome: b.getAttribute('aria-label'), svg: !!b.querySelector('svg'), op: parseFloat(getComputedStyle(b).opacity), tipo: b.tagName }; }));
       for (const b of r) { assert.equal(b.tipo, 'BUTTON'); assert.equal(b.txt, ''); assert.ok(b.nome && b.nome.length > 5); assert.ok(b.svg); }
       assert.ok(r[1].op > 0 && r[1].op < 0.3, `seta de baixo longe do mouse: ${r[1].op}`);
@@ -128,11 +129,11 @@ describe('afirmações em cartões que rolam', () => {
           const lis = [...u.children];
           const h = lis[0].offsetHeight;
           const mede = lis.map(l => { const c = getComputedStyle(l); const rg = document.createRange(); rg.selectNodeContents(l); return rg.getBoundingClientRect().height + parseFloat(c.paddingTop) + parseFloat(c.paddingBottom) + 2; });
-          return { h, maior: Math.max(...mede), iguais: new Set(lis.map(l => l.offsetHeight)).size, sobra: lis.every(l => l.scrollHeight <= l.clientHeight + 1) };
+          return { h, minimo: parseFloat(getComputedStyle(lis[0]).minHeight) || 0, maior: Math.max(...mede), iguais: new Set(lis.map(l => l.offsetHeight)).size, sobra: lis.every(l => l.scrollHeight <= l.clientHeight + 1) };
         });
         assert.equal(r.iguais, 1);
         assert.ok(r.sobra, 'texto cabe inteiro');
-        assert.ok(r.h <= r.maior + 12, `cartão ${r.h} deve ser o da maior frase ${r.maior} (${vp.width}px)`);
+        assert.ok(r.h <= Math.max(r.maior + 12, r.minimo + 1), `cartão ${r.h}: o maior entre a maior frase (${r.maior}) e o mínimo (${r.minimo}) a ${vp.width}px`);
       } finally { await s.close(); }
     }
   });
@@ -190,6 +191,29 @@ describe('afirmações em cartões que rolam', () => {
       const sh = await s.page.$eval('#p3 .afirma li', l => getComputedStyle(l).boxShadow);
       const duras = sh.split(/\)\s*,\s*(?=rgb)/).filter(x => !/inset/.test(x)).filter(x => /\s0px\s+[1-9]\d*px\s+0px\s/.test(x.replace(/rgba?\([^)]*\)?/g, '')));
       assert.deepEqual(duras, [], `sombra dura: ${sh}`);
+    } finally { await s.close(); }
+  });
+
+  it('sem desenho em cima: o card Para quem é só os cartões das frases', async () => {
+    const s = await abre();
+    try {
+      const r = await s.page.evaluate(() => { const p = document.querySelector('#p3'); return { fig: !!p.querySelector('.card-figura, [data-figura], [data-hairline]'), svgs: [...p.querySelectorAll('svg')].filter(v => !v.closest('.seta')).length }; });
+      assert.deepEqual(r, { fig: false, svgs: 0 });
+    } finally { await s.close(); }
+  });
+
+  it('cartões pretos com linhas azuis, como os quadradinhos flutuantes, ocupando o card quase inteiro', async () => {
+    const s = await abre();
+    try {
+      const r = await s.page.evaluate(() => {
+        const p = document.querySelector('#p3'), u = p.querySelector('.afirma'), li = u.children[0], c = getComputedStyle(li);
+        const pw = p.getBoundingClientRect().width, uw = u.getBoundingClientRect().width;
+        return { fundo: c.backgroundColor, borda: c.borderTopColor, razao: uw / pw, alto: li.offsetHeight };
+      });
+      assert.equal(r.fundo, 'rgb(5, 9, 20)', 'preto do fundo da página');
+      assert.equal(r.borda, 'rgb(37, 99, 235)', 'linha azul');
+      assert.ok(r.razao >= 0.95, `largura ocupada: ${r.razao}`);
+      assert.ok(r.alto >= 200, `altura: ${r.alto}`);
     } finally { await s.close(); }
   });
 
