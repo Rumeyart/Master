@@ -61,17 +61,18 @@ Validação com `validate.mjs` do repositório oficial.
 
 ## Terceira rodada: identidade do ícone aprovado
 
-- Logo: o E peça de quebra-cabeça redesenhado em SVG a partir do ícone aprovado (`assets/img/encaixou-icone.svg`):
-  degradê violeta, azul, ciano e turquesa, a peça do meio encaixada no corpo do E, nós turquesa ligados por fios finos,
-  faíscas em névoa quente e um brilho azul contido atrás. "encaixou" em branco gelo e ".ia" em ciano.
-  O mesmo E vira favicon (`favicon.svg`), ícone de celular (`apple-touch-icon.png`, 180 px) e imagem de compartilhamento
-  (`encaixou-og.png`, 1200 × 630, ligada em og:image com o domínio ainda como SEU-DOMINIO).
+- Logo: a página usa o próprio ícone aprovado pelo Caio, sem redesenho. A primeira tentativa (um E refeito em SVG) foi recusada por não ser fiel.
+  O original fica guardado em `docs/superpowers/assets/icone-aprovado-original.png`. Dele saem, só tirando o fundo escuro (vira transparência,
+  com as cores, os brilhos e as faíscas intactos): `encaixou-icone.png` (320 px, topo e rodapé), `favicon.png`, `apple-touch-icon.png`,
+  `encaixou-logo.png` (ícone com o nome) e `encaixou-og.png` (1200 × 630, ligada em og:image com o domínio ainda como SEU-DOMINIO).
+  Um teste compara o ícone da página com o original sobre o fundo dele (diferença média abaixo de 4 em 255) e exige cantos transparentes.
+  "encaixou" em branco gelo e ".ia" em ciano. Limite: o original tem 520 px; para impressão ou cartaz grande é preciso o arquivo em alta resolução ou vetorial.
 - Croma (60, 30, 10): fundo #050914 e cards #0A1633; violeta #7C3AED e azul #2563EB na estrutura; branco gelo #EAF6FF no texto.
   Destaque inesquecível: laranja sinal #FF5A0A, só no botão do WhatsApp (texto escuro, 6,4:1), na palavra "peça" do título
   e na peça da figura do topo, que fica laranja flutuando e encaixada. Ciano #22D3EE no ".ia", no ponto aberto da trilha e no foco.
   Turquesa #2FF5D2 no traço claro das figuras dos cards. Violeta no módulo aceso do fundo e nos cantos das molduras.
   Névoa quente #FFD9A0 só nas faíscas do ícone.
-- O degradê vive só no ícone. Em CSS há um único gradiente: o foco de luz azul atrás da figura do topo, contido na caixa dela.
+- O degradê vive só no ícone (a imagem aprovada). Em CSS há um único gradiente: o foco de luz azul atrás da figura do topo, contido na caixa dela.
 - Exceções registradas no carimbo do Hallmark: 38iii (palavra colorida no título, aceita como assinatura, uma vez, no h1)
   e o foco de luz. Pedido do Caio que contrariava a primeira mensagem (laranja só como faísca): valeu o complemento,
   que é posterior e pede o laranja no WhatsApp.
@@ -79,7 +80,7 @@ Validação com `validate.mjs` do repositório oficial.
 ## Pendências conhecidas
 
 - Domínio encaixou.ia.br não publicado: trocar SEU-DOMINIO em `og:url` e `og:image` no deploy.
-- Logo em SVG é primeira versão; para impressão, converter o texto em contornos.
+- O ícone é raster (520 px de origem): para impressão, pedir ao Caio o arquivo em alta resolução ou vetorial.
 
 ## Créditos
 

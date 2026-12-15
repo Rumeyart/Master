@@ -5,7 +5,7 @@ const { describe, it, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
 const path = require('path');
-const { openPage, ROOT_DIR } = require('./_harness');
+const { openPage, ROOT_DIR, REPO } = require('./_harness');
 
 const CROMA = {
   '--color-paper': '#050914', '--color-paper-2': '#0A1633', '--color-violeta': '#7C3AED', '--color-azul': '#2563EB',
@@ -22,30 +22,57 @@ function tamanhoPng(f) {
   return [b.readUInt32BE(16), b.readUInt32BE(20)];
 }
 
+// O ícone original que o Caio aprovou, guardado como referência. A página usa essa mesma imagem,
+// só com o fundo escuro tirado (transparente) para assentar no fundo do site.
+const ORIGINAL = path.join(REPO, 'docs/superpowers/assets/icone-aprovado-original.png');
+const FUNDO_ORIGINAL = [15, 18, 37]; // a cor do fundo da imagem aprovada
+
 describe('arquivos da marca', () => {
-  it('o ícone em SVG segue o ícone aprovado: degradê violeta, azul, ciano e turquesa, nós turquesa e faíscas', () => {
-    const svg = fs.readFileSync(path.join(ROOT_DIR, 'assets/img/encaixou-icone.svg'), 'utf8');
-    assert.match(svg, /<linearGradient/);
-    for (const c of ['#7C3AED', '#2563EB', '#22D3EE', '#2FF5D2']) assert.ok(svg.toUpperCase().includes(c), `degradê sem ${c}`);
-    assert.ok((svg.match(/class="no"/g) || []).length >= 8, 'os nós da rede');
-    assert.ok((svg.match(/class="fio"/g) || []).length >= 1, 'as linhas finas entre os nós');
-    assert.match(svg, /#FFD9A0/i, 'faíscas em névoa quente');
-    assert.ok(!/#FF5A0A/i.test(svg), 'o laranja sinal não entra no ícone');
+  it('o ícone da página é o ícone aprovado, sem redesenho: só o fundo foi tirado', async () => {
+    const s = await openPage({ reducedMotion: 'reduce' });
+    try {
+      const orig = 'data:image/png;base64,' + fs.readFileSync(ORIGINAL).toString('base64');
+      const r = await s.page.evaluate(async ([orig, fundo]) => {
+        const carrega = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error(src.slice(0, 40))); i.src = src; });
+        const a = await carrega(orig), b = await carrega('assets/img/encaixou-icone.png');
+        const N = 256;
+        const tela = () => { const c = document.createElement('canvas'); c.width = N; c.height = N; return c.getContext('2d', { willReadFrequently: true }); };
+        const ca = tela(); ca.imageSmoothingQuality = 'high'; ca.drawImage(a, 0, 0, N, N);
+        // o ícone da página sobre a cor de fundo da imagem aprovada deve voltar a ser a imagem aprovada
+        const cb = tela(); cb.imageSmoothingQuality = 'high';
+        cb.fillStyle = `rgb(${fundo.join(',')})`; cb.fillRect(0, 0, N, N); cb.drawImage(b, 0, 0, N, N);
+        const da = ca.getImageData(0, 0, N, N).data, db = cb.getImageData(0, 0, N, N).data;
+        let soma = 0, pior = 0, n = 0;
+        for (let i = 0; i < da.length; i += 4) for (let c = 0; c < 3; c++) { const d = Math.abs(da[i + c] - db[i + c]); soma += d; if (d > pior) pior = d; n++; }
+        // cantos: devem ser transparentes, senão aparece um quadrado sobre o fundo do site
+        const cc = tela(); cc.drawImage(b, 0, 0, N, N);
+        const cantos = [[2, 2], [N - 3, 2], [2, N - 3], [N - 3, N - 3]].map(([x, y]) => cc.getImageData(x, y, 1, 1).data[3]);
+        return { media: soma / n, pior, cantos, w: b.naturalWidth, h: b.naturalHeight };
+      }, [orig, FUNDO_ORIGINAL]);
+      assert.ok(r.w >= 256 && r.w === r.h, `tamanho do ícone: ${r.w}x${r.h}`);
+      assert.ok(r.media < 4, `diferença média para o ícone aprovado: ${r.media.toFixed(2)}`);
+      assert.deepEqual(r.cantos, [0, 0, 0, 0], 'os cantos têm que ser transparentes');
+    } finally { await s.close(); }
   });
 
-  it('favicon com o mesmo E, ícone de celular e imagem de compartilhamento', () => {
-    const fav = fs.readFileSync(path.join(ROOT_DIR, 'assets/img/favicon.svg'), 'utf8');
-    assert.match(fav, /<linearGradient/);
-    assert.ok(fav.toUpperCase().includes('#7C3AED') && fav.toUpperCase().includes('#2FF5D2'), 'favicon com o degradê do ícone');
+  it('nenhum desenho refeito: sem SVG de ícone, favicon ou logo na pasta de imagens', () => {
+    const arqs = fs.readdirSync(path.join(ROOT_DIR, 'assets/img'));
+    assert.deepEqual(arqs.filter(f => /icone|favicon|logo/i.test(f) && f.endsWith('.svg')), []);
+  });
+
+  it('favicon, ícone de celular, logo completo e imagem de compartilhamento saem do mesmo ícone', () => {
+    assert.deepEqual(tamanhoPng(path.join(ROOT_DIR, 'assets/img/favicon.png')), [64, 64]);
     assert.deepEqual(tamanhoPng(path.join(ROOT_DIR, 'assets/img/apple-touch-icon.png')), [180, 180]);
     assert.deepEqual(tamanhoPng(path.join(ROOT_DIR, 'assets/img/encaixou-og.png')), [1200, 630]);
+    const [lw, lh] = tamanhoPng(path.join(ROOT_DIR, 'assets/img/encaixou-logo.png'));
+    assert.ok(lw > lh * 3, `logo completo na horizontal: ${lw}x${lh}`);
   });
 
-  it('logo completo: "encaixou" em branco gelo e ".ia" em ciano', () => {
-    const svg = fs.readFileSync(path.join(ROOT_DIR, 'assets/img/encaixou-logo.svg'), 'utf8');
-    assert.match(svg, /<linearGradient/);
-    assert.match(svg, /fill="#EAF6FF"[^>]*>encaixou/i);
-    assert.match(svg, /fill="#22D3EE"[^>]*>\.ia/i);
+  it('a página aponta para esses arquivos', () => {
+    const html = fs.readFileSync(path.join(ROOT_DIR, 'index.html'), 'utf8');
+    assert.match(html, /<link rel="icon" type="image\/png"[^>]*href="assets\/img\/favicon\.png"/);
+    assert.match(html, /<link rel="apple-touch-icon" href="assets\/img\/apple-touch-icon\.png"/);
+    assert.match(html, /og:image" content="[^"]*encaixou-og\.png"/);
   });
 });
 
@@ -104,10 +131,10 @@ describe('cores na página (1280x800)', () => {
     assert.ok(r.figura.includes(SINAL), 'a peça da figura do topo é laranja já em repouso');
   });
 
-  it('o logo usa o ícone, no topo e no rodapé', async () => {
+  it('o logo usa o ícone aprovado, no topo e no rodapé', async () => {
     const r = await s.page.$$eval('.marca img.marca-e', is => is.map(i => [i.getAttribute('src'), i.getAttribute('alt'), i.complete && i.naturalWidth > 0]));
     assert.equal(r.length, 2);
-    for (const [src, alt, ok] of r) { assert.match(src, /encaixou-icone\.svg$/); assert.equal(alt, ''); assert.ok(ok, 'o ícone carregou'); }
+    for (const [src, alt, ok] of r) { assert.match(src, /encaixou-icone\.png$/); assert.equal(alt, ''); assert.ok(ok, 'o ícone carregou'); }
   });
 
   it('o traço claro: laranja no topo, turquesa nos cards e violeta no fundo', async () => {
