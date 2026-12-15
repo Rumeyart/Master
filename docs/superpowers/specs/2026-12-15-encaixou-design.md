@@ -64,7 +64,7 @@ Validação com `validate.mjs` do repositório oficial.
 - Logo: a página usa o próprio ícone aprovado pelo Caio, sem redesenho. A primeira tentativa (um E refeito em SVG) foi recusada por não ser fiel.
   O original fica guardado em `docs/superpowers/assets/icone-aprovado-original.png`. Dele saem, só tirando o fundo escuro (vira transparência,
   com as cores, os brilhos e as faíscas intactos): `encaixou-icone.png` (320 px, topo e rodapé), `favicon.png`, `apple-touch-icon.png`,
-  `encaixou-logo.png` (ícone com o nome) e `encaixou-og.png` (1200 × 630, ligada em og:image com o domínio ainda como SEU-DOMINIO).
+  `encaixou-logo.png` (ícone com o nome) e `encaixou-og.png` (1200 × 630, ligada em og:image com o domínio https://encaixou.ia.br).
   Um teste compara o ícone da página com o original sobre o fundo dele (diferença média abaixo de 4 em 255) e exige cantos transparentes.
   "encaixou" em branco gelo e ".ia" em ciano. Limite: o original tem 520 px; para impressão ou cartaz grande é preciso o arquivo em alta resolução ou vetorial.
 - Croma (60, 30, 10): fundo #050914 e cards #0A1633; violeta #7C3AED e azul #2563EB na estrutura; branco gelo #EAF6FF no texto.
@@ -79,7 +79,7 @@ Validação com `validate.mjs` do repositório oficial.
 
 ## Pendências conhecidas
 
-- Domínio encaixou.ia.br não publicado: trocar SEU-DOMINIO em `og:url` e `og:image` no deploy.
+- Domínio encaixou.ia.br: `og:url` e `og:image` já apontam para https://encaixou.ia.br (feito no deploy). Falta apenas ligar a hospedagem no Cloudflare.
 - O ícone é raster (520 px de origem): para impressão, pedir ao Caio o arquivo em alta resolução ou vetorial.
 
 ## Créditos
