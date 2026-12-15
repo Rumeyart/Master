@@ -182,3 +182,32 @@ describe('fundo de módulos', () => {
     } finally { await s.close(); }
   });
 });
+
+
+// Card Como funciona: os quatro blocos são teclas 1 a 4, e o passo do bloco sob o mouse se destaca no texto.
+describe('teclas de 1 a 4 no card Como funciona', () => {
+  it('os blocos têm número, e passar o mouse em um deles destaca só o passo correspondente', async () => {
+    const s = await openPage({ reducedMotion: 'reduce', viewport: { width: 1280, height: 900 } });
+    try {
+      await s.page.click('.no-btn[data-i="3"]');
+      await s.page.$eval('#p4 [data-hairline]', el => el.scrollIntoView({ block: 'center' }));
+      const teclas = await s.page.$$eval('#p4 .tecla', ts => ts.map(t => [t.textContent.trim(), t.getAttribute('aria-hidden')]));
+      assert.deepEqual(teclas, [['1', 'true'], ['2', 'true'], ['3', 'true'], ['4', 'true']]);
+      const alvos = await s.page.evaluate(() => { const f = window.hairline.figuras.funciona; return [f.tour[0], f.tour[1], f.tour[2]]; });
+      const r = await s.page.$eval('#p4 [data-hairline]', el => { const b = el.getBoundingClientRect(); return [b.left, b.top, b.width, b.height]; });
+      const passo = async (i, alvo) => {
+        await s.page.mouse.move(r[0] + (alvo[0] / 400) * r[2], r[1] + (alvo[1] / 320) * r[3], { steps: 4 });
+        await s.page.waitForFunction(n => document.querySelector('#p4 .passos').dataset.ativo === String(n), i, { timeout: 4000 });
+        return s.page.$$eval('#p4 .passos li', ls => ls.map(l => [l.classList.contains('ativo'), parseFloat(getComputedStyle(l).opacity)]));
+      };
+      for (const [i, alvo] of [[0, alvos[0]], [1, alvos[1]], [3, alvos[2]]]) {
+        const ls = await passo(i, alvo);
+        ls.forEach(([ativo, op], j) => {
+          if (j === i) { assert.ok(ativo); assert.equal(op, 1); } else { assert.ok(!ativo); assert.ok(op < 0.6, `passo ${j + 1} minimizado: ${op}`); }
+        });
+      }
+      await s.page.mouse.move(2, 2);
+      await s.page.waitForFunction(() => !document.querySelector('#p4 .passos').hasAttribute('data-ativo'), null, { timeout: 4000 });
+    } finally { await s.close(); }
+  });
+});

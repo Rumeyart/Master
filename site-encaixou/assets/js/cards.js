@@ -75,6 +75,7 @@
       });
       if (cfg.baseSolid) cfg.baseSolid.sil.classList.toggle("hi", !!cfg.baseHi && cfg.baseHi(ts));
       read.textContent = cfg.estado(ts);
+      if (cfg.ao) cfg.ao(ts);
     }
     draw();
 
@@ -205,22 +206,48 @@
       [0, 0, H0 + STEP], [EX, 0, H0 + STEP * N], [0, EY, H0 + STEP], [EX, EY, H0 + STEP * N]]);
     const centros = Array.from({ length: N }, (_, i) => cam.P(i * CELL + FOOT / 2, FOOT / 2, H0 + STEP * (i + 1) * 0.5));
 
+    // o passo em que o cursor está: o último bloco que já subiu mais da metade
+    const ativoDe = (ts) => ts.reduce((m, t, i) => (t > 0.5 ? i : m), -1);
+
     function mount(ctx, value) {
-      return montar(ctx, value, {
+      const host = ctx.svg.parentNode;
+      const passos = host.closest(".card-p") && host.closest(".card-p").querySelector(".passos");
+      // teclas de 1 a 4 no chão, na frente de cada bloco
+      const teclas = centros.map((_, i) => {
+        const [x, y] = cam.P(i * CELL + FOOT / 2, FOOT + 11, 0);
+        const t = document.createElement("span");
+        t.className = "tecla";
+        t.setAttribute("aria-hidden", "true");
+        t.textContent = String(i + 1);
+        t.style.left = (x / 400) * 100 + "%";
+        t.style.top = (y / 320) * 100 + "%";
+        host.appendChild(t);
+        return t;
+      });
+      const m = montar(ctx, value, {
         cam, base: [-PAD, -PAD, EX + PAD, EY + PAD], grupos: N,
         pose: (ts) => {
-          const ult = ts.reduce((m, t, i) => (t > 0.5 ? i : m), -1);
-          return ts.map((t, i) => bloco(i * CELL, 0, i * CELL + FOOT, FOOT, 0, H0 + STEP * (i + 1) * Math.max(0, t), { hi: i === ult }));
+          const ult = ativoDe(ts);
+          // o bloco do cursor salta para a frente; os outros ficam minimizados
+          return ts.map((t, i) => bloco(i * CELL, 0, i * CELL + FOOT, FOOT, 0, H0 + STEP * (i + 1) * Math.max(0, t) * (i === ult ? 1.35 : ult >= 0 ? 0.8 : 1), { hi: i === ult }));
         },
         alvos: (over, R) => {
-          const m = maisPerto(over, centros, R);
-          return centros.map((_, i) => (m >= 0 && i <= m ? 1 : 0));
+          const k = maisPerto(over, centros, R);
+          return centros.map((_, i) => (k >= 0 && i <= k ? 1 : 0));
         },
         estado: (ts) => {
-          const ult = ts.reduce((m, t, i) => (t > 0.5 ? i : m), -1);
+          const ult = ativoDe(ts);
           return ult >= 0 ? "passo " + (ult + 1) : ts.some((t) => t > 0.05) ? "subindo" : "rest";
         },
+        ao: (ts) => {
+          const ult = ativoDe(ts);
+          teclas.forEach((t, i) => t.classList.toggle("ativa", i === ult));
+          if (!passos) return;
+          if (ult >= 0) passos.dataset.ativo = String(ult); else passos.removeAttribute("data-ativo");
+          [].forEach.call(passos.children, (li, i) => li.classList.toggle("ativo", i === ult));
+        },
       });
+      return { set: m.set, destroy: () => { m.destroy(); teclas.forEach((t) => t.remove()); if (passos) { passos.removeAttribute("data-ativo"); [].forEach.call(passos.children, (li) => li.classList.remove("ativo")); } } };
     }
 
     hairline({
