@@ -210,7 +210,7 @@ describe('afirmações em cartões que rolam', () => {
         return { fundo: c.backgroundColor, img: c.backgroundImage, raio: parseFloat(c.borderTopLeftRadius), razao: uw / pw, borda: c.borderTopColor,
           num: getComputedStyle(li, '::before').content, mais: getComputedStyle(p.closest('.card') || p).backgroundColor };
       });
-      assert.equal(r.fundo, 'rgb(7, 17, 42)', 'azul mais escuro que o card');
+      assert.equal(r.fundo, 'rgb(4, 10, 28)', 'azul mais escuro que o card');
       assert.match(r.img, /url\(.*textura-modulos\.svg/, 'textura dos módulos');
       assert.ok(!/gradient/.test(r.img));
       assert.ok(r.raio >= 20, `cantos: ${r.raio}`);
