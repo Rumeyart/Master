@@ -42,14 +42,16 @@ describe('figura do encaixe', () => {
     } finally { await s.close(); }
   });
 
-  it('em repouso só existe uma marca clara: o ponto da vaga', async () => {
+  // A peça é a marca clara da figura, em laranja como a palavra "peça" do título: já em repouso,
+  // flutuando, e depois encaixada. O ponto da vaga fica em tom médio, só indicando o lugar.
+  it('em repouso só existe uma marca clara: a peça que flutua', async () => {
     const s = await openPage({ reducedMotion: 'reduce' });
     try {
       const r = await s.page.evaluate(() => {
         const st = document.querySelector('[data-hairline="encaixe"]');
-        return { hi: st.querySelectorAll('.hi').length, pontos: st.querySelectorAll('.dot:not(.m):not(.off)').length };
+        return { hi: st.querySelectorAll('.hi').length, pontos: st.querySelectorAll('.dot:not(.m):not(.off)').length, vaga: st.querySelectorAll('.dot.m').length };
       });
-      assert.deepEqual(r, { hi: 0, pontos: 1 });
+      assert.deepEqual(r, { hi: 1, pontos: 0, vaga: 1 });
     } finally { await s.close(); }
   });
 

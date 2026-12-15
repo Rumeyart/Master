@@ -1,9 +1,9 @@
 /**
  * Encaixe: uma base com a grade 3 por 3 de módulos de um sistema e uma vaga.
  * A peça que faltava flutua acima da vaga. Quando o ponteiro chega perto da
- * vaga, ela desce numa mola e encaixa rente aos outros módulos. Em repouso a
- * única marca clara é o ponto no centro da vaga; encaixada, o traço claro
- * passa para a peça. O controle é o alcance, em unidades do viewBox.
+ * vaga, ela desce numa mola e encaixa rente aos outros módulos. A única marca
+ * clara é a própria peça, flutuando ou encaixada; o ponto no centro da vaga
+ * fica em tom médio, só mostrando o lugar. O controle é o alcance, em unidades do viewBox.
  *
  * Figura escrita no formato do Hairline (MIT, Lucas Marques). Usa só o HL.
  */
@@ -37,9 +37,9 @@ function mount({ stage, svg, read }, value) {
     const j = s - i;
     if (j < 0 || j >= N) continue;
     if (i === SI && j === SJ) {
-      // a vaga: contorno tracejado no chão, o ponto claro, as guias e a peça, nesta ordem
+      // a vaga: contorno tracejado no chão, o ponto médio, as guias e a peça, nesta ordem
       mk("path", { d: poly(ringAt(P, pr, 0)), class: "nf dash" }, g);
-      ponto = flatDot(g, C, 1.6, "dot");
+      ponto = flatDot(g, C, 1.6, "dot m");
       place(ponto, alvo);
       guias = mk("path", { class: "nf lo dash" }, g);
       peca = solid(g);
@@ -60,7 +60,7 @@ function mount({ stage, svg, read }, value) {
     const cantos = [[x0, y1], [x1, y1], [x1, y0]];
     guias.setAttribute("d", z > 1 ? cantos.map(([u, v]) => seg(P(u, v, 0), P(u, v, z))).join("") : "");
     const dentro = z < 0.5;
-    peca.sil.classList.toggle("hi", dentro);
+    peca.sil.classList.add("hi");
     read.textContent = dentro ? "encaixou" : z > LIFT - 0.5 ? "rest" : "peça";
   }
   draw();

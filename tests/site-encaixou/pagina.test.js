@@ -68,16 +68,16 @@ describe('página no computador (1280x800)', () => {
       h1: document.querySelector('.hero h1').textContent.trim(),
       lede: document.querySelector('.hero .lede').textContent.trim(),
       marca: document.querySelector('.topo .marca').textContent.replace(/\s+/g, ''),
-      svg: !!document.querySelector('.topo .marca svg')
+      icone: (document.querySelector('.topo .marca img') || {}).getAttribute?.('src') || ''
     }));
     assert.match(r.title, /^encaixou\.ia/);
     assert.equal(r.h1, 'A peça que faltava, finalmente entra');
     assert.ok(r.lede.split(/\s+/).length <= 12, 'frase do topo com até 12 palavras');
     assert.equal(r.marca, 'encaixou.ia');
-    assert.ok(r.svg, 'o E do logo é um SVG');
+    assert.match(r.icone, /\.svg$/, 'o E do logo é um SVG');
   });
 
-  it('no logo, "encaixou" em branco gelo e ".ia" em turquesa', async () => {
+  it('no logo, "encaixou" em branco gelo e ".ia" em ciano', async () => {
     const r = await s.page.evaluate(() => {
       const cor = v => { const p = document.createElement('i'); p.style.color = `var(${v})`; document.body.appendChild(p); const c = getComputedStyle(p).color; p.remove(); return c; };
       return {

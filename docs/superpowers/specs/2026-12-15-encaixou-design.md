@@ -44,7 +44,7 @@ Respostas do Caio nas perguntas clicáveis: movimento só o que explica; topo co
 
 Base com uma grade 3 × 3 de módulos e uma vaga marcada com linha tracejada. A peça que faltava flutua acima da vaga.
 Quando o cursor chega perto da vaga, ela desce numa mola e encaixa rente aos outros módulos; o traço claro passa para a peça.
-Em repouso, a única marca clara é o ponto no centro da vaga. Kernel do Hairline sem alteração (sha256 346b48bd…).
+A única marca clara é a própria peça, em laranja sinal, flutuando ou encaixada; o ponto da vaga fica em tom médio. Kernel do Hairline sem alteração (sha256 346b48bd…).
 Validação com `validate.mjs` do repositório oficial.
 
 ## Segunda rodada (pedido do Caio, 15/12)
@@ -59,9 +59,26 @@ Validação com `validate.mjs` do repositório oficial.
   do Hallmark e do Unslop, e fica registrado como pedido do Caio.
 - O texto passou de 450 palavras (aviso 58 do Hallmark) porque os cards são do Caio, palavra por palavra.
 
+## Terceira rodada: identidade do ícone aprovado
+
+- Logo: o E peça de quebra-cabeça redesenhado em SVG a partir do ícone aprovado (`assets/img/encaixou-icone.svg`):
+  degradê violeta, azul, ciano e turquesa, a peça do meio encaixada no corpo do E, nós turquesa ligados por fios finos,
+  faíscas em névoa quente e um brilho azul contido atrás. "encaixou" em branco gelo e ".ia" em ciano.
+  O mesmo E vira favicon (`favicon.svg`), ícone de celular (`apple-touch-icon.png`, 180 px) e imagem de compartilhamento
+  (`encaixou-og.png`, 1200 × 630, ligada em og:image com o domínio ainda como SEU-DOMINIO).
+- Croma (60, 30, 10): fundo #050914 e cards #0A1633; violeta #7C3AED e azul #2563EB na estrutura; branco gelo #EAF6FF no texto.
+  Destaque inesquecível: laranja sinal #FF5A0A, só no botão do WhatsApp (texto escuro, 6,4:1), na palavra "peça" do título
+  e na peça da figura do topo, que fica laranja flutuando e encaixada. Ciano #22D3EE no ".ia", no ponto aberto da trilha e no foco.
+  Turquesa #2FF5D2 no traço claro das figuras dos cards. Violeta no módulo aceso do fundo e nos cantos das molduras.
+  Névoa quente #FFD9A0 só nas faíscas do ícone.
+- O degradê vive só no ícone. Em CSS há um único gradiente: o foco de luz azul atrás da figura do topo, contido na caixa dela.
+- Exceções registradas no carimbo do Hallmark: 38iii (palavra colorida no título, aceita como assinatura, uma vez, no h1)
+  e o foco de luz. Pedido do Caio que contrariava a primeira mensagem (laranja só como faísca): valeu o complemento,
+  que é posterior e pede o laranja no WhatsApp.
+
 ## Pendências conhecidas
 
-- Domínio encaixou.ia.br não publicado: `og:url` e `og:image` ficam como passo de deploy.
+- Domínio encaixou.ia.br não publicado: trocar SEU-DOMINIO em `og:url` e `og:image` no deploy.
 - Logo em SVG é primeira versão; para impressão, converter o texto em contornos.
 
 ## Créditos

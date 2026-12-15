@@ -1,10 +1,12 @@
-/* Hallmark · shape: kept (topo, trilha de 5 pontos, convite) · genre: modern-minimal · theme: Vantage (by request) · redesign: restyle
- * hero: Stage, texto em 5 colunas e a figura do encaixe em 7 · nav: marca e um link · footer: uma linha · imagery: the product, a figura de módulos e a peça que encaixa, uma figura de linhas finas por card e o fundo de módulos · signature: o encaixe, no logo e na figura · vantage: turquesa no lugar do limão, azul de apoio, laranja só no aviso de próximo
- * axes: dark/grotesk-sans/chromatic-turquoise · posture: restrained · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · shape: kept (topo, trilha de 5 pontos, convite) · genre: modern-minimal · theme: Vantage com a croma do ícone aprovado (by request) · redesign: restyle
+ * hero: Stage, texto em 5 colunas e a figura do encaixe em 7 · nav: marca e um link · footer: uma linha · imagery: the product, a figura de módulos e a peça que encaixa, uma figura de linhas finas por card e o fundo de módulos · signature: a peça em laranja sinal, na palavra peça do título e na peça da figura que encaixa · palette: fundo #050914 e cards #0A1633 (60), violeta e azul de estrutura (30), laranja sinal só no WhatsApp, na palavra peça e na peça da figura (10), ciano no .ia e nos destaques, turquesa nos nós e no encaixe dos cards, névoa quente só nas faíscas do ícone
+ * axes: dark/grotesk-sans/chromatic-violet-blue-signal-orange · posture: restrained · contrast: pass · fold: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E4 S4 R5 V4 · weakest: S, um topo de texto e figura poderia ser de qualquer software; a figura mostra o próprio encaixe dos módulos e o E do logo repete a peça */
+/* Hallmark · waive 38iii · the coloured word sits once, in the h1, and the stamp names it as the signature · a palavra peça em laranja sinal é a assinatura da marca: a mesma cor da peça que encaixa na figura ao lado e do botão do WhatsApp */
 /* Hallmark · waive 26b · not a form control, no aria-disabled anywhere · a página não tem formulário, só links de WhatsApp e os botões da trilha, que nunca ficam desligados */
 /* Hallmark · dismissed 77 · o Caio pediu esta estrutura de topo, trilha de cinco pontos e convite para o WhatsApp, com pouco texto */
 /* Hallmark · dismissed 58 · copy: verbatim, os textos dos cards são do Caio, copiados palavra por palavra da versão anterior; o título da trilha também é dele */
+/* Hallmark · glow: um foco de luz azul, só atrás da figura do topo, contido na caixa dela e nunca atrás de texto; o ícone traz o próprio brilho no SVG */
 /* Hallmark · motion: por pedido do Caio, o fundo de módulos e as figuras dos cards respondem ao cursor; parados em repouso, sem laço, e desligados com movimento reduzido */
 /* Créditos: Hallmark (MIT), unslop by Damir Sokolovsky (@heydamir, CC BY 4.0), Hairline (MIT, Lucas Marques). */
 @import url("./tokens.css");
@@ -18,7 +20,7 @@ strong { font-weight: 500; color: var(--color-ink); }
 
 /* molduras do Vantage: linha fina só nos cantos */
 .ticks { position: relative; }
-.ticks::before { content: ""; position: absolute; inset: 0; pointer-events: none; border: var(--rule-hair) solid var(--color-blue-dim); -webkit-mask: conic-gradient(at var(--tick) var(--tick), transparent 75%, var(--color-ink) 0) 0 0 / calc(100% - var(--tick)) calc(100% - var(--tick)); mask: conic-gradient(at var(--tick) var(--tick), transparent 75%, var(--color-ink) 0) 0 0 / calc(100% - var(--tick)) calc(100% - var(--tick)); }
+.ticks::before { content: ""; position: absolute; inset: 0; pointer-events: none; border: var(--rule-hair) solid var(--color-violeta); -webkit-mask: conic-gradient(at var(--tick) var(--tick), transparent 75%, var(--color-ink) 0) 0 0 / calc(100% - var(--tick)) calc(100% - var(--tick)); mask: conic-gradient(at var(--tick) var(--tick), transparent 75%, var(--color-ink) 0) 0 0 / calc(100% - var(--tick)) calc(100% - var(--tick)); }
 
 .skip { position: absolute; top: var(--space-md); left: var(--space-md); z-index: var(--z-raised); padding: var(--space-sm) var(--space-md); border-radius: var(--radius-control); background: var(--color-accent); color: var(--color-accent-ink); font-weight: 500; text-decoration: none; transform: translateY(-400%); }
 .skip:focus { transform: none; }
@@ -27,25 +29,21 @@ main:focus { outline: none; }
 /* topo da página */
 .nav { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); min-height: var(--nav-h); }
 .marca { display: inline-flex; align-items: center; gap: var(--space-sm); min-height: 44px; text-decoration: none; }
-.marca-e { width: 40px; height: auto; flex: none; }
-.marca-e .peca { fill: var(--color-accent); }
-.marca-e .veio { fill: none; stroke: var(--color-paper); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-.marca-e .liga { fill: none; stroke: var(--color-paper); stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; }
-.marca-e .no { fill: var(--color-paper); }
+.marca-e { display: block; width: 44px; height: 44px; flex: none; }
 .marca-txt { color: var(--color-ink); font-size: var(--text-xl); font-weight: 500; letter-spacing: -0.02em; line-height: 1; }
 .marca-ia { color: var(--color-accent); }
 .nav-link { display: inline-flex; align-items: center; min-height: 44px; padding-inline: var(--space-xs); color: var(--color-ink-2); text-decoration: none; transition: color var(--dur-micro) var(--ease-out); }
 .nav-link:hover { color: var(--color-ink); text-decoration: underline; }
 .nav-link:active { color: var(--color-accent); }
 
-/* botões: um primário em turquesa e um secundário de linha fina */
+/* botões: o primário em laranja sinal (o WhatsApp) e um secundário de linha fina em azul */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs); min-height: 48px; padding: 0 var(--space-lg); border: 0; border-radius: var(--radius-pill); font: 400 var(--text-md)/1 var(--font-body); white-space: nowrap; text-decoration: none; cursor: pointer; transition: background-color var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out); }
 .btn .ico { width: 20px; height: 20px; flex: none; fill: currentColor; }
-.btn-primario { background: var(--color-accent); color: var(--color-accent-ink); font-weight: 500; }
-.btn-primario:hover { background: var(--color-accent-hi); }
+.btn-primario { background: var(--color-sinal); color: var(--color-sinal-ink); font-weight: 500; }
+.btn-primario:hover { background: var(--color-sinal-hi); }
 .btn-primario:active { transform: translateY(1px); }
-.btn-linha { background: transparent; color: var(--color-ink); box-shadow: inset 0 0 0 var(--rule-hair) var(--color-rule-2); }
-.btn-linha:hover { box-shadow: inset 0 0 0 var(--rule-hair) var(--color-ink-2); }
+.btn-linha { background: transparent; color: var(--color-ink); box-shadow: inset 0 0 0 var(--rule-hair) var(--color-azul); }
+.btn-linha:hover { box-shadow: inset 0 0 0 var(--rule-hair) var(--color-accent); }
 .btn-linha:active { background: var(--color-paper-2); }
 
 /* o fundo: módulos de linhas finas atrás de tudo, que sobem perto do cursor (fundo.js) */
@@ -57,7 +55,12 @@ html:not(.js) .fundo { display: none; }
 .hero { display: flex; align-items: center; min-height: calc(100svh - var(--nav-h)); padding-block: var(--space-xl); }
 .hero-grade { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gap-columns); align-items: center; }
 .hero-txt { grid-column: 1 / span 5; }
-.hero-figura { grid-column: 6 / span 7; }
+.hero-figura { grid-column: 6 / span 7; position: relative; isolation: isolate; }
+/* a luz de foto de produto: um foco azul contido atrás da figura, nunca atrás do texto */
+.hero-figura::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(closest-side at 50% 56%, color-mix(in oklab, var(--color-azul) 34%, transparent), color-mix(in oklab, var(--color-azul) 11%, transparent) 58%, transparent); }
+/* na figura do topo, a peça que encaixa acende em laranja sinal e os módulos ganham o azul-marinho dos cards */
+#figura { --hairline-hi: var(--color-sinal); --hairline-plate: var(--color-paper-2); }
+.sinal { color: var(--color-sinal); }
 .hero h1 { max-width: 11ch; }
 .lede { margin-top: var(--space-lg); max-width: 34ch; color: var(--color-ink-2); font-size: var(--text-lead); line-height: 1.45; }
 .acoes { display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-top: var(--space-xl); }
@@ -73,11 +76,11 @@ html:not(.js) .hero-txt { grid-column: 1 / -1; }
 .no-btn:hover { color: var(--color-ink); box-shadow: inset 0 0 0 var(--rule-hair) var(--color-rule-2); }
 .no-btn:active { background: var(--color-paper-2); }
 .no-ponto { display: inline-grid; place-items: center; width: 36px; height: 36px; flex: none; border-radius: var(--radius-card); background: var(--color-paper-2); color: var(--color-ink-2); }
-.no-btn.proximo { box-shadow: inset 0 0 0 var(--rule-hair) var(--color-blue); color: var(--color-ink); }
-.no-btn.visto .no-ponto { color: var(--color-blue); }
+.no-btn.proximo { box-shadow: inset 0 0 0 var(--rule-hair) var(--color-azul); color: var(--color-ink); }
+.no-btn.visto .no-ponto { color: var(--color-azul-texto); }
 .no-btn[aria-expanded="true"] { background: var(--color-paper-2); color: var(--color-ink); box-shadow: inset 0 0 0 var(--rule-hair) var(--color-accent); }
 .no-btn[aria-expanded="true"] .no-ponto { background: transparent; color: var(--color-accent); box-shadow: inset 0 0 0 var(--rule-hair) var(--color-accent); }
-.no-dica { display: none; padding-left: var(--space-xs); color: var(--color-warm); font-size: var(--text-sm); }
+.no-dica { display: none; padding-left: var(--space-xs); color: var(--color-accent); font-size: var(--text-sm); }
 .js .no-btn.proximo + .no-dica { display: block; }
 
 /* o card que abre abaixo de cada ponto da trilha */
@@ -101,7 +104,7 @@ html:not(.js) .hero-txt { grid-column: 1 / -1; }
 .card-p .afirma-fim { color: var(--color-accent); }
 .passos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-lg) var(--gap-columns); margin: var(--space-lg) 0 0; padding: 0; list-style: none; }
 .passos li { display: grid; align-content: start; gap: var(--space-xs); padding-top: var(--space-sm); border-top: var(--rule-hair) solid var(--color-rule-2); }
-.passos .num { color: var(--color-blue); }
+.passos .num { color: var(--color-azul-texto); }
 .passos p { color: var(--color-ink-2); }
 
 .perg { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
@@ -145,7 +148,7 @@ html:not(.js) .card-fim, html:not(.js) .perg { display: none; }
 .rodape { border-top: var(--rule-hair) solid var(--color-rule); }
 .rodape-in { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm) var(--space-xl); padding-block: var(--space-xl); color: var(--color-muted); font-size: var(--text-sm); }
 .rodape-in .marca { margin-right: auto; }
-.marca-p .marca-e { width: 32px; }
+.marca-p .marca-e { width: 34px; height: 34px; }
 .marca-p .marca-txt { font-size: var(--text-lg); }
 .rodape a:not(.marca) { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-ink-2); }
 .rodape a:not(.marca):hover { color: var(--color-ink); }
@@ -169,7 +172,7 @@ html:not(.js) .card-fim, html:not(.js) .perg { display: none; }
   .js .card-p > .card-figura { grid-column: 1; grid-row: auto; justify-self: center; max-width: 16rem; margin-bottom: var(--space-sm); }
 }
 @media (max-width: 40rem) {
-  .marca-e { width: 34px; }
+  .marca-e { width: 38px; height: 38px; }
   .marca-txt { font-size: var(--text-lg); }
   .card { padding: var(--space-lg) var(--space-md); }
   .ofertas, .passos { grid-template-columns: minmax(0, 1fr); }

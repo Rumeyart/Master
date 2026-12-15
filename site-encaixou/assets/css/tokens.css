@@ -1,4 +1,5 @@
-/* encaixou.ia: tokens. Base: tema Vantage do Hallmark (MIT), com o acento trocado para turquesa a pedido. */
+/* encaixou.ia: tokens. Base: tema Vantage do Hallmark (MIT). Cores: a croma tirada do ícone aprovado pelo Caio,
+   com o laranja sinal como único destaque quente. As cores de apoio são misturas em OKLab das cores da croma. */
 :root {
   color-scheme: dark;
 
@@ -23,40 +24,49 @@
 
   --z-base: 1; --z-raised: 10;
 
-  /* azul-marinho: o chão, duas camadas acima e as linhas finas */
-  --color-paper: oklch(17% 0.04 256);
-  --color-paper-2: oklch(20.5% 0.045 256);
-  --color-paper-3: oklch(24% 0.048 256);
-  --color-rule: oklch(31% 0.045 256);
-  --color-rule-2: oklch(40% 0.05 254);
+  /* base (60%): fundo profundo na página e azul-marinho nos cards */
+  --color-paper: #050914;
+  --color-paper-2: #0A1633;
+  --color-paper-3: #0D1D43;
+  --color-rule: #112959;
+  --color-rule-2: #173780;
 
   /* texto: branco gelo, apoio e apagado */
-  --color-ink: oklch(96% 0.012 225);
-  --color-ink-2: oklch(85% 0.022 235);
-  --color-muted: oklch(73% 0.03 240);
+  --color-ink: #EAF6FF;
+  --color-ink-2: #C1CEDC;
+  --color-muted: #9EACBD;
 
-  /* turquesa: ações, o ".ia" e o traço claro da figura */
-  --color-accent: oklch(82% 0.12 188);
-  --color-accent-hi: oklch(88% 0.1 188);
-  --color-accent-ink: oklch(21% 0.05 250);
-  --color-focus: oklch(86% 0.11 188);
+  /* estrutura (30%): violeta IA e azul gestão; o azul claro é o azul que vira texto */
+  --color-violeta: #7C3AED;
+  --color-azul: #2563EB;
+  --color-azul-texto: #7CA9F8;
 
-  /* azul de apoio: trilho da trilha e cantos das molduras */
-  --color-blue: oklch(68% 0.13 250);
-  --color-blue-dim: oklch(46% 0.1 252);
+  /* ciano: o ".ia", o ponto aberto da trilha, a pergunta escolhida e o foco */
+  --color-accent: #22D3EE;
+  --color-accent-hi: #84E0F4;
+  --color-accent-ink: #050914;
+  --color-focus: #22D3EE;
 
-  /* laranja suave: só o aviso de "próximo" */
-  --color-warm: oklch(82% 0.09 62);
+  /* turquesa: os nós e o encaixe das figuras dos cards */
+  --color-turquesa: #2FF5D2;
+
+  /* névoa quente: só as faíscas do ícone */
+  --color-nevoa: #FFD9A0;
+
+  /* destaque inesquecível (10%): laranja sinal, só no WhatsApp, na palavra peça e na peça da figura */
+  --color-sinal: #FF5A0A;
+  --color-sinal-hi: #FF8548;
+  --color-sinal-ink: #050914;
 
   /* a figura do Hairline lê estas variáveis */
   --hairline-plate: var(--color-paper);
   --hairline-mid: var(--color-rule-2);
-  --hairline-edge: oklch(66% 0.06 240);
-  --hairline-hi: var(--color-accent);
+  --hairline-edge: #6E8FC9;
+  --hairline-hi: var(--color-turquesa);
   --hairline-lo: var(--color-rule);
   --hairline-stroke: 1;
-  /* o fundo de módulos: traços bem apagados, e o azul só no módulo mais perto do cursor */
-  --fundo-traco: oklch(25% 0.045 256); --fundo-quina: oklch(29% 0.05 255); --fundo-claro: oklch(58% 0.12 250);
+  /* o fundo de módulos: traços bem apagados, e o violeta só no módulo mais perto do cursor */
+  --fundo-traco: #0B1838; --fundo-quina: #0E2048; --fundo-claro: var(--color-violeta);
 
   --font-display: "Geologica", ui-sans-serif, system-ui, sans-serif;
   --font-body: "Geologica", ui-sans-serif, system-ui, sans-serif;
