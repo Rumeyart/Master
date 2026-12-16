@@ -29,6 +29,29 @@ window.COMUNIDADE = (function () {
       ticket: 'M3 8a2 2 0 002-2h14a2 2 0 002 2v2a2 2 0 000 4v2a2 2 0 00-2 2H5a2 2 0 00-2-2v-2a2 2 0 000-4z'
     };
 
+    // ordem das categorias na página; dentro de cada uma, a ordem da lista do Caio
+    function skillsAgrupadas() {
+      var ORDEM = ['Design e marca', 'Documentos', 'Marketing e vendas', 'Finanças e negócios', 'Produtividade e gestão', 'Gestão e comunicação', 'Desenvolvimento e automação', 'Dados e planilhas'];
+      var lista = window.SKILLS_ABERTAS || [], saida = [];
+      ORDEM.forEach(function (cat) {
+        lista.forEach(function (sk, i) {
+          if (sk.categoria !== cat) return;
+          saida.push({ id: 'g' + (i + 1), tipo: 'skill', aberta: true, d: P.tool, categoria: sk.categoria, nome: sk.nome, descricao: sk.descricao, link: sk.link, criador: sk.criador, perfil: sk.perfil, estrelas: sk.estrelas });
+        });
+      });
+      var casa = 'Feitas pela encaixou';
+      [
+        { id: 'k1', titulo: 'Entender um recurso que você viu em outro site', meta: 'estudar-recurso', resumo: 'Viu algo legal num site ou app? Ela explica como funciona para você fazer a sua versão.' },
+        { id: 'k6', titulo: 'Telas prontas e bonitas com shadcn', meta: 'shadcn-ui', resumo: 'Cria e ajusta telas, formulários e temas com shadcn/ui.' },
+        { id: 'k7', titulo: 'Botões e textos animados', meta: 'magic-ui', resumo: 'Adiciona componentes animados do Magic UI: brilho, partículas, fundos e textos que se mexem.' },
+        { id: 'k2', titulo: 'Mapa de um projeto grande', meta: 'mapa-do-projeto', resumo: 'Mostra como as partes de um projeto se ligam: telas, banco e funções.' },
+        { id: 'k4', titulo: 'Entregar o projeto na conta do cliente', meta: 'entrega-projetos-clientes', resumo: 'Monta tudo nas contas do próprio cliente: Google, Cloudflare, Supabase e GitHub.' },
+        { id: 'k5', titulo: 'Sistema de gestão para pequeno negócio', meta: 'sistema-gestao-negocio', resumo: 'Catálogo, clientes, propostas, financeiro e app no celular, sob medida.' },
+        { id: 'k3', titulo: 'Checklist de segurança antes de publicar', meta: 'auditoria-antes-de-publicar', resumo: 'Confere 21 pontos de segurança e corrige o que faltar antes de pôr no ar.' }
+      ].forEach(function (k) { k.tipo = 'skill'; k.d = P.tool; k.categoria = casa; k.link = ''; saida.push(k); });
+      return saida;
+    }
+
     const DADOS = [
       { id: 'inicio', nome: 'Início', d: P.home, menus: [
         { id: 'pv', nome: 'Para você', d: P.spark, itens: [
@@ -66,17 +89,9 @@ window.COMUNIDADE = (function () {
           { id: 'x1', tipo: 'bloq', d: P.lock, meta: 'Por convite', titulo: 'Mentoria é por convite', resumo: 'Grupo pequeno com acompanhamento no seu projeto real.', texto: 'Este espaço é para um grupo pequeno, com acompanhamento de perto no seu projeto real. Peça um convite e o Caio responde por aqui.', botao1: 'Pedir convite' }
         ] }
       ] },
-      // Skills abertas para todos. nome fácil (titulo), nome real (meta) e link. Link vazio mostra "Link em breve".
+      // Skills: as 50 abertas (skills.js, lista vetada pelo Caio) agrupadas por categoria, e as feitas pela encaixou no fim.
       { id: 'skills', nome: 'Skills', d: P.tool, menus: [
-        { id: 'sk', nome: 'Todas as skills', d: P.tool, itens: [
-          { id: 'k1', tipo: 'skill', d: P.tool, categoria: 'Design', titulo: 'Entender um recurso que você viu em outro site', meta: 'estudar-recurso', link: '', resumo: 'Viu algo legal num site ou app? Ela explica como funciona para você fazer a sua versão.' },
-          { id: 'k6', tipo: 'skill', d: P.tool, categoria: 'Design', titulo: 'Telas prontas e bonitas com shadcn', meta: 'shadcn-ui', link: '', resumo: 'Cria e ajusta telas, formulários e temas com shadcn/ui.' },
-          { id: 'k7', tipo: 'skill', d: P.tool, categoria: 'Design', titulo: 'Botões e textos animados', meta: 'magic-ui', link: '', resumo: 'Adiciona componentes animados do Magic UI: brilho, partículas, fundos e textos que se mexem.' },
-          { id: 'k2', tipo: 'skill', d: P.tool, categoria: 'Organização', titulo: 'Mapa de um projeto grande', meta: 'mapa-do-projeto', link: '', resumo: 'Mostra como as partes de um projeto se ligam: telas, banco e funções.' },
-          { id: 'k4', tipo: 'skill', d: P.tool, categoria: 'Organização', titulo: 'Entregar o projeto na conta do cliente', meta: 'entrega-projetos-clientes', link: '', resumo: 'Monta tudo nas contas do próprio cliente: Google, Cloudflare, Supabase e GitHub.' },
-          { id: 'k5', tipo: 'skill', d: P.tool, categoria: 'Back end', titulo: 'Sistema de gestão para pequeno negócio', meta: 'sistema-gestao-negocio', link: '', resumo: 'Catálogo, clientes, propostas, financeiro e app no celular, sob medida.' },
-          { id: 'k3', tipo: 'skill', d: P.tool, categoria: 'Back end', titulo: 'Checklist de segurança antes de publicar', meta: 'auditoria-antes-de-publicar', link: '', resumo: 'Confere 21 pontos de segurança e corrige o que faltar antes de pôr no ar.' }
-        ] }
+        { id: 'sk', nome: 'Todas as skills', d: P.tool, itens: skillsAgrupadas() }
       ] },
       { id: 'painel', nome: 'Painel', d: P.sliders, menus: [
         { id: 'ea', nome: 'Espaços e acessos', d: P.key, itens: [

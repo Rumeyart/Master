@@ -53,7 +53,34 @@
     if (fn) b.addEventListener('click', fn);
     return b;
   }
-  function set(parte) { for (var k in parte) estado[k] = parte[k]; desenhar(); }
+  function set(parte) {
+    var mudouTela = ['secao', 'menu', 'item'].some(function (k) { return k in parte && parte[k] !== estado[k]; });
+    for (var k in parte) estado[k] = parte[k];
+    desenhar();
+    if (mudouTela) window.scrollTo(0, 0);
+  }
+
+  // A tela atual fica no endereço: recarregar (ou um puxão sem querer) volta para o mesmo lugar, não para o Início.
+  function gravarEndereco(secao, menu, item) {
+    var u = new URLSearchParams();
+    if (secao.id !== 'inicio') u.set('secao', secao.id);
+    if (secao.menus.length > 1 && menu.id !== secao.menus[0].id) u.set('menu', menu.id);
+    if (item) u.set('abrir', item.id);
+    if (!estado.menuAberto) u.set('menu-fechado', '1');
+    if (estado.tema === 'claro') u.set('tema', 'claro');
+    var novo = location.pathname + (u.toString() ? '?' + u.toString() : '') + location.hash;
+    try { if (novo !== location.pathname + location.search + location.hash) history.replaceState(null, '', novo); } catch (e) { /* prévia sem histórico */ }
+  }
+  // posição de rolagem por tela, guardada só nesta aba
+  var CHAVE_ROLAGEM = 'encaixou-rolagem';
+  function lerRolagens() { try { return JSON.parse(sessionStorage.getItem(CHAVE_ROLAGEM) || '{}'); } catch (e) { return {}; } }
+  function guardarRolagem() {
+    try { var r = lerRolagens(); r[location.search || '?'] = window.scrollY; sessionStorage.setItem(CHAVE_ROLAGEM, JSON.stringify(r)); } catch (e) { /* sem armazenamento */ }
+  }
+  try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch (e) { /* ok */ }
+  var esperaRolagem = 0;
+  window.addEventListener('scroll', function () { clearTimeout(esperaRolagem); esperaRolagem = setTimeout(guardarRolagem, 120); }, { passive: true });
+  window.addEventListener('pagehide', guardarRolagem);
 
   var CORES = { post: 'var(--app-azul)', aula: 'var(--app-laranja-texto)', evento: 'var(--app-sol)', espaco: 'var(--app-azul)', pessoa: 'var(--app-laranja-texto)', bloq: 'var(--app-suave)', skill: 'var(--app-azul)' };
   var OPCOES = [
@@ -77,6 +104,7 @@
     if (estado.menuAberto) raiz.appendChild(colunaMenus(secao, menu));
     if (listaVisivel) raiz.appendChild(colunaLista(secao, menu, item));
     if (item) raiz.appendChild(colunaDetalhe(secao, menu, item));
+    gravarEndereco(secao, menu, item);
     var lista = raiz.querySelector('.lista');
     if (lista) lista.id = 'lista';
     if (foco) { var f = raiz.querySelector('[data-foco="' + foco + '"]'); if (f) f.focus(); }
@@ -144,7 +172,12 @@
     var bl = el('label', 'busca'); bl.appendChild(ico('M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4-4'));
     var inp = el('input'); inp.type = 'search'; inp.value = estado.busca; inp.placeholder = 'Buscar em ' + menu.nome; inp.setAttribute('aria-label', 'Buscar nesta lista'); inp.setAttribute('data-foco', 'busca');
     inp.addEventListener('input', function () { estado.busca = inp.value; filtrar(); });
-    bl.appendChild(inp); s.appendChild(bl);
+    bl.appendChild(inp);
+    if (secao.id === 'skills') {
+      s.appendChild(guiaSkills());
+      s.appendChild(bl);
+      s.appendChild(el('p', 'skill-aviso', 'Estrelas do GitHub consultadas em 16/12/2026. Quando a skill faz parte de uma coleção, o número é do repositório inteiro.'));
+    } else s.appendChild(bl);
 
     var grade = el('div', 'itens');
     s.appendChild(grade);
@@ -184,18 +217,62 @@
     return s;
   }
 
-  // Card de skill: nome fácil, nome real embaixo e o link em seguida
+  // ícone oficial do GitHub (Octicons mark-github, licença MIT)
+  var GH = 'M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z';
+  function iconeGitHub() {
+    var sv = document.createElementNS(SVG, 'svg');
+    sv.setAttribute('viewBox', '0 0 16 16'); sv.setAttribute('class', 'gh'); sv.setAttribute('aria-hidden', 'true');
+    var pa = document.createElementNS(SVG, 'path'); pa.setAttribute('d', GH); sv.appendChild(pa);
+    return sv;
+  }
+  function novaAba(a) { a.target = '_blank'; a.rel = 'noopener noreferrer'; return a; }
+
+  // Card de skill. Aberta: nome, descrição, categoria, estrelas, criador e GitHub. Da casa: nome fácil, nome real e link em breve.
   function cartaoSkill(i) {
     var c = el('div', 'item skill');
-    var tp = el('span', 'tipo'); tp.style.color = CORES.skill; tp.appendChild(ico(i.d)); c.appendChild(tp);
-    var tx = el('span', 'item-txt');
+    var tx = el('div', 'item-txt');
+    if (i.aberta) {
+      var topo = el('div', 'skill-topo');
+      topo.appendChild(el('code', 'item-tit skill-nome', i.nome));
+      var gh = novaAba(el('a', 'skill-gh')); gh.href = i.link;
+      gh.title = 'Abrir ' + i.nome + ' no GitHub'; gh.setAttribute('aria-label', 'Abrir ' + i.nome + ' no GitHub');
+      gh.appendChild(iconeGitHub()); topo.appendChild(gh);
+      tx.appendChild(topo);
+      tx.appendChild(el('span', 'item-res', i.descricao));
+      var rod = el('div', 'skill-rod');
+      rod.appendChild(el('span', 'skill-chip', i.categoria));
+      var st = el('span', 'skill-estrelas', '★ ' + i.estrelas); st.title = 'Estrelas do repositório em 16/12/2026'; rod.appendChild(st);
+      var por = el('span', 'skill-por', 'por ');
+      var cr = novaAba(el('a', 'skill-criador', i.criador)); cr.href = i.perfil; por.appendChild(cr);
+      rod.appendChild(por);
+      tx.appendChild(rod);
+      c.appendChild(tx);
+      return { b: c, texto: (i.nome + ' ' + i.descricao + ' ' + i.categoria + ' ' + i.criador).toLowerCase() };
+    }
     tx.appendChild(el('span', 'item-tit', i.titulo));
     tx.appendChild(el('code', 'skill-real', i.meta));
     tx.appendChild(el('span', 'item-res', i.resumo));
-    if (i.link) { var l = el('a', 'skill-link', 'Abrir a skill ↗'); l.href = i.link; l.target = '_blank'; l.rel = 'noopener'; tx.appendChild(l); }
-    else tx.appendChild(el('span', 'skill-link breve', 'Link em breve'));
+    tx.appendChild(el('span', 'skill-link breve', 'Link em breve'));
     c.appendChild(tx);
-    return { b: c, texto: (i.titulo + ' ' + i.resumo + ' ' + i.meta).toLowerCase() };
+    return { b: c, texto: (i.titulo + ' ' + i.resumo + ' ' + i.meta + ' ' + i.categoria).toLowerCase() };
+  }
+
+  // Guia curto no topo da página de skills, para quem está começando
+  function guiaSkills() {
+    var g = el('section', 'skill-guia'); g.setAttribute('aria-labelledby', 'guia-skill');
+    var h = el('h2', '', 'Como usar uma skill?'); h.id = 'guia-skill'; g.appendChild(h);
+    g.appendChild(el('p', 'skill-guia-intro', 'Skill é um pacote de instruções que ensina o seu agente de IA a fazer uma tarefa do jeito certo. Seis passos para aproveitar bem:'));
+    var ol = el('ol');
+    [
+      ['Escolha pelo problema.', 'Pense no que você quer resolver e procure pela categoria ou pela busca.'],
+      ['Leia antes de instalar.', 'Abra no GitHub pelo ícone e leia o arquivo SKILL.md. A skill é uma instrução para o agente, então confira o que ela manda fazer.'],
+      ['Instale.', 'Copie a pasta da skill para a pasta de skills do seu agente (por exemplo, .claude/skills) ou siga o README do repositório.'],
+      ['Peça normalmente.', 'Descreva a tarefa como sempre: o agente reconhece quando a skill serve. Se preferir, chame a skill pelo nome.'],
+      ['Revise antes de usar.', 'Confira o resultado antes de publicar ou enviar, principalmente números, citações e qualquer ação fora do seu computador.'],
+      ['Proteja seus dados.', 'Nunca cole senhas ou chaves numa skill e desconfie de skill que peça para baixar e rodar código sem explicar por quê.']
+    ].forEach(function (p) { var li = el('li'); li.appendChild(el('strong', '', p[0])); li.appendChild(document.createTextNode(' ' + p[1])); ol.appendChild(li); });
+    g.appendChild(ol);
+    return g;
   }
 
   function bloco(titulo) { var b = el('div', 'bloco'); b.appendChild(el('span', 'bloco-t', titulo)); return b; }
@@ -337,4 +414,7 @@
   }
 
   desenhar();
+  // volta para a mesma altura da tela depois de recarregar
+  var salva = lerRolagens()[location.search || '?'];
+  if (salva > 0) requestAnimationFrame(function () { window.scrollTo(0, salva); });
 })();

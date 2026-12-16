@@ -154,3 +154,26 @@ a.bt { display: inline-flex; align-items: center; text-decoration: none; }
 .pix-valor { color: var(--app-laranja-texto); font-weight: 500; }
 .pix-obrigado { margin: 0; padding: var(--space-xs) var(--space-sm); border: var(--rule-hair) solid var(--app-laranja-texto); border-radius: var(--radius-card); color: var(--app-laranja-texto); font-weight: 500; text-align: center; }
 .pix-obrigado[hidden] { display: none; }
+
+/* rolagem: puxar no topo não recarrega a página (o que levava de volta ao Início) */
+html, body { overscroll-behavior-y: none; }
+.apoio { overscroll-behavior: contain; }
+
+/* página de skills */
+.skill-guia { max-width: 52rem; padding: var(--space-md); border: var(--rule-hair) solid var(--app-linha); border-radius: var(--radius-card); background: var(--app-card); }
+.skill-guia h2 { margin: 0 0 var(--space-2xs); font-size: var(--text-lg); font-weight: 500; }
+.skill-guia-intro { margin: 0 0 var(--space-sm); color: var(--app-suave-2); font-size: var(--text-sm); }
+.skill-guia ol { margin: 0; padding-left: 1.4em; display: grid; gap: var(--space-xs); font-size: var(--text-sm); color: var(--app-suave-2); }
+.skill-guia li strong { color: var(--app-texto); font-weight: 500; }
+.skill-aviso { max-width: 52rem; margin: 0; font-size: var(--text-xs); color: var(--app-suave); }
+.item.skill .item-txt { display: flex; flex-direction: column; gap: 6px; min-width: 0; width: 100%; }
+.skill-topo { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); }
+.skill-nome { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: var(--text-md); overflow-wrap: anywhere; }
+.skill-gh { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 40px; height: 40px; border: var(--rule-hair) solid var(--app-linha); border-radius: 10px; color: var(--app-texto); }
+.skill-gh:hover { border-color: var(--app-sel-borda); color: var(--app-sel-borda); }
+.skill-gh .gh { width: 20px; height: 20px; fill: currentColor; }
+.skill-rod { display: flex; flex-wrap: wrap; align-items: center; gap: 6px var(--space-sm); font-size: var(--text-xs); color: var(--app-suave); }
+.skill-chip { padding: 2px 10px; border: var(--rule-hair) solid var(--app-linha); border-radius: var(--radius-pill); color: var(--app-suave-2); }
+.skill-estrelas { color: var(--app-laranja-texto); font-weight: 500; }
+.skill-criador { color: var(--app-texto); text-decoration: underline; text-underline-offset: 3px; }
+.skill-criador:hover { color: var(--app-sel-borda); }
