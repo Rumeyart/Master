@@ -284,7 +284,10 @@
     var h = el('h2', '', 'Seja um apoiador'); h.id = 'apoio-t'; cab.appendChild(h);
     cab.appendChild(botaoIcone('M6 6l12 12M18 6L6 18', 'Fechar', 'p', fechar));
     cx.appendChild(cab);
-    cx.appendChild(el('p', 'texto', 'Esta comunidade é aberta e gratuita, e continua assim. O apoio é uma ajuda de custo para eu seguir produzindo conteúdo, testando as ferramentas e mantendo tudo no ar.'));
+    var ctx = el('p', 'texto', 'Esta comunidade é ');
+    ctx.appendChild(el('strong', 'pix-valor', 'aberta e gratuita'));
+    ctx.appendChild(document.createTextNode(', e continua assim. O apoio é uma ajuda de custo para eu seguir produzindo conteúdo, testando as ferramentas e mantendo tudo no ar.'));
+    cx.appendChild(ctx);
     var ul = el('ul', 'check');
     ['Pagamento único, sem mensalidade', 'Você escolhe o valor que cabe no seu bolso', 'Todo o apoio volta para o conteúdo e para a comunidade'].forEach(function (t) { ul.appendChild(el('li', '', t)); });
     cx.appendChild(ul);
@@ -297,7 +300,9 @@
       var pix = el('div', 'pix');
       var img = el('img', 'pix-qr'); img.src = PIX.qr; img.alt = 'QR Code Pix para apoiar a comunidade'; img.width = 220; img.height = 220;
       pix.appendChild(img);
-      pix.appendChild(el('p', 'texto', 'Escaneie o QR Code ou copie o código abaixo no app do seu banco. Você escolhe o valor na hora de pagar.'));
+      var ptx = el('p', 'texto', 'Escaneie o QR Code ou copie o código abaixo no app do seu banco. ');
+      ptx.appendChild(el('strong', 'pix-valor', 'Você escolhe o valor na hora de pagar.'));
+      pix.appendChild(ptx);
       var lb = el('label', 'campo', 'Pix copia e cola');
       var cod = el('textarea', 'pix-cod'); cod.readOnly = true; cod.rows = 3; cod.value = PIX.codigo; lb.appendChild(cod);
       pix.appendChild(lb);
