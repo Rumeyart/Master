@@ -7,7 +7,7 @@
     { nome: 'Acervo dos Rezos', logo: 'img/apps/acervo-logo.png', tela: 'img/apps/acervo-tela.jpg', url: 'https://rumeyarezo.github.io/acervo-dos-rezos/' },
     { nome: 'Grana a Dois', logo: 'img/apps/grana-logo.png', tela: 'img/apps/grana-tela.jpg', url: 'https://grana-a-dois-beta.netlify.app/' },
     { nome: 'Simbiosys', logo: 'img/apps/simbiosys-logo.png', tela: 'img/apps/simbiosys-tela.jpg', url: 'https://simbiosys.carpintaria.workers.dev/' },
-    { nome: 'Caçadores de Monstros', logo: 'img/apps/cacadores-logo.png', tela: 'img/apps/cacadores-tela.jpg', url: 'https://munchkin.dosbrabos.workers.dev/' }
+    { nome: 'Sandevistan', logo: 'img/apps/sandevistan-logo.png', tela: 'img/apps/sandevistan-tela.jpg', url: 'https://sandevistan.appgestao.workers.dev/' }
   ];
 
   var tela = document.getElementById('tela');

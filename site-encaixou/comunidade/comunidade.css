@@ -27,7 +27,9 @@
 
 .niveis { display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: var(--space-lg); }
 .nivel { display: flex; flex-direction: column; gap: var(--space-md); padding: var(--space-xl) var(--space-lg); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-tile); background: var(--color-paper-2); }
-.nivel-meio { background: var(--color-paper-3); border-color: var(--color-azul); }
+.nivel-destaque { background: var(--color-paper-3); border-color: var(--color-azul); box-shadow: 0 0 0 var(--rule-hair) var(--color-azul); }
+.nivel-destaque h3 { font-size: var(--text-xl); font-weight: 500; }
+@media (min-width: 60rem) { .nivel-destaque { margin-block: calc(var(--space-md) * -1); padding-block: calc(var(--space-xl) + var(--space-md)); } }
 .nivel h3 { font-size: var(--text-2xl); font-weight: 400; }
 .nivel-topo { display: flex; align-items: center; gap: var(--space-sm); font-size: var(--text-xs); color: var(--color-ink-2); }
 .nivel-n { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border: var(--rule-hair) solid var(--color-rule-2); border-radius: var(--radius-control); color: var(--color-ink); }
