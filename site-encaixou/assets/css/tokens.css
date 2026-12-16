@@ -77,3 +77,16 @@
   --rule-hair: 1px; --tick: 10px;
   --tracking-display: -0.035em; --display-weight: 300;
 }
+
+/* comunidade: tema claro do app de membros (o escuro usa os tokens acima) */
+[data-tema="claro"] {
+  color-scheme: light;
+  --app-bg: #F3F6FB; --app-rail: #E6ECF6; --app-painel: #F8FAFD; --app-card: #FFFFFF; --app-sel: #E3F6FB;
+  --app-linha: #D3DDEC; --app-texto: #050914; --app-suave: #4B5A70; --app-suave-2: #2A3547;
+  --app-laranja-texto: #C2410C; --app-azul: #2563EB; --app-sol: #0E7490; --app-video: #050914; --app-sel-borda: #0891B2;
+}
+:root, [data-tema="escuro"] {
+  --app-bg: var(--color-paper); --app-rail: var(--color-cartao); --app-painel: #071026; --app-card: var(--color-paper-2); --app-sel: var(--color-paper-3);
+  --app-linha: var(--color-rule); --app-texto: var(--color-ink); --app-suave: var(--color-muted); --app-suave-2: var(--color-ink-2);
+  --app-laranja-texto: var(--color-sinal-hi); --app-azul: var(--color-azul-texto); --app-sol: var(--color-accent); --app-video: #030712; --app-sel-borda: var(--color-accent);
+}
