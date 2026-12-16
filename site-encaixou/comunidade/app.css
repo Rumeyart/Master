@@ -165,15 +165,24 @@ html, body { overscroll-behavior-y: none; }
 .skill-guia-intro { margin: 0 0 var(--space-sm); color: var(--app-suave-2); font-size: var(--text-sm); }
 .skill-guia ol { margin: 0; padding-left: 1.4em; display: grid; gap: var(--space-xs); font-size: var(--text-sm); color: var(--app-suave-2); }
 .skill-guia li strong { color: var(--app-texto); font-weight: 500; }
-.skill-aviso { max-width: 52rem; margin: 0; font-size: var(--text-xs); color: var(--app-suave); }
 .item.skill .item-txt { display: flex; flex-direction: column; gap: 6px; min-width: 0; width: 100%; }
-.skill-topo { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); }
+.skill-topo { display: flex; align-items: center; gap: var(--space-sm); }
+.skill-esq { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px var(--space-sm); }
 .skill-nome { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: var(--text-md); overflow-wrap: anywhere; }
-.skill-gh { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 40px; height: 40px; border: var(--rule-hair) solid var(--app-linha); border-radius: 10px; color: var(--app-texto); }
+.skill-gh { margin-left: auto; display: inline-flex; align-items: center; justify-content: center; flex: none; width: 40px; height: 40px; border: var(--rule-hair) solid var(--app-linha); border-radius: 10px; color: var(--app-texto); }
 .skill-gh:hover { border-color: var(--app-sel-borda); color: var(--app-sel-borda); }
 .skill-gh .gh { width: 20px; height: 20px; fill: currentColor; }
 .skill-rod { display: flex; flex-wrap: wrap; align-items: center; gap: 6px var(--space-sm); font-size: var(--text-xs); color: var(--app-suave); }
 .skill-chip { padding: 2px 10px; border: var(--rule-hair) solid var(--app-linha); border-radius: var(--radius-pill); color: var(--app-suave-2); }
-.skill-estrelas { color: var(--app-laranja-texto); font-weight: 500; }
+.skill-estrelas { color: var(--app-laranja-texto); font-size: var(--text-md); font-weight: 500; white-space: nowrap; }
+.skill-info { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 22px; height: 22px; padding: 0; border: var(--rule-hair) solid var(--app-linha); border-radius: 50%; background: transparent; color: var(--app-suave); font: italic 500 12px/1 Georgia, serif; cursor: pointer; margin-left: -4px; }
+.skill-info:hover, .skill-info[aria-expanded="true"] { border-color: var(--app-sel-borda); color: var(--app-sel-borda); }
+.skill-dica { padding: var(--space-xs) var(--space-sm); border: var(--rule-hair) solid var(--app-linha); border-radius: 10px; background: var(--app-painel); font-size: var(--text-xs); color: var(--app-suave-2); }
+.skill-dica[hidden] { display: none; }
+.filtros { display: flex; flex-wrap: wrap; gap: var(--space-sm); max-width: 52rem; }
+.filtro { display: flex; align-items: center; gap: var(--space-xs); font-size: var(--text-xs); color: var(--app-suave); }
+.filtro select { min-height: 40px; padding: 0 32px 0 12px; border: var(--rule-hair) solid var(--app-linha); border-radius: var(--radius-pill); background: var(--app-card); color: var(--app-texto); font: inherit; font-size: var(--text-sm); }
+.filtro select:focus-visible { outline: 2px solid var(--app-sel-borda); outline-offset: 2px; }
 .skill-criador { color: var(--app-texto); text-decoration: underline; text-underline-offset: 3px; }
 .skill-criador:hover { color: var(--app-sel-borda); }
+.skill-est-caixa { display: inline-flex; align-items: center; gap: var(--space-sm); white-space: nowrap; }

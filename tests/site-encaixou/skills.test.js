@@ -41,7 +41,13 @@ describe('Skills da comunidade', () => {
       await p.goto(server.url + '/comunidade/app.html?secao=skills');
       assert.equal(await p.locator('h2', { hasText: 'Como usar uma skill?' }).count(), 1);
       assert.equal(await p.locator('.skill-guia li').count(), 6);
-      assert.match(await p.locator('.skill-aviso').innerText(), /16\/12\/2026/);
+      assert.equal(await p.locator('.skill-aviso').count(), 0, 'o aviso solto saiu da página');
+      // aviso das estrelas mora num ícone de informação ao lado das estrelas, junto do nome
+      assert.equal(await p.locator('.skill-topo .skill-estrelas + .skill-info').count(), 50);
+      const info = p.locator('.skill-info').first();
+      assert.match(await info.getAttribute('aria-label'), /16\/12\/2026/);
+      await info.click();
+      assert.match(await p.locator('.skill-dica:visible').first().innerText(), /repositório inteiro/);
       const gh = p.locator('a.skill-gh');
       assert.equal(await gh.count(), 50);
       const g = gabarito();
@@ -89,6 +95,34 @@ describe('Skills da comunidade', () => {
       const ob = await p.evaluate(() => [getComputedStyle(document.documentElement).overscrollBehaviorY, getComputedStyle(document.body).overscrollBehaviorY]);
       assert.deepEqual(ob, ['none', 'none']);
       assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'sem rolagem lateral');
+    } finally { await b.close(); await server.close(); }
+  });
+
+  it('barra de filtros: tema e ordem por estrelas', async () => {
+    const server = await startServer(); const b = await chromium.launch();
+    try {
+      const p = await b.newPage({ viewport: { width: 1280, height: 800 } });
+      await p.route(/fonts\./, r => r.abort());
+      await p.goto(server.url + '/comunidade/app.html?secao=skills');
+      const g = gabarito();
+      const mk = g.filter(x => x.categoria === 'Marketing e vendas').length;
+      await p.locator('select.filtro-tema').selectOption('Marketing e vendas');
+      assert.equal(await p.locator('.item.skill:visible').count(), mk);
+      assert.deepEqual(await p.locator('.skill-cat:visible').allInnerTexts(), ['Marketing e vendas']);
+      await p.locator('select.filtro-tema').selectOption('');
+      await p.locator('select.filtro-ordem').selectOption('mais');
+      const n = s => Number(s.replace(/[^0-9]/g, ''));
+      const est = (await p.locator('.item.skill:visible .skill-estrelas').allInnerTexts()).map(n);
+      assert.equal(est.length, 50);
+      for (let i = 1; i < est.length; i++) assert.ok(est[i - 1] >= est[i], 'ordem decrescente');
+      assert.equal(est[0], Math.max(...g.map(x => n(x.estrelas))));
+      await p.locator('select.filtro-ordem').selectOption('menos');
+      const est2 = (await p.locator('.item.skill:visible .skill-estrelas').allInnerTexts()).map(n);
+      for (let i = 1; i < est2.length; i++) assert.ok(est2[i - 1] <= est2[i], 'ordem crescente');
+      // busca continua valendo junto com o filtro
+      await p.locator('select.filtro-ordem').selectOption('categoria');
+      await p.locator('.busca input').fill('anthropic');
+      assert.equal(await p.locator('.item.skill:visible').count(), g.filter(x => x.criador === 'Anthropic').length);
     } finally { await b.close(); await server.close(); }
   });
 

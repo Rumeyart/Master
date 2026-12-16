@@ -171,24 +171,18 @@
 
     var bl = el('label', 'busca'); bl.appendChild(ico('M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4-4'));
     var inp = el('input'); inp.type = 'search'; inp.value = estado.busca; inp.placeholder = 'Buscar em ' + menu.nome; inp.setAttribute('aria-label', 'Buscar nesta lista'); inp.setAttribute('data-foco', 'busca');
-    inp.addEventListener('input', function () { estado.busca = inp.value; filtrar(); });
+    inp.addEventListener('input', function () { estado.busca = inp.value; if (cards) filtrar(); });
     bl.appendChild(inp);
     if (secao.id === 'skills') {
       s.appendChild(guiaSkills());
       s.appendChild(bl);
-      s.appendChild(el('p', 'skill-aviso', 'Estrelas do GitHub consultadas em 16/12/2026. Quando a skill faz parte de uma coleção, o número é do repositório inteiro.'));
-    } else s.appendChild(bl);
+      return listaSkills(s, menu, inp);
+    }
+    s.appendChild(bl);
 
     var grade = el('div', 'itens');
     s.appendChild(grade);
-    var catAtual = '';
     var cards = menu.itens.map(function (i) {
-      if (i.tipo === 'skill') {
-        // lista em uma coluna, com um cabeçalho a cada categoria nova
-        grade.classList.add('skills-lista');
-        if (i.categoria && i.categoria !== catAtual) { catAtual = i.categoria; grade.appendChild(el('h2', 'skill-cat', i.categoria)); }
-        var k = cartaoSkill(i); grade.appendChild(k.b); return k;
-      }
       var b = el('button', 'item'); b.type = 'button';
       if (item && i.id === item.id) b.setAttribute('aria-current', 'true');
       var tp = el('span', 'tipo'); tp.style.color = CORES[i.tipo]; tp.appendChild(ico(i.d)); b.appendChild(tp);
@@ -206,14 +200,52 @@
       var t2 = estado.busca.trim().toLowerCase(), n = 0;
       cards.forEach(function (c) { var ok = !t2 || c.texto.indexOf(t2) >= 0; c.b.hidden = !ok; if (ok) n++; });
       vazio.hidden = n > 0;
-      // cabeçalho de categoria some quando nenhum card dele aparece na busca
-      [].forEach.call(grade.querySelectorAll('.skill-cat'), function (h) {
-        var x = h.nextElementSibling, vis = false;
-        while (x && !x.classList.contains('skill-cat')) { if (!x.hidden) vis = true; x = x.nextElementSibling; }
-        h.hidden = !vis;
-      });
     }
     filtrar();
+    return s;
+  }
+
+  // Lista de skills: barra de filtros (tema e ordem por estrelas), busca e cards.
+  // Por categoria mostra cabeçalhos; por estrelas vira uma lista só, do maior para o menor (ou o contrário).
+  function numeroEstrelas(i) { return i.estrelas ? Number(String(i.estrelas).replace(/[^0-9]/g, '')) : -1; }
+  function listaSkills(s, menu, inp) {
+    if (!('skTema' in estado)) { estado.skTema = ''; estado.skOrdem = 'categoria'; }
+    var barra = el('div', 'filtros'); barra.setAttribute('role', 'group'); barra.setAttribute('aria-label', 'Filtros das skills');
+    function seletor(cls, rotulo, opcoes, valor, fn) {
+      var lb = el('label', 'filtro'); lb.appendChild(el('span', '', rotulo));
+      var se = el('select', cls);
+      opcoes.forEach(function (o) { var op = el('option', '', o[1]); op.value = o[0]; se.appendChild(op); });
+      se.value = valor; se.addEventListener('change', function () { fn(se.value); montar(); });
+      lb.appendChild(se); barra.appendChild(lb); return se;
+    }
+    var temas = [];
+    menu.itens.forEach(function (i) { if (temas.indexOf(i.categoria) < 0) temas.push(i.categoria); });
+    seletor('filtro-tema', 'Tema', [['', 'Todos os temas']].concat(temas.map(function (t) { return [t, t]; })), estado.skTema, function (v) { estado.skTema = v; });
+    seletor('filtro-ordem', 'Ordenar', [['categoria', 'Por tema'], ['mais', 'Mais estrelas'], ['menos', 'Menos estrelas']], estado.skOrdem, function (v) { estado.skOrdem = v; });
+    s.appendChild(barra);
+
+    var grade = el('div', 'itens skills-lista'); s.appendChild(grade);
+    var cards = menu.itens.map(function (i) { var k = cartaoSkill(i); k.i = i; return k; });
+    var vazio = el('p', 'vazio', 'Nenhuma skill com esse filtro.'); vazio.hidden = true; s.appendChild(vazio);
+    function montar() {
+      var t2 = estado.busca.trim().toLowerCase();
+      var vis = cards.filter(function (c) { return (!estado.skTema || c.i.categoria === estado.skTema) && (!t2 || c.texto.indexOf(t2) >= 0); });
+      grade.textContent = '';
+      if (estado.skOrdem === 'categoria') {
+        var cat = '';
+        vis.forEach(function (c) { if (c.i.categoria !== cat) { cat = c.i.categoria; grade.appendChild(el('h2', 'skill-cat', cat)); } grade.appendChild(c.b); });
+      } else {
+        var dir = estado.skOrdem === 'mais' ? -1 : 1;
+        vis.slice().sort(function (a, b) {
+          var x = numeroEstrelas(a.i), y = numeroEstrelas(b.i);
+          if (x < 0 || y < 0) return y - x; // sem estrelas (skills da casa) sempre no fim
+          return dir * (x - y);
+        }).forEach(function (c) { grade.appendChild(c.b); });
+      }
+      vazio.hidden = vis.length > 0;
+    }
+    inp.addEventListener('input', montar);
+    montar();
     return s;
   }
 
@@ -233,15 +265,24 @@
     var tx = el('div', 'item-txt');
     if (i.aberta) {
       var topo = el('div', 'skill-topo');
-      topo.appendChild(el('code', 'item-tit skill-nome', i.nome));
+      var esq = el('div', 'skill-esq'); topo.appendChild(esq);
+      esq.appendChild(el('code', 'item-tit skill-nome', i.nome));
+      var caixa = el('span', 'skill-est-caixa'); esq.appendChild(caixa);
+      var st = el('span', 'skill-estrelas', '★ ' + i.estrelas); caixa.appendChild(st);
+      var DICA = 'Estrelas do GitHub consultadas em 16/12/2026. Quando a skill faz parte de uma coleção, o número é do repositório inteiro.';
+      var inf = el('button', 'skill-info', 'i'); inf.type = 'button'; inf.setAttribute('aria-label', DICA); inf.setAttribute('aria-expanded', 'false');
+      var dica = el('span', 'skill-dica', DICA); dica.hidden = true;
+      inf.addEventListener('click', function () { var abre = dica.hidden; dica.hidden = !abre; inf.setAttribute('aria-expanded', String(abre)); });
+      inf.addEventListener('blur', function () { dica.hidden = true; inf.setAttribute('aria-expanded', 'false'); });
+      caixa.appendChild(inf);
       var gh = novaAba(el('a', 'skill-gh')); gh.href = i.link;
       gh.title = 'Abrir ' + i.nome + ' no GitHub'; gh.setAttribute('aria-label', 'Abrir ' + i.nome + ' no GitHub');
       gh.appendChild(iconeGitHub()); topo.appendChild(gh);
       tx.appendChild(topo);
+      tx.appendChild(dica);
       tx.appendChild(el('span', 'item-res', i.descricao));
       var rod = el('div', 'skill-rod');
       rod.appendChild(el('span', 'skill-chip', i.categoria));
-      var st = el('span', 'skill-estrelas', '★ ' + i.estrelas); st.title = 'Estrelas do repositório em 16/12/2026'; rod.appendChild(st);
       var por = el('span', 'skill-por', 'por ');
       var cr = novaAba(el('a', 'skill-criador', i.criador)); cr.href = i.perfil; por.appendChild(cr);
       rod.appendChild(por);
