@@ -55,7 +55,7 @@ async function openPage({
   page.on('pageerror', e => consoleErrors.push(String(e)));
   // as fontes do Google não passam pela rede de teste; a página tem que funcionar com a fonte de reserva
   await page.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort('failed'));
-  await page.goto(server.url + '/', { waitUntil: 'load' });
+  await page.goto(server.url + '/gestao/', { waitUntil: 'load' });
   const close = async () => { await browser.close(); await server.close(); };
   return { browser, context, page, requests, consoleErrors: consoleErrors, server, close };
 }

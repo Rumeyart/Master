@@ -34,7 +34,7 @@ describe('arquivos da marca', () => {
       const orig = 'data:image/png;base64,' + fs.readFileSync(ORIGINAL).toString('base64');
       const r = await s.page.evaluate(async ([orig, fundo]) => {
         const carrega = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error(src.slice(0, 40))); i.src = src; });
-        const a = await carrega(orig), b = await carrega('assets/img/encaixou-icone.png');
+        const a = await carrega(orig), b = await carrega('/assets/img/encaixou-icone.png');
         const N = 256;
         const tela = () => { const c = document.createElement('canvas'); c.width = N; c.height = N; return c.getContext('2d', { willReadFrequently: true }); };
         const ca = tela(); ca.imageSmoothingQuality = 'high'; ca.drawImage(a, 0, 0, N, N);
@@ -69,9 +69,9 @@ describe('arquivos da marca', () => {
   });
 
   it('a página aponta para esses arquivos', () => {
-    const html = fs.readFileSync(path.join(ROOT_DIR, 'index.html'), 'utf8');
-    assert.match(html, /<link rel="icon" type="image\/png"[^>]*href="assets\/img\/favicon\.png"/);
-    assert.match(html, /<link rel="apple-touch-icon" href="assets\/img\/apple-touch-icon\.png"/);
+    const html = fs.readFileSync(path.join(ROOT_DIR, 'gestao', 'index.html'), 'utf8');
+    assert.match(html, /<link rel="icon" type="image\/png"[^>]*href="\.\.\/assets\/img\/favicon\.png"/);
+    assert.match(html, /<link rel="apple-touch-icon" href="\.\.\/assets\/img\/apple-touch-icon\.png"/);
     assert.match(html, /og:image" content="[^"]*encaixou-og\.png"/);
   });
 });

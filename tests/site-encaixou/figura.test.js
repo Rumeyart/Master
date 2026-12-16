@@ -194,10 +194,17 @@ describe('teclas de 1 a 4 no card Como funciona', () => {
       const teclas = await s.page.$$eval('#p4 .tecla', ts => ts.map(t => [t.textContent.trim(), t.getAttribute('aria-hidden')]));
       assert.deepEqual(teclas, [['1', 'true'], ['2', 'true'], ['3', 'true'], ['4', 'true']]);
       const alvos = await s.page.evaluate(() => { const f = window.hairline.figuras.funciona; return [f.tour[0], f.tour[1], f.tour[2]]; });
-      const r = await s.page.$eval('#p4 [data-hairline]', el => { const b = el.getBoundingClientRect(); return [b.left, b.top, b.width, b.height]; });
+      const caixa = () => s.page.$eval('#p4 [data-hairline]', el => { const b = el.getBoundingClientRect(); return [b.left, b.top, b.width, b.height]; });
       const passo = async (i, alvo) => {
+        // mede de novo a cada passo: a página pode se acomodar alguns pixels depois da rolagem
+        const r = await caixa();
         await s.page.mouse.move(r[0] + (alvo[0] / 400) * r[2], r[1] + (alvo[1] / 320) * r[3], { steps: 4 });
-        await s.page.waitForFunction(n => document.querySelector('#p4 .passos').dataset.ativo === String(n), i, { timeout: 10000 });
+        // espera o estado parar: passo certo ativo e os outros já apagados (o mouse cruza a figura no caminho)
+        await s.page.waitForFunction(n => {
+          const ul = document.querySelector('#p4 .passos');
+          if (ul.dataset.ativo !== String(n)) return false;
+          return [...ul.querySelectorAll('li')].every((l, j) => j === n ? l.classList.contains('ativo') : parseFloat(getComputedStyle(l).opacity) < 0.6);
+        }, i, { timeout: 10000 });
         return s.page.$$eval('#p4 .passos li', ls => ls.map(l => [l.classList.contains('ativo'), parseFloat(getComputedStyle(l).opacity)]));
       };
       for (const [i, alvo] of [[0, alvos[0]], [1, alvos[1]], [3, alvos[2]]]) {

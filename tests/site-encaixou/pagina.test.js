@@ -13,7 +13,7 @@ const PROIBIDAS = ['alavancar', 'robusto', 'empoderar', 'destravar', 'acionável
 
 // arquivos escritos para esta página (o kernel do Hairline é de terceiros e fica de fora)
 function nossosArquivos() {
-  const lista = [path.join(ROOT_DIR, 'index.html')];
+  const lista = [path.join(ROOT_DIR, 'gestao', 'index.html')];
   for (const pasta of ['assets/css', 'assets/js']) {
     const dir = path.join(ROOT_DIR, pasta);
     for (const f of fs.readdirSync(dir)) if (/\.(css|js)$/.test(f) && f !== 'hairline-kernel.js') lista.push(path.join(dir, f));
