@@ -22,6 +22,11 @@
     return null;
   }
 
+  // Pagamento único de apoio. Quando houver um link de pagamento (Pix, Mercado Pago, etc.), cole aqui.
+  // Enquanto estiver vazio, o botão abre o WhatsApp da encaixou.ia com o pedido de apoio pronto.
+  var LINK_APOIO = '';
+  var WHATS = 'https://wa.me/5511990234473';
+
   var SVG = 'http://www.w3.org/2000/svg';
   function ico(d, cls) {
     var s = document.createElementNS(SVG, 'svg');
@@ -47,7 +52,7 @@
   var CORES = { post: 'var(--app-azul)', aula: 'var(--app-laranja-texto)', evento: 'var(--app-sol)', espaco: 'var(--app-azul)', pessoa: 'var(--app-laranja-texto)', bloq: 'var(--app-suave)' };
   var OPCOES = [
     { id: 'aberto', nome: 'Aberto', desc: 'Qualquer membro entra e participa.', d: P.globe },
-    { id: 'membros', nome: 'Laboratório', desc: 'Só quem assina o plano.', d: P.ticket },
+    { id: 'membros', nome: 'Apoiadores', desc: 'Só quem apoiou a comunidade.', d: P.ticket },
     { id: 'convite', nome: 'Convite', desc: 'Você libera um por um.', d: P.key },
     { id: 'oculto', nome: 'Oculto', desc: 'Ninguém vê, só você.', d: P.eye }
   ];
@@ -109,10 +114,11 @@
       n.appendChild(b);
     });
     var pl = el('div', 'plano');
-    pl.appendChild(el('small', '', 'Seu plano'));
-    pl.appendChild(el('strong', '', 'Laboratório'));
-    var br = el('div', 'barra'); br.appendChild(el('i')); pl.appendChild(br);
-    pl.appendChild(el('small', '', 'Curso: 7 de 18 aulas'));
+    pl.appendChild(el('strong', '', 'Ajude a manter tudo no ar'));
+    pl.appendChild(el('small', '', 'Uma ajuda de custo para continuar produzindo conteúdo e manter a comunidade no ar.'));
+    var ap = el('button', 'bt p', 'Seja um apoiador'); ap.type = 'button'; ap.setAttribute('data-foco', 'apoiar');
+    ap.addEventListener('click', abrirApoio);
+    pl.appendChild(ap);
     n.appendChild(pl);
     return n;
   }
@@ -233,6 +239,47 @@
       a.appendChild(bt);
     }
     return a;
+  }
+
+  var apoio = null;
+  function abrirApoio() {
+    if (apoio) return;
+    var de = document.activeElement;
+    apoio = el('div', 'apoio'); apoio.setAttribute('role', 'dialog'); apoio.setAttribute('aria-modal', 'true'); apoio.setAttribute('aria-labelledby', 'apoio-t');
+    var cx = el('div', 'apoio-cx');
+    var cab = el('div', 'apoio-cab');
+    var h = el('h2', '', 'Seja um apoiador'); h.id = 'apoio-t'; cab.appendChild(h);
+    cab.appendChild(botaoIcone('M6 6l12 12M18 6L6 18', 'Fechar', 'p', fechar));
+    cx.appendChild(cab);
+    cx.appendChild(el('p', 'texto', 'Esta comunidade é aberta e gratuita, e continua assim. O apoio é uma ajuda de custo para eu seguir produzindo conteúdo, testando as ferramentas e mantendo tudo no ar.'));
+    var ul = el('ul', 'check');
+    ['Pagamento único, sem mensalidade', 'Você escolhe o valor que cabe no seu bolso', 'Todo o apoio volta para o conteúdo e para a comunidade'].forEach(function (t) { ul.appendChild(el('li', '', t)); });
+    cx.appendChild(ul);
+    var lb = el('label', 'campo', 'Valor do apoio (R$)');
+    var inp = el('input'); inp.type = 'text'; inp.inputMode = 'decimal'; inp.placeholder = 'Quanto você quer ajudar?'; inp.setAttribute('autocomplete', 'off'); lb.appendChild(inp);
+    cx.appendChild(lb);
+    var bt = el('div', 'botoes');
+    var ok = el('a', 'bt p', 'Quero apoiar'); ok.target = '_blank'; ok.rel = 'noopener';
+    function alvo() {
+      if (LINK_APOIO) return LINK_APOIO;
+      var v = inp.value.trim();
+      return WHATS + '?text=' + encodeURIComponent('Oi, quero ser apoiador da comunidade da encaixou.ia com um pagamento único' + (v ? ' de R$ ' + v : '') + '. Como faço?');
+    }
+    ok.addEventListener('click', function () { ok.href = alvo(); });
+    ok.href = alvo();
+    var nao = el('button', 'bt', 'Agora não'); nao.type = 'button'; nao.addEventListener('click', fechar);
+    bt.appendChild(ok); bt.appendChild(nao); cx.appendChild(bt);
+    apoio.appendChild(cx);
+    apoio.addEventListener('click', function (e) { if (e.target === apoio) fechar(); });
+    document.body.appendChild(apoio);
+    inp.focus();
+    function tecla(e) { if (e.key === 'Escape') fechar(); }
+    document.addEventListener('keydown', tecla);
+    function fechar() {
+      document.removeEventListener('keydown', tecla);
+      if (apoio) { apoio.remove(); apoio = null; }
+      if (de && de.focus) de.focus();
+    }
   }
 
   desenhar();
