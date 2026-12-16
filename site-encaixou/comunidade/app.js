@@ -148,8 +148,14 @@
 
     var grade = el('div', 'itens');
     s.appendChild(grade);
+    var catAtual = '';
     var cards = menu.itens.map(function (i) {
-      if (i.tipo === 'skill') { var k = cartaoSkill(i); grade.appendChild(k.b); return k; }
+      if (i.tipo === 'skill') {
+        // lista em uma coluna, com um cabeçalho a cada categoria nova
+        grade.classList.add('skills-lista');
+        if (i.categoria && i.categoria !== catAtual) { catAtual = i.categoria; grade.appendChild(el('h2', 'skill-cat', i.categoria)); }
+        var k = cartaoSkill(i); grade.appendChild(k.b); return k;
+      }
       var b = el('button', 'item'); b.type = 'button';
       if (item && i.id === item.id) b.setAttribute('aria-current', 'true');
       var tp = el('span', 'tipo'); tp.style.color = CORES[i.tipo]; tp.appendChild(ico(i.d)); b.appendChild(tp);
@@ -167,6 +173,12 @@
       var t2 = estado.busca.trim().toLowerCase(), n = 0;
       cards.forEach(function (c) { var ok = !t2 || c.texto.indexOf(t2) >= 0; c.b.hidden = !ok; if (ok) n++; });
       vazio.hidden = n > 0;
+      // cabeçalho de categoria some quando nenhum card dele aparece na busca
+      [].forEach.call(grade.querySelectorAll('.skill-cat'), function (h) {
+        var x = h.nextElementSibling, vis = false;
+        while (x && !x.classList.contains('skill-cat')) { if (!x.hidden) vis = true; x = x.nextElementSibling; }
+        h.hidden = !vis;
+      });
     }
     filtrar();
     return s;

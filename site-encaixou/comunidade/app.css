@@ -148,3 +148,6 @@ a.bt { display: inline-flex; align-items: center; text-decoration: none; }
 .skill-link { align-self: flex-start; margin-top: 4px; font-size: var(--text-sm); font-weight: 500; color: var(--app-azul); text-decoration: none; }
 .skill-link:hover { text-decoration: underline; }
 .skill-link.breve { color: var(--app-suave); font-weight: 400; }
+.itens.skills-lista { grid-template-columns: minmax(0, 1fr); max-width: 52rem; gap: var(--space-xs); }
+.skill-cat { margin: var(--space-lg) 0 var(--space-2xs); font-size: var(--text-lg); font-weight: 500; color: var(--app-texto); }
+.skill-cat:first-child { margin-top: 0; }
