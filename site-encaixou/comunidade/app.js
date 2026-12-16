@@ -120,7 +120,7 @@
       n.appendChild(b);
     });
     var pl = el('div', 'plano');
-    pl.appendChild(el('strong', '', 'Ajude a manter tudo no ar'));
+    pl.appendChild(el('strong', '', 'Me pague um café ☕'));
     pl.appendChild(el('small', '', 'Uma ajuda de custo para continuar produzindo conteúdo e manter a comunidade no ar.'));
     var ap = el('button', 'bt p', 'Seja um apoiador'); ap.type = 'button'; ap.setAttribute('data-foco', 'apoiar');
     ap.addEventListener('click', abrirApoio);
