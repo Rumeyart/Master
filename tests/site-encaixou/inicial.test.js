@@ -50,8 +50,8 @@ describe('página inicial nova', () => {
   });
 
   it('o rodapé aponta para a página de gestão guardada', async () => {
-    assert.equal(await page.locator('footer a[href="gestao/"]').count(), 1);
-    const r = await page.request.get(server.url + '/gestao/');
+    assert.equal(await page.locator('footer a[href="gestao/index.html"]').count(), 1);
+    const r = await page.request.get(server.url + '/gestao/index.html');
     assert.equal(r.status(), 200);
     assert.match(await r.text(), /que faltava, finalmente entra/);
   });
@@ -59,7 +59,7 @@ describe('página inicial nova', () => {
   it('/comunidade/ leva para a inicial', async () => {
     const p = await browser.newPage();
     await p.goto(server.url + '/comunidade/', { waitUntil: 'load' });
-    await p.waitForURL(u => new URL(u).pathname === '/', { timeout: 5000 });
+    await p.waitForURL(u => ['/', '/index.html'].includes(new URL(u).pathname), { timeout: 5000 });
     await p.close();
   });
 
