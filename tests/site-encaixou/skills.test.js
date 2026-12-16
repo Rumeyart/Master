@@ -93,7 +93,7 @@ describe('Skills da comunidade', () => {
       const p = await b.newPage({ viewport: { width: 390, height: 800 }, isMobile: true, hasTouch: true });
       await p.route(/fonts\./, r => r.abort());
       await p.goto(server.url + '/comunidade/app.html');
-      await p.locator('button[aria-label="Skills"]').click();
+      await p.locator('button[aria-label="Ferramentas"]').click();
       assert.match(p.url(), /secao=skills/);
       await p.evaluate(() => scrollTo(0, 1500)); await p.waitForTimeout(400);
       const antes = await p.evaluate(() => scrollY);

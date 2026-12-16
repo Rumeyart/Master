@@ -52,6 +52,18 @@ window.COMUNIDADE = (function () {
       return saida;
     }
 
+    // ferramentas de bastidores (ferramentas.js), agrupadas na ordem em que cada categoria aparece no portfólio
+    function ferramentasAgrupadas() {
+      var lista = window.FERRAMENTAS || [], cats = [], saida = [];
+      lista.forEach(function (f) { if (cats.indexOf(f.categoria) < 0) cats.push(f.categoria); });
+      cats.forEach(function (cat) {
+        lista.forEach(function (f, i) {
+          if (f.categoria === cat) saida.push({ id: 'f' + (i + 1), tipo: 'ferr', d: P.grid, nome: f.nome, categoria: f.categoria, selo: f.selo, descricao: f.descricao, preco: f.preco, link: f.link });
+        });
+      });
+      return saida;
+    }
+
     const DADOS = [
       { id: 'inicio', nome: 'Início', d: P.home, menus: [
         { id: 'pv', nome: 'Para você', d: P.spark, itens: [
@@ -90,8 +102,10 @@ window.COMUNIDADE = (function () {
         ] }
       ] },
       // Skills: as 50 abertas (skills.js, lista vetada pelo Caio) agrupadas por categoria, e as feitas pela encaixou no fim.
-      { id: 'skills', nome: 'Skills', d: P.tool, menus: [
-        { id: 'sk', nome: 'Todas as skills', d: P.tool, itens: skillsAgrupadas() }
+      { id: 'skills', nome: 'Ferramentas', d: P.tool, menus: [
+        { id: 'sk', nome: 'Todas as skills', d: P.tool, itens: skillsAgrupadas() },
+        { id: 'fb', nome: 'Ferramentas de bastidores', d: P.grid, itens: ferramentasAgrupadas() },
+        { id: 'gm', nome: 'Gratuito para membros', d: P.spark, itens: [] }
       ] },
       { id: 'painel', nome: 'Painel', d: P.sliders, menus: [
         { id: 'ea', nome: 'Espaços e acessos', d: P.key, itens: [
@@ -111,5 +125,16 @@ window.COMUNIDADE = (function () {
     ];
 
 
-  return { P: P, DADOS: DADOS };
+
+    // Gratuito para membros, em breve: três ideias do Caio, sem data prometida
+    var EM_BREVE = [
+      { titulo: 'Biblioteca viva "Peças prontas": skills + ferramentas de bastidores + receitas de gestão',
+        paragrafos: ['O catálogo que já está nascendo no site (50 skills vetadas + 54 ferramentas de bastidores) vira uma biblioteca pública e viva: cada item com descrição em português, para quem serve, selo de preço honesto e um mini-caso de uso de pequeno negócio ("como uma clínica usa isso", "como um autônomo usa isso").', 'Uma vez por mês entram 5-10 itens novos e sai um resumo do que mudou.'] },
+      { titulo: 'Desafio de 7 dias "Primeira peça no lugar"',
+        paragrafos: ['Desafio gratuito de 7 dias, uma tarefa curta por dia (20-30 min), para o participante terminar a semana com UMA automação/assistente funcionando no negócio dele:'],
+        passos: ['Dia 1: mapear a tarefa repetitiva.', 'Dia 2: escolher a peça (skill/ferramenta da biblioteca).', 'Dias 3 a 5: montar com roteiro guiado.', 'Dia 6: testar com caso real.', 'Dia 7: mostrar o resultado numa live/hotseat de encerramento.'] },
+      { titulo: 'Raio-X da rotina: diagnóstico gratuito que vira proposta',
+        paragrafos: ['Um formulário/quiz curto no site (10-12 perguntas sobre a rotina do negócio: atendimento, pedidos, financeiro, agenda, estoque) que devolve na hora um diagnóstico simples: os 3 gargalos mais prováveis, quais peças da biblioteca ajudam em cada um e o que um sistema sob medida resolveria.', 'Quem quiser, deixa o contato para receber o plano detalhado.'] }
+    ];
+  return { P: P, DADOS: DADOS, EM_BREVE: EM_BREVE };
 })();

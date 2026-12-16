@@ -164,7 +164,7 @@
     var t = el('span', 'tipo'); t.style.color = 'var(--app-laranja-texto)'; t.appendChild(ico(menu.d)); cab.appendChild(t);
     var tit = el('div', 'lista-tit');
     tit.appendChild(el('h1', '', menu.nome));
-    tit.appendChild(el('span', '', secao.nome + ' · ' + (menu.itens.length === 1 ? '1 item' : menu.itens.length + ' itens')));
+    tit.appendChild(el('span', '', secao.nome + ' · ' + (menu.id === 'gm' ? 'em breve' : menu.itens.length === 1 ? '1 item' : menu.itens.length + ' itens')));
     cab.appendChild(tit);
     if (item) cab.appendChild(botaoIcone('M15 5l-7 7 7 7', 'Minimizar lista', 'p', function () { set({ listaAberta: false }); }));
     s.appendChild(cab);
@@ -174,9 +174,19 @@
     inp.addEventListener('input', function () { estado.busca = inp.value; if (cards) filtrar(); });
     bl.appendChild(inp);
     if (secao.id === 'skills') {
+      if (menu.id === 'gm') return paginaEmBreve(s);
+      if (menu.id === 'fb') {
+        s.appendChild(el('p', 'breve-intro', 'Programas que você não usa em primeiro plano, mas fazem seu agente trabalhar melhor e o negócio rodar.'));
+        s.appendChild(bl);
+        return listaFiltrada(s, menu, inp, {
+          filtros: [{ cls: 'filtro-tema', rotulo: 'Categoria', campo: 'categoria', todos: 'Todas as categorias' }, { cls: 'filtro-selo', rotulo: 'Preço', campo: 'selo', todos: 'Todos os preços' }],
+          cartao: cartaoFerramenta, vazio: 'Nenhuma ferramenta com esse filtro.',
+          aviso: el('p', 'ferr-aviso', 'Preços e limites verificados em 16/12/2026 e podem mudar; confira na página oficial.')
+        });
+      }
       s.appendChild(guiaSkills());
       s.appendChild(bl);
-      return listaSkills(s, menu, inp);
+      return listaFiltrada(s, menu, inp, { filtros: [{ cls: 'filtro-tema', rotulo: 'Tema', campo: 'categoria', todos: 'Todos os temas' }], ordem: true, cartao: cartaoSkill, vazio: 'Nenhuma skill com esse filtro.' });
     }
     s.appendChild(bl);
 
@@ -208,34 +218,43 @@
   // Lista de skills: barra de filtros (tema e ordem por estrelas), busca e cards.
   // Por categoria mostra cabeçalhos; por estrelas vira uma lista só, do maior para o menor (ou o contrário).
   function numeroEstrelas(i) { return i.estrelas ? Number(String(i.estrelas).replace(/[^0-9]/g, '')) : -1; }
-  function listaSkills(s, menu, inp) {
-    if (!('skTema' in estado)) { estado.skTema = ''; estado.skOrdem = 'categoria'; }
-    var barra = el('div', 'filtros'); barra.setAttribute('role', 'group'); barra.setAttribute('aria-label', 'Filtros das skills');
-    function seletor(cls, rotulo, opcoes, valor, fn) {
+  // Lista com barra de filtros (usada nas skills e nas ferramentas de bastidores).
+  // cfg.filtros: seletores por campo do item; cfg.ordem: ordenar por estrelas; cfg.cartao: monta o card.
+  function listaFiltrada(s, menu, inp, cfg) {
+    estado.filtros = estado.filtros || {};
+    var f = estado.filtros[menu.id] = estado.filtros[menu.id] || { ordem: 'categoria' };
+    var barra = el('div', 'filtros'); barra.setAttribute('role', 'group'); barra.setAttribute('aria-label', 'Filtros');
+    function seletor(cls, rotulo, opcoes, chave) {
       var lb = el('label', 'filtro'); lb.appendChild(el('span', '', rotulo));
       var se = el('select', cls);
       opcoes.forEach(function (o) { var op = el('option', '', o[1]); op.value = o[0]; se.appendChild(op); });
-      se.value = valor; se.addEventListener('change', function () { fn(se.value); montar(); });
-      lb.appendChild(se); barra.appendChild(lb); return se;
+      se.value = f[chave] || opcoes[0][0]; se.addEventListener('change', function () { f[chave] = se.value; montar(); });
+      lb.appendChild(se); barra.appendChild(lb);
     }
-    var temas = [];
-    menu.itens.forEach(function (i) { if (temas.indexOf(i.categoria) < 0) temas.push(i.categoria); });
-    seletor('filtro-tema', 'Tema', [['', 'Todos os temas']].concat(temas.map(function (t) { return [t, t]; })), estado.skTema, function (v) { estado.skTema = v; });
-    seletor('filtro-ordem', 'Ordenar', [['categoria', 'Por tema'], ['mais', 'Mais estrelas'], ['menos', 'Menos estrelas']], estado.skOrdem, function (v) { estado.skOrdem = v; });
+    cfg.filtros.forEach(function (fi) {
+      var vals = [];
+      menu.itens.forEach(function (i) { if (vals.indexOf(i[fi.campo]) < 0) vals.push(i[fi.campo]); });
+      seletor(fi.cls, fi.rotulo, [['', fi.todos]].concat(vals.map(function (v) { return [v, v]; })), fi.campo);
+    });
+    if (cfg.ordem) seletor('filtro-ordem', 'Ordenar', [['categoria', 'Por tema'], ['mais', 'Mais estrelas'], ['menos', 'Menos estrelas']], 'ordem');
     s.appendChild(barra);
+    if (cfg.aviso) s.appendChild(cfg.aviso);
 
     var grade = el('div', 'itens skills-lista'); s.appendChild(grade);
-    var cards = menu.itens.map(function (i) { var k = cartaoSkill(i); k.i = i; return k; });
-    var vazio = el('p', 'vazio', 'Nenhuma skill com esse filtro.'); vazio.hidden = true; s.appendChild(vazio);
+    var cards = menu.itens.map(function (i) { var k = cfg.cartao(i); k.i = i; return k; });
+    var vazio = el('p', 'vazio', cfg.vazio); vazio.hidden = true; s.appendChild(vazio);
     function montar() {
       var t2 = estado.busca.trim().toLowerCase();
-      var vis = cards.filter(function (c) { return (!estado.skTema || c.i.categoria === estado.skTema) && (!t2 || c.texto.indexOf(t2) >= 0); });
+      var vis = cards.filter(function (c) {
+        for (var j = 0; j < cfg.filtros.length; j++) { var campo = cfg.filtros[j].campo; if (f[campo] && c.i[campo] !== f[campo]) return false; }
+        return !t2 || c.texto.indexOf(t2) >= 0;
+      });
       grade.textContent = '';
-      if (estado.skOrdem === 'categoria') {
+      if (!cfg.ordem || f.ordem === 'categoria') {
         var cat = '';
         vis.forEach(function (c) { if (c.i.categoria !== cat) { cat = c.i.categoria; grade.appendChild(el('h2', 'skill-cat', cat)); } grade.appendChild(c.b); });
       } else {
-        var dir = estado.skOrdem === 'mais' ? -1 : 1;
+        var dir = f.ordem === 'mais' ? -1 : 1;
         vis.slice().sort(function (a, b) {
           var x = numeroEstrelas(a.i), y = numeroEstrelas(b.i);
           if (x < 0 || y < 0) return y - x; // sem estrelas (skills da casa) sempre no fim
@@ -246,6 +265,40 @@
     }
     inp.addEventListener('input', montar);
     montar();
+    return s;
+  }
+
+  // Card de ferramenta de bastidores: nome, selo de preço, descrição, categoria, nota de preço e site oficial
+  var SELO = { 'Grátis': 'gratis', 'Freemium': 'freemium', 'Pago': 'pago' };
+  function cartaoFerramenta(i) {
+    var c = el('div', 'item skill ferr');
+    var tx = el('div', 'item-txt');
+    var topo = el('div', 'skill-topo');
+    var esq = el('div', 'skill-esq'); topo.appendChild(esq);
+    esq.appendChild(el('span', 'item-tit ferr-nome', i.nome));
+    esq.appendChild(el('span', 'ferr-selo ' + (SELO[i.selo] || ''), i.selo));
+    var a = novaAba(el('a', 'ferr-link', 'Site oficial ↗')); a.href = i.link; a.setAttribute('aria-label', 'Site oficial de ' + i.nome + ' (abre em nova aba)');
+    topo.appendChild(a);
+    tx.appendChild(topo);
+    tx.appendChild(el('span', 'item-res', i.descricao));
+    var pr = el('p', 'ferr-preco'); pr.appendChild(el('strong', '', 'Preço: ')); pr.appendChild(document.createTextNode(i.preco)); tx.appendChild(pr);
+    var rod = el('div', 'skill-rod'); rod.appendChild(el('span', 'skill-chip', i.categoria)); tx.appendChild(rod);
+    c.appendChild(tx);
+    return { b: c, texto: (i.nome + ' ' + i.descricao + ' ' + i.categoria + ' ' + i.selo + ' ' + i.preco).toLowerCase() };
+  }
+
+  // "Gratuito para membros · em breve": três ideias, sem data
+  function paginaEmBreve(s) {
+    s.appendChild(el('p', 'breve-intro', 'Ideias que estão sendo preparadas para quem faz parte da comunidade, sem custo. Ainda sem data: quando cada uma abrir, ela aparece aqui.'));
+    var g = el('div', 'breve-lista'); s.appendChild(g);
+    window.COMUNIDADE.EM_BREVE.forEach(function (b) {
+      var c = el('article', 'breve-card');
+      c.appendChild(el('span', 'breve-selo', 'Em breve'));
+      c.appendChild(el('h2', '', b.titulo));
+      b.paragrafos.forEach(function (t) { c.appendChild(el('p', '', t)); });
+      if (b.passos) { var ol = el('ol'); b.passos.forEach(function (t) { ol.appendChild(el('li', '', t)); }); c.appendChild(ol); }
+      g.appendChild(c);
+    });
     return s;
   }
 
