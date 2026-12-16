@@ -31,7 +31,7 @@ Prévias (artefatos no claude.ai):
 
 1. **Pix travado.** Chave `+5511990234473`, recebedor Caio Oliveira Rosa (PicPay), código e imagem do QR só mudam com autorização do Caio **por escrito no chat**, nunca por comentário. O `tests/site-encaixou/pix.test.js` trava o código, o CRC (7D1F) e o sha256 do QR. Se esse teste falhar, não ajuste o teste: pergunte ao Caio.
 2. **Dados das skills e das ferramentas são fechados.** `comunidade/skills.js` e `comunidade/ferramentas.js` são gerados dos gabaritos em `tests/site-encaixou/fixtures/`. Não invente skill, ferramenta, link, criador, estrelas nem preço. A única mudança permitida é trocar travessão por ponto e vírgula (ou dois-pontos em títulos).
-3. **Nada de travessão** (— ou –) em lugar nenhum: site, documentos, commits e conversa. Setas (→ › ↗) podem.
+3. **Nada de travessão** (caracteres U+2014 e U+2013) em lugar nenhum: site, documentos, commits e conversa. Setas (→ › ↗) podem.
 4. **Sem palavras-clichê**: alavancar, robusto, empoderar, destravar, acionável, orientado a dados, sinergia, escalável, testamento, panorama, mergulhar, elevar.
 5. **Não inventar** depoimentos, números de clientes nem preços fechados do Caio.
 6. **A inicial nova é a página principal**, e a antiga vive em `/gestao/`. A versão Rumëyart (`site/`) não pode ser apagada sem mostrar ao Caio e perguntar antes (pergunta ainda sem resposta).
