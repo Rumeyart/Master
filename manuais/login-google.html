@@ -1,0 +1,142 @@
+<title>Login com Google</title>
+<meta name="claude:search" content="Manual visual, passo a passo, para ligar o login com Google no espaço de membros da encaixou.ia. Mostra o caminho em três lugares (Google Cloud, Supabase e o site), com caixas de copiar para cada endereço que precisa ser colado. Guia de configuração, tutorial, checklist.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geologica:wght@300;400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f7fc,#050914);--card:light-dark(#ffffff,#0a1633);--ink:light-dark(#0a1633,#eaf6ff);--soft:light-dark(#4a5a74,#9eacbd);--line:light-dark(#d5deec,#173780);--azul:light-dark(#2563eb,#7ca9f8);--ciano:light-dark(#0e7490,#22d3ee);--laranja:#ff5a0a;--g:#4285f4;--s:#3ecf8e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 "Geologica",system-ui,sans-serif;font-weight:300;overflow-x:clip;margin:0}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:860px;margin:0 auto}
+h1{font-size:clamp(32px,6vw,48px);line-height:1.05;font-weight:400;margin:0 0 12px}
+h2{font-size:clamp(24px,4vw,32px);line-height:1.15;font-weight:400;margin:0 0 6px}
+p{margin:0 0 12px}
+.lede{color:var(--soft);font-size:18px;max-width:60ch}
+.fluxo{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:28px 0 8px}
+.no{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 12px;text-align:center;position:relative}
+.no svg{width:44px;height:44px;display:block;margin:0 auto 8px}
+.no b{display:block;font-weight:600;font-size:15px}
+.no span{font-size:13px;color:var(--soft)}
+.no:not(:last-child)::after{content:"→";position:absolute;right:-12px;top:50%;transform:translateY(-50%);color:var(--laranja);font-weight:600;z-index:1}
+.parte{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.selo{flex:none;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;color:#fff;font-weight:600;font-size:22px}
+.passo{display:grid;grid-template-columns:40px minmax(0,1fr);gap:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:12px}
+.n{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:600;border:2px solid currentColor}
+.caminho{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 10px;font-size:15px}
+.caminho span{background:light-dark(#eef3fb,#0d1d43);border:1px solid var(--line);border-radius:8px;padding:2px 10px}
+.caminho i{font-style:normal;color:var(--laranja)}
+.copia{display:flex;gap:8px;align-items:stretch;margin:6px 0}
+.copia code{flex:1;font:14px/1.4 ui-monospace,Menlo,monospace;background:light-dark(#eef3fb,#040a1c);border:1px solid var(--line);border-radius:10px;padding:10px 12px;overflow-wrap:anywhere}
+.copia button{flex:none;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--azul);background:transparent;color:var(--azul);font:inherit;font-size:14px;font-weight:400;cursor:pointer}
+.copia button:focus-visible{outline:2px solid var(--ciano);outline-offset:2px}
+.aviso{border-left:4px solid var(--laranja);background:var(--card);border-radius:0 12px 12px 0;padding:12px 16px;margin:12px 0;font-size:16px}
+.ok{border-left-color:var(--s)}
+small{color:var(--soft);font-size:14px}
+ul{margin:6px 0 0;padding-left:20px}
+@media(max-width:600px){.fluxo{grid-template-columns:repeat(2,minmax(0,1fr))}.no:nth-child(2)::after{display:none}.passo{grid-template-columns:minmax(0,1fr)}}
+</style>
+
+<div class="band"><div class="wrap">
+  <h1>Ligar o login com Google</h1>
+  <p class="lede">Uns 15 minutos, em três lugares. No fim, cada pessoa entra no espaço de membros com a conta Google dela e ganha um id próprio para comentar.</p>
+
+  <div class="fluxo" aria-label="Como o login funciona">
+    <div class="no"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="15" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 40c2-9 8-13 14-13s12 4 14 13" fill="none" stroke="currentColor" stroke-width="2"/></svg><b>Pessoa</b><span>toca em Entrar com Google</span></div>
+    <div class="no"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="17" fill="none" stroke="var(--g)" stroke-width="5"/><path d="M22 22h17" stroke="var(--g)" stroke-width="5"/></svg><b>Google</b><span>confirma quem é</span></div>
+    <div class="no"><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M24 4 8 26h14l-2 14 16-22H22z" fill="var(--s)"/></svg><b>Supabase</b><span>cria o id da pessoa</span></div>
+    <div class="no"><svg viewBox="0 0 44 44" aria-hidden="true"><rect x="6" y="6" width="32" height="32" rx="8" fill="none" stroke="var(--laranja)" stroke-width="3"/><path d="M14 23l6 6 11-13" fill="none" stroke="var(--laranja)" stroke-width="3"/></svg><b>encaixou.ia</b><span>entra já logada</span></div>
+  </div>
+  <small>Você vai precisar: login no Google (o mesmo do Gmail) e acesso ao painel do Supabase, o mesmo projeto do CRM.</small>
+</div></div>
+
+<div class="band"><div class="wrap">
+  <div class="parte"><div class="selo" style="background:var(--g)">1</div><div><h2>No Google Cloud</h2><small>console.cloud.google.com</small></div></div>
+
+  <div class="passo"><div class="n" style="color:var(--g)">1</div><div>
+    <b>Crie um projeto</b>
+    <div class="caminho"><span>seletor de projeto, no topo</span><i>›</i><span>Novo projeto</span></div>
+    <p>Nome sugerido:</p>
+    <div class="copia"><code>encaixou</code><button type="button">Copiar</button></div>
+  </div></div>
+
+  <div class="passo"><div class="n" style="color:var(--g)">2</div><div>
+    <b>Dê nome à tela que as pessoas veem</b>
+    <div class="caminho"><span>Google Auth Platform</span><i>›</i><span>Branding</span></div>
+    <p>Nome do app <b>encaixou.ia</b>, seu e-mail de suporte e, em domínios autorizados, adicione os dois:</p>
+    <div class="copia"><code>encaixou.ia.br</code><button type="button">Copiar</button></div>
+    <div class="copia"><code>supabase.co</code><button type="button">Copiar</button></div>
+  </div></div>
+
+  <div class="passo"><div class="n" style="color:var(--g)">3</div><div>
+    <b>Abra para todo mundo</b>
+    <div class="caminho"><span>Google Auth Platform</span><i>›</i><span>Audience</span></div>
+    <p>Tipo <b>External</b>. Depois toque em <b>Publish app</b> para sair do modo de teste. Sem isso, só e-mails cadastrados como testadores conseguem entrar.</p>
+    <small>Pedimos só nome, e-mail e foto, então o Google não exige revisão.</small>
+  </div></div>
+
+  <div class="passo"><div class="n" style="color:var(--g)">4</div><div>
+    <b>Crie a chave do site</b>
+    <div class="caminho"><span>Google Auth Platform</span><i>›</i><span>Clients</span><i>›</i><span>Create client</span><i>›</i><span>Web application</span></div>
+    <p>Em <b>Authorized JavaScript origins</b>, adicione:</p>
+    <div class="copia"><code>https://encaixou.ia.br</code><button type="button">Copiar</button></div>
+    <div class="copia"><code>https://www.encaixou.ia.br</code><button type="button">Copiar</button></div>
+    <p>Em <b>Authorized redirect URIs</b>, adicione exatamente:</p>
+    <div class="copia"><code>https://uotxnchfvrgpxwimmefd.supabase.co/auth/v1/callback</code><button type="button">Copiar</button></div>
+  </div></div>
+
+  <div class="passo"><div class="n" style="color:var(--g)">5</div><div>
+    <b>Guarde os dois códigos que aparecem</b>
+    <p><b>Client ID</b> e <b>Client secret</b>. Deixe a janela aberta: você cola os dois no próximo passo.</p>
+    <div class="aviso">O Client secret é uma senha. Não mande no chat nem em print. Ele só vai no Supabase.</div>
+  </div></div>
+</div></div>
+
+<div class="band"><div class="wrap">
+  <div class="parte"><div class="selo" style="background:var(--s)">2</div><div><h2>No Supabase</h2><small>supabase.com/dashboard, projeto do CRM</small></div></div>
+
+  <div class="passo"><div class="n" style="color:var(--s)">6</div><div>
+    <b>Ligue o Google</b>
+    <div class="caminho"><span>Authentication</span><i>›</i><span>Sign In / Providers</span><i>›</i><span>Google</span></div>
+    <p>Ative, cole o <b>Client ID</b> e o <b>Client Secret</b> do passo 5 e salve.</p>
+    <small>Essa tela mostra um Callback URL. Ele deve ser igual ao que você colou no passo 4.</small>
+  </div></div>
+
+  <div class="passo"><div class="n" style="color:var(--s)">7</div><div>
+    <b>Diga para onde a pessoa volta depois de entrar</b>
+    <div class="caminho"><span>Authentication</span><i>›</i><span>URL Configuration</span><i>›</i><span>Redirect URLs</span></div>
+    <p>Adicione os dois:</p>
+    <div class="copia"><code>https://encaixou.ia.br/comunidade/app.html</code><button type="button">Copiar</button></div>
+    <div class="copia"><code>https://www.encaixou.ia.br/comunidade/app.html</code><button type="button">Copiar</button></div>
+    <div class="aviso">Não mexa no <b>Site URL</b>. O CRM usa esse campo para o link de "Esqueci minha senha".</div>
+  </div></div>
+</div></div>
+
+<div class="band"><div class="wrap">
+  <div class="parte"><div class="selo" style="background:var(--laranja)">3</div><div><h2>No site</h2><small>essa parte é comigo</small></div></div>
+
+  <div class="passo"><div class="n" style="color:var(--laranja)">8</div><div>
+    <b>Me avise no chat: "login do Google configurado"</b>
+    <p>Aí eu coloco o botão <b>Entrar com Google</b> no espaço de membros e crio os comentários, cada um ligado ao id da pessoa, com regras de segurança no banco:</p>
+    <ul><li>cada pessoa edita e apaga só o que ela mesma escreveu;</li><li>quem não entrou só lê.</li></ul>
+  </div></div>
+
+  <div class="aviso ok"><b>Seu CRM continua fechado.</b> O Google usa o mesmo projeto do Supabase, mas o CRM só abre para quem está em "Quem acessa o CRM". Quem entrar com Google na comunidade não vê nada do CRM. Se outros apps usam esse mesmo projeto, me fale quais, que eu confiro um por um.</div>
+
+  <small>Os nomes dos menus foram conferidos em 16/12/2026. O Google às vezes muda o nome de um item: se não achar, procure por "OAuth" na busca do topo do console.</small>
+</div></div>
+
+<script>
+{
+  for (const b of document.querySelectorAll('.copia button')) {
+    b.addEventListener('click', async () => {
+      const t = b.previousElementSibling.textContent;
+      try { await navigator.clipboard.writeText(t); b.textContent = 'Copiado'; }
+      catch (e) { const r = document.createRange(); r.selectNodeContents(b.previousElementSibling); const s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = 'Selecionado'; }
+      setTimeout(() => { b.textContent = 'Copiar'; }, 2000);
+    });
+  }
+}
+</script>
