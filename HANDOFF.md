@@ -1,0 +1,105 @@
+# Passagem de bastão: site encaixou.ia
+
+Última atualização: 16/12/2026. Leia este arquivo inteiro antes de mexer em qualquer coisa.
+
+Este arquivo fica na raiz do repositório de propósito: tudo que está dentro de `site-encaixou/` é servido em público pelo Worker, e estas notas não devem ir para o ar.
+
+## 1. Estado atual: o que já está no ar
+
+Domínios: `encaixou.ia.br` e `www.encaixou.ia.br`, servidos por um Cloudflare Worker que o Caio publicou e confirmou ("deu certo").
+
+| Endereço | O que é |
+|---|---|
+| `/` | Página inicial nova: portfólio (4 cards, com o Sandevistan em destaque), comunidade, contratar e pedido |
+| `/gestao/` | A página antiga de sistemas de gestão, mantida sem mudanças (link no rodapé da inicial) |
+| `/comunidade/` | Só redireciona para `/` |
+| `/comunidade/app.html` | Espaço de membros (detalhe abaixo) |
+
+Espaço de membros (`comunidade/app.html`), seções do menu lateral:
+- **Início, Comunidade, Cursos, Painel**: telas com dados de exemplo (`dados.js`), ainda sem login nem banco.
+- **Ferramentas** (id interno `skills`), com três páginas:
+  - **Todas as skills** (`?secao=skills`): guia "Como usar uma skill?", 50 skills abertas vindas da lista vetada do Caio, agrupadas por tema, com filtro de tema e ordem por estrelas. No fim, as 7 skills próprias no grupo "Feitas pela encaixou", com "Link em breve".
+  - **Ferramentas de bastidores** (`?secao=skills&menu=fb`): 54 ferramentas com selo de preço (Grátis, Freemium ou Pago), nota de preço, filtros por categoria e por preço, e o aviso "Preços e limites verificados em 16/12/2026...".
+  - **Gratuito para membros** (`?secao=skills&menu=gm`): 3 ideias marcadas como "Em breve", sem data.
+- **Quadro "Me pague um café ☕"**, botão "Seja um apoiador": abre o Pix (QR, copia e cola e um agradecimento depois de copiar).
+
+Prévias (artefatos no claude.ai):
+- Site completo: https://claude.ai/artifact/EPQUwboeLGsV7NjhJvQcC2 (versão 27). O Caio comenta ali e os comentários chegam na sessão.
+- Manual do login com Google: https://claude.ai/artifact/GinrF5KVsaMbJk7QHHgwyT (versão 2, com 10 passos e botões "Abrir esta tela").
+
+## 2. Decisões fechadas: não reverter sem o Caio pedir
+
+1. **Pix travado.** Chave `+5511990234473`, recebedor Caio Oliveira Rosa (PicPay), código e imagem do QR só mudam com autorização do Caio **por escrito no chat**, nunca por comentário. O `tests/site-encaixou/pix.test.js` trava o código, o CRC (7D1F) e o sha256 do QR. Se esse teste falhar, não ajuste o teste: pergunte ao Caio.
+2. **Dados das skills e das ferramentas são fechados.** `comunidade/skills.js` e `comunidade/ferramentas.js` são gerados dos gabaritos em `tests/site-encaixou/fixtures/`. Não invente skill, ferramenta, link, criador, estrelas nem preço. A única mudança permitida é trocar travessão por ponto e vírgula (ou dois-pontos em títulos).
+3. **Nada de travessão** (— ou –) em lugar nenhum: site, documentos, commits e conversa. Setas (→ › ↗) podem.
+4. **Sem palavras-clichê**: alavancar, robusto, empoderar, destravar, acionável, orientado a dados, sinergia, escalável, testamento, panorama, mergulhar, elevar.
+5. **Não inventar** depoimentos, números de clientes nem preços fechados do Caio.
+6. **A inicial nova é a página principal**, e a antiga vive em `/gestao/`. A versão Rumëyart (`site/`) não pode ser apagada sem mostrar ao Caio e perguntar antes (pergunta ainda sem resposta).
+7. **O CRM não se toca** (`crm.encaixou.ia.br`, `rumeyart-crm/`, `rumeyart-site-crm/`) sem permissão do Caio.
+8. **Hospedagem:** o Worker busca do GitHub raw nesta branch. O jsDelivr foi abandonado porque travou numa versão velha.
+9. **Proteção de rolagem:** `overscroll-behavior-y: none` no html e no body, a tela atual gravada no endereço e a altura da rolagem guardada no `sessionStorage`. Links externos abrem em nova aba (`target="_blank" rel="noopener noreferrer"`).
+10. **Seção Ferramentas:** antes se chamava "Skills" e o id continua `skills` para não quebrar links antigos.
+11. Nunca pôr segredo (chave, senha, Client secret) em chat nem em commit.
+
+## 3. Arquivos principais
+
+| Arquivo | Para que serve |
+|---|---|
+| `site-encaixou/index.html` | Inicial nova |
+| `site-encaixou/gestao/index.html` | Página antiga de gestão (caminhos `../assets`) |
+| `site-encaixou/assets/` | `css/tokens.css` (cores e tamanhos), `css/base.css`, imagens e logo |
+| `site-encaixou/comunidade/app.html` | Casca do espaço de membros, carrega os scripts abaixo |
+| `site-encaixou/comunidade/app.js` | Toda a tela: colunas, filtros, cards, Pix, endereço e rolagem |
+| `site-encaixou/comunidade/app.css` | Estilo do espaço de membros |
+| `site-encaixou/comunidade/dados.js` | Seções, menus, itens de exemplo e textos do "em breve" |
+| `site-encaixou/comunidade/skills.js` | 50 skills (gerado do gabarito) |
+| `site-encaixou/comunidade/ferramentas.js` | 54 ferramentas (gerado do gabarito) |
+| `site-encaixou/comunidade/img/pix-qr.svg` | QR do Pix (travado por teste) |
+| `site-encaixou/comunidade/publica.js`, `comunidade.css` | Parte pública usada na inicial |
+| `cloudflare/worker-encaixou.js` | Código do Worker que está no ar |
+| `site-encaixou/wrangler.jsonc` | Configuração antiga de assets estáticos (15/12). **Não é o que está no ar**: o ar é o Worker acima |
+| `manuais/` | Manuais visuais (`login-google.html`) e o índice `README.md` |
+| `tests/site-encaixou/` | Testes (Playwright + node:test), gabaritos em `fixtures/` |
+
+## 4. Como publicar
+
+1. Faça commit e push **só** na branch `claude/rumeyarte-criacao-site-q2qe4c`. Nunca na main, e nada de PR sem o Caio pedir.
+2. O Worker lê `raw.githubusercontent.com/Rumeyart/Master/claude/rumeyarte-criacao-site-q2qe4c/site-encaixou`. O cache é de 300 s para arquivos e 60 s para HTML, então o site atualiza sozinho em até 5 minutos, sem purge.
+3. Atualize a prévia: publique o artefato `EPQUwboeLGsV7NjhJvQcC2` com `file_path` `/home/user/Master/site-encaixou/index.html`, `root` `/home/user/Master/site-encaixou` e `files` com os arquivos que mudaram (ex.: `comunidade/app.js`). Se o publish recusar por arquivo não lido, leia o arquivo publicado antes.
+4. Para comentário vindo do artefato: faça a mudança, rode os testes, commit e push, republique, responda **no próprio comentário** e escreva uma linha curta na sessão. Resolva o comentário só quando for um ajuste simples e fechado; se a resposta tiver pergunta, aviso ou escolha de gosto, deixe aberto.
+5. Atenção: comentário no manual chega como aviso de webhook com o slug `7f4ed476...`. Esse slug é o **manual do login com Google**, não outro artefato qualquer: abra e leia.
+
+## 5. Testes
+
+```
+node --test 'tests/site-encaixou/*.test.js'   # 125 de 125 em 16/12/2026
+node --test 'tests/site-tdah/*.test.js'       # 67 de 67 em 16/12/2026
+```
+
+- Os principais: `pix.test.js` (trava do Pix), `skills.test.js` e `ferramentas.test.js` (dados iguais ao gabarito, links em nova aba, filtros, rolagem), `inicial.test.js` (inicial e `/gestao/`), `figura.test.js` (animação da página de gestão).
+- O Chromium do Playwright já vem instalado. Não rode `playwright install`.
+- Antes de publicar, confira também se não há travessão: `python3 -c "import sys;s=open(sys.argv[1],encoding='utf8').read();print(s.count('\u2014')+s.count('\u2013'))" arquivo`.
+- Verificador Hallmark da página de gestão: última rodada com 0 FAIL, 0 WARN e 3 REFLEX (exceções registradas).
+- Para mudar dados de skills ou ferramentas, altere o gabarito em `fixtures/`, gere o `.js` de novo e rode os testes. Nunca edite o `.js` à mão.
+
+## 6. Pendências conhecidas
+
+1. **Login com Google:** esperando o Caio seguir o manual e avisar "login do Google configurado". Depois disso: botão "Entrar com Google" (supabase-js `signInWithOAuth({ provider: 'google', options: { redirectTo } })`) e uma tabela de comentários com RLS (cada pessoa edita e apaga só o que é seu; quem não entrou só lê). O projeto Supabase `uotxnchfvrgpxwimmefd` é o mesmo do CRM: não mexer no Site URL e conferir que as tabelas do CRM continuam fechadas por `rumeyart_is_admin()`.
+2. **Manual do login, passo 2:** o texto da ficha inicial do Google não foi comparado com a página do próprio Google, que está bloqueada na rede da sessão. Se o Caio apontar um nome de botão diferente, corrija.
+3. **Links das 7 skills próprias:** continuam como "Link em breve" até o Caio mandar os links.
+4. **Filtro de tema:** perguntamos ao Caio se ele prefere botões lado a lado em vez de lista de seleção. Sem resposta.
+5. **Botão antigo "Vamos conversar"** (comentário 39d1c44f): falta saber se vale para `/gestao/` ou para a inicial. O código está no commit 797b6ec.
+6. **API do Claude no site:** falta saber em qual página e para quê. A chave ficaria no Worker, com login obrigatório.
+7. **Versão Rumëyart:** decidir com o Caio se pode ser apagada.
+8. **Regra "todo manual vai para a pasta manuais":** o Caio pediu por comentário. Falta o ok direto no chat para gravar no `CLAUDE.md`.
+
+## 7. Próximos passos prováveis
+
+- Ligar o login com Google e os comentários por pessoa (depende do item 1).
+- Tirar os dados de exemplo do espaço de membros e ligar ao Supabase.
+- As 3 ideias do "Gratuito para membros": a Biblioteca viva (mini-caso por item), o Desafio de 7 dias e o Raio-X da rotina (quiz que vira proposta).
+- Atualização mensal da biblioteca: 5 a 10 itens novos por mês, sempre a partir de gabarito vetado pelo Caio.
+
+## 8. Como falar com o Caio
+
+Português do Brasil, linguagem direta e simples, com exemplos. Lembre do que já foi combinado. Valide toda informação pelo menos duas vezes antes de passar. Para perguntar, use botões clicáveis. Para propostas de design, mostre print antes. Ele costuma usar tablet ou celular, então um código para ele colar precisa vir num bloco que dê para copiar com um toque.
