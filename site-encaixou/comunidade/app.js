@@ -22,9 +22,15 @@
     return null;
   }
 
-  // Pagamento único de apoio. Quando houver um link de pagamento (Pix, Mercado Pago, etc.), cole aqui.
-  // Enquanto estiver vazio, o botão abre o WhatsApp da encaixou.ia com o pedido de apoio pronto.
-  var LINK_APOIO = '';
+  // Pix do apoio. ATENÇÃO: chave, nome e código só mudam com autorização do Caio por escrito no chat.
+  // O teste tests/site-encaixou/pix.test.js trava estes valores e a imagem do QR: qualquer troca faz o teste falhar.
+  var PIX = Object.freeze({
+    chave: '+5511990234473',
+    nome: 'Caio Oliveira Rosa',
+    banco: 'PicPay',
+    codigo: '00020126360014br.gov.bcb.pix0114+55119902344735204000053039865802BR5918CAIO OLIVEIRA ROSA6013VARGEM GRANDE62070503***63047D1F',
+    qr: 'img/pix-qr.svg'
+  });
   var WHATS = 'https://wa.me/5511990234473';
 
   var SVG = 'http://www.w3.org/2000/svg';
@@ -255,24 +261,36 @@
     var ul = el('ul', 'check');
     ['Pagamento único, sem mensalidade', 'Você escolhe o valor que cabe no seu bolso', 'Todo o apoio volta para o conteúdo e para a comunidade'].forEach(function (t) { ul.appendChild(el('li', '', t)); });
     cx.appendChild(ul);
-    var lb = el('label', 'campo', 'Valor do apoio (R$)');
-    var inp = el('input'); inp.type = 'text'; inp.inputMode = 'decimal'; inp.placeholder = 'Quanto você quer ajudar?'; inp.setAttribute('autocomplete', 'off'); lb.appendChild(inp);
-    cx.appendChild(lb);
     var bt = el('div', 'botoes');
-    var ok = el('a', 'bt p', 'Quero apoiar'); ok.target = '_blank'; ok.rel = 'noopener';
-    function alvo() {
-      if (LINK_APOIO) return LINK_APOIO;
-      var v = inp.value.trim();
-      return WHATS + '?text=' + encodeURIComponent('Oi, quero ser apoiador da comunidade da encaixou.ia com um pagamento único' + (v ? ' de R$ ' + v : '') + '. Como faço?');
-    }
-    ok.addEventListener('click', function () { ok.href = alvo(); });
-    ok.href = alvo();
+    var ok = el('button', 'bt p', 'Quero apoiar'); ok.type = 'button';
     var nao = el('button', 'bt', 'Agora não'); nao.type = 'button'; nao.addEventListener('click', fechar);
     bt.appendChild(ok); bt.appendChild(nao); cx.appendChild(bt);
+    ok.addEventListener('click', function () {
+      bt.remove();
+      var pix = el('div', 'pix');
+      var img = el('img', 'pix-qr'); img.src = PIX.qr; img.alt = 'QR Code Pix para apoiar a comunidade'; img.width = 220; img.height = 220;
+      pix.appendChild(img);
+      pix.appendChild(el('p', 'texto', 'Escaneie o QR Code ou copie o código abaixo no app do seu banco. Você escolhe o valor na hora de pagar.'));
+      var lb = el('label', 'campo', 'Pix copia e cola');
+      var cod = el('textarea', 'pix-cod'); cod.readOnly = true; cod.rows = 3; cod.value = PIX.codigo; lb.appendChild(cod);
+      pix.appendChild(lb);
+      var copiar = el('button', 'bt p', 'Copiar código Pix'); copiar.type = 'button';
+      copiar.addEventListener('click', function () {
+        function feito() { copiar.textContent = 'Código copiado'; setTimeout(function () { copiar.textContent = 'Copiar código Pix'; }, 2500); }
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(PIX.codigo).then(feito, function () { cod.select(); document.execCommand('copy'); feito(); });
+        else { cod.select(); document.execCommand('copy'); feito(); }
+      });
+      var bt2 = el('div', 'botoes'); bt2.appendChild(copiar);
+      var fim = el('button', 'bt', 'Fechar'); fim.type = 'button'; fim.addEventListener('click', fechar); bt2.appendChild(fim);
+      pix.appendChild(bt2);
+      pix.appendChild(el('p', 'pix-conf', 'Antes de confirmar, confira se aparece ' + PIX.nome + ' (' + PIX.banco + ') como recebedor.'));
+      cx.appendChild(pix);
+      copiar.focus();
+    });
     apoio.appendChild(cx);
     apoio.addEventListener('click', function (e) { if (e.target === apoio) fechar(); });
     document.body.appendChild(apoio);
-    inp.focus();
+    ok.focus();
     function tecla(e) { if (e.key === 'Escape') fechar(); }
     document.addEventListener('keydown', tecla);
     function fechar() {
