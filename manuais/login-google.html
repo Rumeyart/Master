@@ -34,6 +34,10 @@ p{margin:0 0 12px}
 .copia button:focus-visible{outline:2px solid var(--ciano);outline-offset:2px}
 .aviso{border-left:4px solid var(--laranja);background:var(--card);border-radius:0 12px 12px 0;padding:12px 16px;margin:12px 0;font-size:16px}
 .ok{border-left-color:var(--s)}
+.abrir{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;background:var(--g);color:#fff;font-weight:400;font-size:15px;text-decoration:none}
+.abrir.s{background:#1f9d6b}
+.abrir:focus-visible{outline:2px solid var(--ciano);outline-offset:2px}
+ol.sub{margin:4px 0 8px;padding-left:22px;display:grid;gap:6px}
 small{color:var(--soft);font-size:14px}
 ul{margin:6px 0 0;padding-left:20px}
 @media(max-width:600px){.fluxo{grid-template-columns:repeat(2,minmax(0,1fr))}.no:nth-child(2)::after{display:none}.passo{grid-template-columns:minmax(0,1fr)}}
@@ -41,7 +45,7 @@ ul{margin:6px 0 0;padding-left:20px}
 
 <div class="band"><div class="wrap">
   <h1>Ligar o login com Google</h1>
-  <p class="lede">Uns 15 minutos, em três lugares. No fim, cada pessoa entra no espaço de membros com a conta Google dela e ganha um id próprio para comentar.</p>
+  <p class="lede">Uns 20 minutos, em três lugares. No fim, cada pessoa entra no espaço de membros com a conta Google dela e ganha um id próprio para comentar.</p>
 
   <div class="fluxo" aria-label="Como o login funciona">
     <div class="no"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="15" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 40c2-9 8-13 14-13s12 4 14 13" fill="none" stroke="currentColor" stroke-width="2"/></svg><b>Pessoa</b><span>toca em Entrar com Google</span></div>
@@ -53,61 +57,125 @@ ul{margin:6px 0 0;padding-left:20px}
 </div></div>
 
 <div class="band"><div class="wrap">
-  <div class="parte"><div class="selo" style="background:var(--g)">1</div><div><h2>No Google Cloud</h2><small>console.cloud.google.com</small></div></div>
+  <div class="parte"><div class="selo" style="background:var(--g)">1</div><div><h2>No Google Cloud</h2><small>sete passos, todos no mesmo site</small></div></div>
+
+  <div class="aviso"><b>Dica que evita se perder:</b> cada passo tem um botão <b>Abrir esta tela</b>. Ele leva direto para a página certa, mesmo que o console esteja em português e os nomes dos menus fiquem diferentes dos daqui. Faça os passos em ordem e sempre com o projeto <b>encaixou</b> escolhido no topo.</div>
 
   <div class="passo"><div class="n" style="color:var(--g)">1</div><div>
-    <b>Crie um projeto</b>
-    <div class="caminho"><span>seletor de projeto, no topo</span><i>›</i><span>Novo projeto</span></div>
-    <p>Nome sugerido:</p>
+    <b>Crie um projeto só para o login</b>
+    <p><a class="abrir" href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noopener noreferrer">Abrir esta tela ↗</a></p>
+    <ol class="sub">
+      <li>Entre com a sua conta Google, a mesma do Gmail. Se for a primeira vez, o Google pede para aceitar os termos: aceite.</li>
+      <li>Em <b>Nome do projeto</b> (Project name), escreva:</li>
+    </ol>
     <div class="copia"><code>encaixou</code><button type="button">Copiar</button></div>
+    <ol class="sub" start="3">
+      <li>Em <b>Local</b> (Location), deixe como está.</li>
+      <li>Clique em <b>Criar</b> (Create) e espere uns segundos até aparecer o aviso de projeto criado.</li>
+      <li>Confira no topo da página, ao lado do logo do Google Cloud: tem que aparecer <b>encaixou</b>. Se aparecer outro nome, clique nele e escolha encaixou na lista.</li>
+    </ol>
   </div></div>
 
   <div class="passo"><div class="n" style="color:var(--g)">2</div><div>
-    <b>Dê nome à tela que as pessoas veem</b>
-    <div class="caminho"><span>Google Auth Platform</span><i>›</i><span>Branding</span></div>
-    <p>Nome do app <b>encaixou.ia</b>, seu e-mail de suporte e, em domínios autorizados, adicione os dois:</p>
-    <div class="copia"><code>encaixou.ia.br</code><button type="button">Copiar</button></div>
-    <div class="copia"><code>supabase.co</code><button type="button">Copiar</button></div>
+    <b>Faça a configuração inicial do login</b>
+    <p>É uma ficha curta, em quatro partes, que o Google pede uma vez só.</p>
+    <p><a class="abrir" href="https://console.cloud.google.com/auth/overview" target="_blank" rel="noopener noreferrer">Abrir esta tela ↗</a></p>
+    <ol class="sub">
+      <li>A tela diz que o Google Auth Platform ainda não está configurado. Clique em <b>Get started</b> (Começar).</li>
+      <li><b>App Information</b> (informações do app): em <b>App name</b>, escreva o nome abaixo. Em <b>User support email</b>, escolha o seu e-mail na lista. Clique em <b>Next</b> (Próxima).</li>
+    </ol>
+    <div class="copia"><code>encaixou.ia</code><button type="button">Copiar</button></div>
+    <ol class="sub" start="3">
+      <li><b>Audience</b> (público): marque <b>External</b> (Externo), para qualquer pessoa com conta Google conseguir entrar. Clique em <b>Next</b>.</li>
+      <li><b>Contact Information</b> (contato): escreva o seu e-mail. É para o Google avisar você se algo mudar. Clique em <b>Next</b>.</li>
+      <li><b>Finish</b> (concluir): marque a caixa que concorda com a política de dados do Google e clique em <b>Continue</b> e depois em <b>Create</b> (Criar).</li>
+    </ol>
+    <small>Pronto quando: a página passa a mostrar um menu do lado esquerdo com Branding, Audience, Clients e Data Access.</small>
   </div></div>
 
   <div class="passo"><div class="n" style="color:var(--g)">3</div><div>
-    <b>Abra para todo mundo</b>
-    <div class="caminho"><span>Google Auth Platform</span><i>›</i><span>Audience</span></div>
-    <p>Tipo <b>External</b>. Depois toque em <b>Publish app</b> para sair do modo de teste. Sem isso, só e-mails cadastrados como testadores conseguem entrar.</p>
-    <small>Pedimos só nome, e-mail e foto, então o Google não exige revisão.</small>
+    <b>Diga ao Google quais sites são seus</b>
+    <p><a class="abrir" href="https://console.cloud.google.com/auth/branding" target="_blank" rel="noopener noreferrer">Abrir esta tela ↗</a></p>
+    <ol class="sub">
+      <li>Confira se o nome do app está como <b>encaixou.ia</b>.</li>
+      <li>Não envie logo agora. Com logo, o Google exige uma verificação que leva dias.</li>
+      <li>Desça até <b>Authorized domains</b> (domínios autorizados). Clique em <b>Add domain</b> e cole o primeiro. Clique de novo em <b>Add domain</b> e cole o segundo:</li>
+    </ol>
+    <div class="copia"><code>encaixou.ia.br</code><button type="button">Copiar</button></div>
+    <div class="copia"><code>supabase.co</code><button type="button">Copiar</button></div>
+    <ol class="sub" start="4"><li>Clique em <b>Save</b> (Salvar), no fim da página.</li></ol>
   </div></div>
 
   <div class="passo"><div class="n" style="color:var(--g)">4</div><div>
-    <b>Crie a chave do site</b>
-    <div class="caminho"><span>Google Auth Platform</span><i>›</i><span>Clients</span><i>›</i><span>Create client</span><i>›</i><span>Web application</span></div>
-    <p>Em <b>Authorized JavaScript origins</b>, adicione:</p>
-    <div class="copia"><code>https://encaixou.ia.br</code><button type="button">Copiar</button></div>
-    <div class="copia"><code>https://www.encaixou.ia.br</code><button type="button">Copiar</button></div>
-    <p>Em <b>Authorized redirect URIs</b>, adicione exatamente:</p>
-    <div class="copia"><code>https://uotxnchfvrgpxwimmefd.supabase.co/auth/v1/callback</code><button type="button">Copiar</button></div>
+    <b>Escolha o que o site pode ver da pessoa</b>
+    <p>Só o básico: nome, e-mail e foto.</p>
+    <p><a class="abrir" href="https://console.cloud.google.com/auth/scopes" target="_blank" rel="noopener noreferrer">Abrir esta tela ↗</a></p>
+    <ol class="sub">
+      <li>Clique em <b>Add or remove scopes</b> (adicionar ou remover escopos). Abre uma lista do lado direito.</li>
+      <li>Marque estes três: <b>openid</b>, <b>.../auth/userinfo.email</b> e <b>.../auth/userinfo.profile</b>. Use a caixa de filtro da lista se não achar.</li>
+      <li>Clique em <b>Update</b> (Atualizar) e depois em <b>Save</b> (Salvar).</li>
+    </ol>
+    <small>Não marque nada além desses três. Outros acessos fazem o Google pedir revisão do app.</small>
   </div></div>
 
   <div class="passo"><div class="n" style="color:var(--g)">5</div><div>
-    <b>Guarde os dois códigos que aparecem</b>
-    <p><b>Client ID</b> e <b>Client secret</b>. Deixe a janela aberta: você cola os dois no próximo passo.</p>
-    <div class="aviso">O Client secret é uma senha. Não mande no chat nem em print. Ele só vai no Supabase.</div>
+    <b>Abra o login para todo mundo</b>
+    <p><a class="abrir" href="https://console.cloud.google.com/auth/audience" target="_blank" rel="noopener noreferrer">Abrir esta tela ↗</a></p>
+    <ol class="sub">
+      <li>Em <b>Publishing status</b> (status de publicação) vai estar <b>Testing</b> (Teste).</li>
+      <li>Clique em <b>Publish app</b> (Publicar app) e confirme.</li>
+      <li>O status muda para <b>In production</b> (Em produção).</li>
+    </ol>
+    <small>Sem isso, só os e-mails cadastrados como testadores conseguem entrar.</small>
+  </div></div>
+
+  <div class="passo"><div class="n" style="color:var(--g)">6</div><div>
+    <b>Crie a chave do site</b>
+    <p><a class="abrir" href="https://console.cloud.google.com/auth/clients/create" target="_blank" rel="noopener noreferrer">Abrir esta tela ↗</a></p>
+    <ol class="sub">
+      <li>Em <b>Application type</b> (tipo de aplicativo), escolha <b>Web application</b> (Aplicativo da Web).</li>
+      <li>Em <b>Name</b>, escreva:</li>
+    </ol>
+    <div class="copia"><code>site encaixou</code><button type="button">Copiar</button></div>
+    <ol class="sub" start="3">
+      <li>Em <b>Authorized JavaScript origins</b> (origens JavaScript autorizadas), clique em <b>Add URI</b> e cole o primeiro. Clique de novo em <b>Add URI</b> e cole o segundo:</li>
+    </ol>
+    <div class="copia"><code>https://encaixou.ia.br</code><button type="button">Copiar</button></div>
+    <div class="copia"><code>https://www.encaixou.ia.br</code><button type="button">Copiar</button></div>
+    <ol class="sub" start="4">
+      <li>Em <b>Authorized redirect URIs</b> (URIs de redirecionamento autorizados), clique em <b>Add URI</b> e cole exatamente:</li>
+    </ol>
+    <div class="copia"><code>https://uotxnchfvrgpxwimmefd.supabase.co/auth/v1/callback</code><button type="button">Copiar</button></div>
+    <ol class="sub" start="5"><li>Clique em <b>Create</b> (Criar).</li></ol>
+  </div></div>
+
+  <div class="passo"><div class="n" style="color:var(--g)">7</div><div>
+    <b>Copie os dois códigos que aparecem</b>
+    <p>Logo depois do passo 6, abre uma janela com o <b>Client ID</b> e o <b>Client secret</b>.</p>
+    <ol class="sub">
+      <li>Deixe essa janela aberta e abra o Supabase em outra aba (passo 8).</li>
+      <li>Copie e cole um de cada vez, direto no Supabase.</li>
+    </ol>
+    <div class="aviso">O Client secret é uma senha. Não mande no chat nem em print. Ele só vai no Supabase. O Google pode não mostrar o segredo de novo depois que você fechar a janela. Se perder, entre no cliente em <b>Clients</b> e crie um segredo novo.</div>
   </div></div>
 </div></div>
 
 <div class="band"><div class="wrap">
   <div class="parte"><div class="selo" style="background:var(--s)">2</div><div><h2>No Supabase</h2><small>supabase.com/dashboard, projeto do CRM</small></div></div>
 
-  <div class="passo"><div class="n" style="color:var(--s)">6</div><div>
+  <div class="passo"><div class="n" style="color:var(--s)">8</div><div>
     <b>Ligue o Google</b>
     <div class="caminho"><span>Authentication</span><i>›</i><span>Sign In / Providers</span><i>›</i><span>Google</span></div>
-    <p>Ative, cole o <b>Client ID</b> e o <b>Client Secret</b> do passo 5 e salve.</p>
-    <small>Essa tela mostra um Callback URL. Ele deve ser igual ao que você colou no passo 4.</small>
+    <p><a class="abrir s" href="https://supabase.com/dashboard/project/uotxnchfvrgpxwimmefd/auth/providers?provider=Google" target="_blank" rel="noopener noreferrer">Abrir esta tela ↗</a></p>
+    <p>Ative a chave <b>Enable Sign in with Google</b>, cole o <b>Client ID</b> e o <b>Client Secret</b> do passo 7 e salve.</p>
+    <small>Essa tela mostra um Callback URL. Ele deve ser igual ao que você colou no passo 6.</small>
   </div></div>
 
-  <div class="passo"><div class="n" style="color:var(--s)">7</div><div>
+  <div class="passo"><div class="n" style="color:var(--s)">9</div><div>
     <b>Diga para onde a pessoa volta depois de entrar</b>
     <div class="caminho"><span>Authentication</span><i>›</i><span>URL Configuration</span><i>›</i><span>Redirect URLs</span></div>
-    <p>Adicione os dois:</p>
+    <p><a class="abrir s" href="https://supabase.com/dashboard/project/uotxnchfvrgpxwimmefd/auth/url-configuration" target="_blank" rel="noopener noreferrer">Abrir esta tela ↗</a></p>
+    <p>Em <b>Redirect URLs</b>, clique em <b>Add URL</b> e adicione os dois:</p>
     <div class="copia"><code>https://encaixou.ia.br/comunidade/app.html</code><button type="button">Copiar</button></div>
     <div class="copia"><code>https://www.encaixou.ia.br/comunidade/app.html</code><button type="button">Copiar</button></div>
     <div class="aviso">Não mexa no <b>Site URL</b>. O CRM usa esse campo para o link de "Esqueci minha senha".</div>
@@ -117,7 +185,7 @@ ul{margin:6px 0 0;padding-left:20px}
 <div class="band"><div class="wrap">
   <div class="parte"><div class="selo" style="background:var(--laranja)">3</div><div><h2>No site</h2><small>essa parte é comigo</small></div></div>
 
-  <div class="passo"><div class="n" style="color:var(--laranja)">8</div><div>
+  <div class="passo"><div class="n" style="color:var(--laranja)">10</div><div>
     <b>Me avise no chat: "login do Google configurado"</b>
     <p>Aí eu coloco o botão <b>Entrar com Google</b> no espaço de membros e crio os comentários, cada um ligado ao id da pessoa, com regras de segurança no banco:</p>
     <ul><li>cada pessoa edita e apaga só o que ela mesma escreveu;</li><li>quem não entrou só lê.</li></ul>
@@ -125,7 +193,7 @@ ul{margin:6px 0 0;padding-left:20px}
 
   <div class="aviso ok"><b>Seu CRM continua fechado.</b> O Google usa o mesmo projeto do Supabase, mas o CRM só abre para quem está em "Quem acessa o CRM". Quem entrar com Google na comunidade não vê nada do CRM. Se outros apps usam esse mesmo projeto, me fale quais, que eu confiro um por um.</div>
 
-  <small>Os nomes dos menus foram conferidos em 16/12/2026. O Google às vezes muda o nome de um item: se não achar, procure por "OAuth" na busca do topo do console.</small>
+  <small>Caminhos conferidos em 16/12/2026 na documentação do Supabase, que traz os links diretos de cada tela do Google. O Google às vezes muda o nome de um item: se não achar, use o botão Abrir esta tela ou procure por "Google Auth Platform" na busca do topo do console.</small>
 </div></div>
 
 <script>
