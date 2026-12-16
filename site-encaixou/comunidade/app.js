@@ -269,7 +269,7 @@
       esq.appendChild(el('code', 'item-tit skill-nome', i.nome));
       var caixa = el('span', 'skill-est-caixa'); esq.appendChild(caixa);
       var st = el('span', 'skill-estrelas', '★ ' + i.estrelas); caixa.appendChild(st);
-      var DICA = 'Estrelas do GitHub consultadas em 16/12/2026. Quando a skill faz parte de uma coleção, o número é do repositório inteiro.';
+      var DICA = 'Estrelas do repositório inteiro, em 16/12/2026.';
       var inf = el('button', 'skill-info', 'i'); inf.type = 'button'; inf.setAttribute('aria-label', DICA);
       caixa.appendChild(inf);
       // balão que aparece ao repousar o mouse (ou ao tocar, no celular), sem empurrar o card
