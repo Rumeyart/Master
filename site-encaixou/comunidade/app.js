@@ -276,8 +276,8 @@
       var dica = el('span', 'skill-dica', DICA); dica.setAttribute('aria-hidden', 'true');
       caixa.appendChild(dica);
       var gh = novaAba(el('a', 'skill-gh')); gh.href = i.link;
-      gh.title = 'Abrir ' + i.nome + ' no GitHub'; gh.setAttribute('aria-label', 'Abrir ' + i.nome + ' no GitHub');
-      gh.appendChild(iconeGitHub()); topo.appendChild(gh);
+      gh.title = 'Abrir ' + i.nome + ' no GitHub'; gh.setAttribute('aria-label', 'Acessar skill ' + i.nome + ' no GitHub');
+      gh.appendChild(iconeGitHub()); gh.appendChild(el('span', '', 'Acessar skill')); topo.appendChild(gh);
       tx.appendChild(topo);
       tx.appendChild(el('span', 'item-res', i.descricao));
       var rod = el('div', 'skill-rod');
