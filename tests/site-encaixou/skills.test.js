@@ -46,8 +46,16 @@ describe('Skills da comunidade', () => {
       assert.equal(await p.locator('.skill-topo .skill-estrelas + .skill-info').count(), 50);
       const info = p.locator('.skill-info').first();
       assert.match(await info.getAttribute('aria-label'), /16\/12\/2026/);
-      await info.click();
-      assert.match(await p.locator('.skill-dica:visible').first().innerText(), /repositório inteiro/);
+      const dica = p.locator('.skill-dica').first();
+      assert.equal(await dica.isVisible(), false, 'texto escondido até repousar o mouse');
+      const caixa = await info.boundingBox();
+      assert.ok(caixa.width <= 16 && caixa.height <= 16, 'ícone pequeno');
+      await info.hover();
+      await dica.waitFor({ state: 'visible', timeout: 2000 });
+      assert.match(await dica.innerText(), /repositório inteiro/);
+      assert.equal(await dica.evaluate(e => getComputedStyle(e).position), 'absolute', 'balão por cima, sem abrir campo');
+      await p.mouse.move(5, 5);
+      await dica.waitFor({ state: 'hidden', timeout: 2000 });
       const gh = p.locator('a.skill-gh');
       assert.equal(await gh.count(), 50);
       const g = gabarito();

@@ -270,16 +270,15 @@
       var caixa = el('span', 'skill-est-caixa'); esq.appendChild(caixa);
       var st = el('span', 'skill-estrelas', '★ ' + i.estrelas); caixa.appendChild(st);
       var DICA = 'Estrelas do GitHub consultadas em 16/12/2026. Quando a skill faz parte de uma coleção, o número é do repositório inteiro.';
-      var inf = el('button', 'skill-info', 'i'); inf.type = 'button'; inf.setAttribute('aria-label', DICA); inf.setAttribute('aria-expanded', 'false');
-      var dica = el('span', 'skill-dica', DICA); dica.hidden = true;
-      inf.addEventListener('click', function () { var abre = dica.hidden; dica.hidden = !abre; inf.setAttribute('aria-expanded', String(abre)); });
-      inf.addEventListener('blur', function () { dica.hidden = true; inf.setAttribute('aria-expanded', 'false'); });
+      var inf = el('button', 'skill-info', 'i'); inf.type = 'button'; inf.setAttribute('aria-label', DICA);
       caixa.appendChild(inf);
+      // balão que aparece ao repousar o mouse (ou ao tocar, no celular), sem empurrar o card
+      var dica = el('span', 'skill-dica', DICA); dica.setAttribute('aria-hidden', 'true');
+      caixa.appendChild(dica);
       var gh = novaAba(el('a', 'skill-gh')); gh.href = i.link;
       gh.title = 'Abrir ' + i.nome + ' no GitHub'; gh.setAttribute('aria-label', 'Abrir ' + i.nome + ' no GitHub');
       gh.appendChild(iconeGitHub()); topo.appendChild(gh);
       tx.appendChild(topo);
-      tx.appendChild(dica);
       tx.appendChild(el('span', 'item-res', i.descricao));
       var rod = el('div', 'skill-rod');
       rod.appendChild(el('span', 'skill-chip', i.categoria));
