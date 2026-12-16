@@ -55,7 +55,7 @@
   }
   function set(parte) { for (var k in parte) estado[k] = parte[k]; desenhar(); }
 
-  var CORES = { post: 'var(--app-azul)', aula: 'var(--app-laranja-texto)', evento: 'var(--app-sol)', espaco: 'var(--app-azul)', pessoa: 'var(--app-laranja-texto)', bloq: 'var(--app-suave)' };
+  var CORES = { post: 'var(--app-azul)', aula: 'var(--app-laranja-texto)', evento: 'var(--app-sol)', espaco: 'var(--app-azul)', pessoa: 'var(--app-laranja-texto)', bloq: 'var(--app-suave)', skill: 'var(--app-azul)' };
   var OPCOES = [
     { id: 'aberto', nome: 'Aberto', desc: 'Qualquer membro entra e participa.', d: P.globe },
     { id: 'membros', nome: 'Apoiadores', desc: 'Só quem apoiou a comunidade.', d: P.ticket },
@@ -149,6 +149,7 @@
     var grade = el('div', 'itens');
     s.appendChild(grade);
     var cards = menu.itens.map(function (i) {
+      if (i.tipo === 'skill') { var k = cartaoSkill(i); grade.appendChild(k.b); return k; }
       var b = el('button', 'item'); b.type = 'button';
       if (item && i.id === item.id) b.setAttribute('aria-current', 'true');
       var tp = el('span', 'tipo'); tp.style.color = CORES[i.tipo]; tp.appendChild(ico(i.d)); b.appendChild(tp);
@@ -169,6 +170,20 @@
     }
     filtrar();
     return s;
+  }
+
+  // Card de skill: nome fácil, nome real embaixo e o link em seguida
+  function cartaoSkill(i) {
+    var c = el('div', 'item skill');
+    var tp = el('span', 'tipo'); tp.style.color = CORES.skill; tp.appendChild(ico(i.d)); c.appendChild(tp);
+    var tx = el('span', 'item-txt');
+    tx.appendChild(el('span', 'item-tit', i.titulo));
+    tx.appendChild(el('code', 'skill-real', i.meta));
+    tx.appendChild(el('span', 'item-res', i.resumo));
+    if (i.link) { var l = el('a', 'skill-link', 'Abrir a skill ↗'); l.href = i.link; l.target = '_blank'; l.rel = 'noopener'; tx.appendChild(l); }
+    else tx.appendChild(el('span', 'skill-link breve', 'Link em breve'));
+    c.appendChild(tx);
+    return { b: c, texto: (i.titulo + ' ' + i.resumo + ' ' + i.meta).toLowerCase() };
   }
 
   function bloco(titulo) { var b = el('div', 'bloco'); b.appendChild(el('span', 'bloco-t', titulo)); return b; }

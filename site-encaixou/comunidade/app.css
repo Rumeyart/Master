@@ -143,3 +143,8 @@ a.bt { display: inline-flex; align-items: center; text-decoration: none; }
 .pix-cod { width: 100%; resize: none; font: inherit; font-size: var(--text-xs); line-height: 1.5; word-break: break-all; padding: var(--space-sm); border: var(--rule-hair) solid var(--app-linha); border-radius: var(--radius-control); background: var(--app-card); color: var(--app-texto); }
 .pix .botoes { width: 100%; }
 .pix-conf { font-size: var(--text-sm); color: var(--app-suave); text-align: center; }
+.item.skill { cursor: default; }
+.skill-real { font: var(--text-xs)/1.4 ui-monospace, Menlo, monospace; color: var(--app-suave); }
+.skill-link { align-self: flex-start; margin-top: 4px; font-size: var(--text-sm); font-weight: 500; color: var(--app-azul); text-decoration: none; }
+.skill-link:hover { text-decoration: underline; }
+.skill-link.breve { color: var(--app-suave); font-weight: 400; }

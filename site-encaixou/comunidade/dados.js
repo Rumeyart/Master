@@ -19,6 +19,7 @@ window.COMUNIDADE = (function () {
       play: 'M8 5l11 7-11 7z',
       video: 'M3 7h12v10H3zM15 10l6-3v10l-6-3z',
       key: 'M8 14a4 4 0 110-8 4 4 0 010 8zM11 10h10M17 10v3M20 10v2',
+      tool: 'M14.5 6.5a4 4 0 00-5.2 5.2L4 17l3 3 5.3-5.3a4 4 0 005.2-5.2l-2.6 2.6-2.4-.6-.6-2.4z',
       inbox: 'M3 13l3-8h12l3 8v6H3zM3 13h5l1 3h6l1-3h5',
       clock: 'M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l3 2',
       pin: 'M12 21s-7-6.5-7-12a7 7 0 0114 0c0 5.5-7 12-7 12zM12 11.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5z',
@@ -65,13 +66,14 @@ window.COMUNIDADE = (function () {
           { id: 'x1', tipo: 'bloq', d: P.lock, meta: 'Por convite', titulo: 'Mentoria é por convite', resumo: 'Grupo pequeno com acompanhamento no seu projeto real.', texto: 'Este espaço é para um grupo pequeno, com acompanhamento de perto no seu projeto real. Peça um convite e o Caio responde por aqui.', botao1: 'Pedir convite' }
         ] }
       ] },
-      { id: 'agenda', nome: 'Agenda', d: P.cal, menus: [
-        { id: 'px', nome: 'Próximos', d: P.cal, itens: [
-          { id: 'e2', tipo: 'evento', d: P.cal, meta: 'Quinta, 18 dez', titulo: 'Montando um CRM ao vivo', resumo: 'Encontro dos apoiadores.', texto: 'Uma hora e meia mão na massa.', info: [{ d: P.cal, rotulo: 'Data', valor: 'Quinta, 18 dez' }, { d: P.clock, rotulo: 'Horário', valor: '19h às 20h30' }, { d: P.pin, rotulo: 'Onde', valor: 'Google Meet' }, { d: P.ticket, rotulo: 'Acesso', valor: 'Apoiador' }], botao1: 'Confirmar presença', botao2: 'Pôr na agenda' },
-          { id: 'e3', tipo: 'evento', d: P.cal, meta: 'Quinta, 8 jan', titulo: 'Encontro aberto do mês', resumo: 'Aberto para toda a comunidade.', texto: 'Perguntas, projetos e novidades do mês.', info: [{ d: P.cal, rotulo: 'Data', valor: 'Quinta, 8 jan' }, { d: P.clock, rotulo: 'Horário', valor: '19h às 20h' }, { d: P.pin, rotulo: 'Onde', valor: 'Google Meet' }, { d: P.ticket, rotulo: 'Acesso', valor: 'Aberto' }], botao1: 'Confirmar presença' }
-        ] },
-        { id: 'gr', nome: 'Gravações', d: P.video, itens: [
-          { id: 'g1', tipo: 'aula', d: P.video, meta: 'Gravação · 4 dez', titulo: 'Tirando dúvidas de Supabase', resumo: 'Encontro gravado dos apoiadores.', video: true, duracao: '1:12:30', texto: 'A gravação completa do encontro, com as perguntas da turma.', botao1: 'Assistir' }
+      // Skills abertas para todos. nome fácil (titulo), nome real (meta) e link. Link vazio mostra "Link em breve".
+      { id: 'skills', nome: 'Skills', d: P.tool, menus: [
+        { id: 'sk', nome: 'Todas as skills', d: P.tool, itens: [
+          { id: 'k1', tipo: 'skill', d: P.tool, titulo: 'Entender um recurso que você viu em outro site', meta: 'estudar-recurso', link: '', resumo: 'Viu algo legal num site ou app? Ela explica como funciona para você fazer a sua versão.' },
+          { id: 'k2', tipo: 'skill', d: P.tool, titulo: 'Mapa de um projeto grande', meta: 'mapa-do-projeto', link: '', resumo: 'Mostra como as partes de um projeto se ligam: telas, banco e funções.' },
+          { id: 'k3', tipo: 'skill', d: P.tool, titulo: 'Checklist de segurança antes de publicar', meta: 'auditoria-antes-de-publicar', link: '', resumo: 'Confere 21 pontos de segurança e corrige o que faltar antes de pôr no ar.' },
+          { id: 'k4', tipo: 'skill', d: P.tool, titulo: 'Entregar o projeto na conta do cliente', meta: 'entrega-projetos-clientes', link: '', resumo: 'Monta tudo nas contas do próprio cliente: Google, Cloudflare, Supabase e GitHub.' },
+          { id: 'k5', tipo: 'skill', d: P.tool, titulo: 'Sistema de gestão para pequeno negócio', meta: 'sistema-gestao-negocio', link: '', resumo: 'Catálogo, clientes, propostas, financeiro e app no celular, sob medida.' }
         ] }
       ] },
       { id: 'painel', nome: 'Painel', d: P.sliders, menus: [
