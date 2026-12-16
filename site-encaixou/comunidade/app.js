@@ -308,13 +308,17 @@
       pix.appendChild(lb);
       var copiar = el('button', 'bt p', 'Copiar código Pix'); copiar.type = 'button';
       copiar.addEventListener('click', function () {
-        function feito() { copiar.textContent = 'Código copiado'; setTimeout(function () { copiar.textContent = 'Copiar código Pix'; }, 2500); }
+        function feito() { copiar.textContent = 'Código copiado'; obg.hidden = false; setTimeout(function () { copiar.textContent = 'Copiar código Pix'; }, 2500); }
         if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(PIX.codigo).then(feito, function () { cod.select(); document.execCommand('copy'); feito(); });
         else { cod.select(); document.execCommand('copy'); feito(); }
       });
       var bt2 = el('div', 'botoes'); bt2.appendChild(copiar);
       var fim = el('button', 'bt', 'Fechar'); fim.type = 'button'; fim.addEventListener('click', fechar); bt2.appendChild(fim);
       pix.appendChild(bt2);
+      // agradecimento aparece ao copiar e fica na tela; o Pix continua visível
+      var obg = el('p', 'pix-obrigado', 'Obrigado pelo apoio! 🧡 Cada café ajuda a comunidade a continuar aberta e gratuita.');
+      obg.setAttribute('role', 'status'); obg.hidden = true;
+      pix.appendChild(obg);
       pix.appendChild(el('p', 'pix-conf', 'Antes de confirmar, confira se aparece ' + PIX.nome + ' (' + PIX.banco + ') como recebedor.'));
       cx.appendChild(pix);
       copiar.focus();
