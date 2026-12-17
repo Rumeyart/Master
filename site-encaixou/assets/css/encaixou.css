@@ -8,7 +8,7 @@
 /* Hallmark · dismissed 77 · o Caio pediu esta estrutura de topo, trilha de cinco pontos e convite para o WhatsApp, com pouco texto */
 /* Hallmark · dismissed 58 · copy: verbatim, os textos dos cards são do Caio, copiados palavra por palavra da versão anterior; o título da trilha também é dele */
 /* Hallmark · glow: um foco de luz azul, só atrás da figura do topo, contido na caixa dela e nunca atrás de texto; o ícone traz o próprio brilho no SVG */
-/* Hallmark · motion: por pedido do Caio, o fundo de módulos e as figuras dos cards respondem ao cursor; parados em repouso, sem laço, e desligados com movimento reduzido */
+/* Hallmark · motion: por pedido do Caio, o fundo de módulos e as figuras dos cards respondem ao cursor; parados em repouso, sem laço, e desligados com movimento reduzido · exceção pedida pelo Caio (17/12/2026): as cenas dos cards de oferta (cenas.js) andam em laço, só enquanto estão na tela, e param num quadro fixo com movimento reduzido */
 /* Créditos: Hallmark (MIT), unslop by Damir Sokolovsky (@heydamir, CC BY 4.0), Hairline (MIT, Lucas Marques). */
 @import url("./tokens.css");
 @import url("./base.css");

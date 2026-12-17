@@ -251,3 +251,54 @@
 .sol-outra { display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm); min-height: 56px; padding: var(--space-sm) var(--space-md); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-control); color: var(--color-ink); text-decoration: none; transition: border-color var(--dur-short) var(--ease-out); }
 .sol-outra:hover { border-color: var(--color-accent); }
 .sol-outra span[aria-hidden] { color: var(--color-accent); }
+
+/* cenas animadas no topo de cada card de oferta (cenas.js): montagem, conversa, robô e documentos.
+   Traço fino como as figuras do site; a peça, a fala e a antena acesa em laranja sinal; o que já está pronto em turquesa. */
+.oferta-cab { margin: calc(-1 * var(--space-lg)) calc(-1 * var(--space-lg)) var(--space-2xs); border-bottom: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-card) var(--radius-card) 0 0; background: radial-gradient(closest-side at 50% 60%, color-mix(in oklab, var(--color-azul) 16%, transparent), transparent), var(--color-cartao); overflow: hidden; }
+html:not(.js) .oferta-cab { display: none; }
+.cena-svg { display: block; width: 100%; height: auto; aspect-ratio: 320 / 150; }
+.cena-svg * { vector-effect: non-scaling-stroke; }
+.cena-traco { fill: none; stroke: var(--color-ink-2); stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+.cena-corpo { fill: var(--color-paper-3); }
+.cena-chao { fill: color-mix(in oklab, var(--color-azul) 10%, transparent); stroke: var(--color-rule-2); stroke-width: 1; stroke-dasharray: 3 4; }
+.cena-peca polygon { stroke: var(--color-ink-2); stroke-width: 1.2; stroke-linejoin: round; }
+.cena-face-topo { fill: var(--color-paper-3); }
+.cena-face-esq { fill: var(--color-paper-2); }
+.cena-face-dir { fill: var(--color-cartao); }
+.cena-hi polygon { stroke: var(--color-sinal); }
+.cena-hi .cena-face-topo { fill: color-mix(in oklab, var(--color-sinal) 34%, var(--color-paper-2)); }
+[data-estado="montado"] .cena-peca:not(.cena-hi) polygon { stroke: var(--color-turquesa); }
+.cena-olho { fill: var(--color-ink-2); }
+.cena-boca, .cena-som { fill: none; stroke: var(--color-ink-2); stroke-width: 1.3; stroke-linecap: round; }
+.cena-som { opacity: 0; stroke: var(--color-sinal); transition: opacity var(--dur-short) var(--ease-out); }
+.cena-falando .cena-som { opacity: 1; }
+.cena-falando .cena-traco { stroke: var(--color-ink); }
+.cena-balao { opacity: 0; transition: opacity var(--dur-short) var(--ease-out); }
+.cena-balao[data-fase="digitando"], .cena-balao[data-fase="falando"] { opacity: 1; }
+.cena-balao-fundo { fill: var(--color-paper-3); stroke: var(--color-rule-2); stroke-width: 1.2; stroke-linejoin: round; }
+.cena-balao-a .cena-balao-fundo { stroke: var(--color-sinal); }
+.cena-balao-b .cena-balao-fundo { stroke: var(--color-turquesa); }
+.cena-pontos circle { fill: var(--color-muted); animation: cena-ponto 0.9s ease-in-out infinite; }
+.cena-pontos circle:nth-child(2) { animation-delay: 0.15s; }
+.cena-pontos circle:nth-child(3) { animation-delay: 0.3s; }
+@keyframes cena-ponto { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+.cena-linhas path { fill: none; stroke: var(--color-ink-2); stroke-width: 2.2; stroke-linecap: round; }
+.cena-balao:not([data-fase="digitando"]) .cena-pontos, .cena-balao[data-fase="digitando"] .cena-linhas { display: none; }
+.cena-mesa { stroke: var(--color-rule-2); }
+.cena-ficha rect { fill: var(--color-paper-3); stroke: var(--color-ink-2); stroke-width: 1.1; }
+.cena-ficha path { fill: none; stroke: var(--color-muted); stroke-width: 1.2; stroke-linecap: round; }
+.cena-feita rect { stroke: var(--color-turquesa); }
+.cena-carregando rect { stroke: var(--color-sinal); }
+.cena-luz { fill: none; stroke: var(--color-turquesa); stroke-width: 2; stroke-linecap: round; }
+.cena-antena { fill: var(--color-muted); transition: fill var(--dur-short) var(--ease-out); }
+.cena-antena.cena-acesa { fill: var(--color-sinal); }
+.cena-olho-robo { fill: var(--color-accent); }
+.cena-braco { stroke-width: 2; }
+.cena-linha-doc { fill: none; stroke: var(--color-rule-2); stroke-width: 2.4; stroke-linecap: round; transition: stroke var(--dur-short) var(--ease-out); }
+.cena-doc-a .cena-linha-doc { stroke: var(--color-ink-2); }
+.cena-doc-a .cena-enviando { stroke: var(--color-sinal); }
+.cena-doc-b .cena-cheia { stroke: var(--color-ink-2); }
+.cena-pronto .cena-traco { stroke: var(--color-turquesa); }
+.cena-trilha { fill: none; stroke: var(--color-rule-2); stroke-width: 1; stroke-dasharray: 2 5; }
+.cena-gota { fill: var(--color-sinal); }
+@media (prefers-reduced-motion: reduce) { .cena-pontos circle { animation: none; opacity: 0.8; } }
