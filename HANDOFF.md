@@ -368,3 +368,28 @@ Passo a passo para o Muse: `manuais/comunidade-encaixada-login.md`, seção "Sup
   - visitante sem login lendo `salvos` tem que dar "permissão negada" (e não mais "não existe");
   - a função tem que existir e recusar visitante.
 - O teste com conta logada (estrela vai para a conta, aparece em outro aparelho, apagar conta) fica para a conta do Caio. Não consigo confirmar uma conta de teste sem caixa de e-mail.
+
+### ESTADO EM 17/12/2026, 14:16 BRT (conferido pelo Muse ao vivo)
+**No ar e entregue (não refazer):**
+- porta de login fechada, com "Continuar com o Google" clicável ao lado de e-mail e senha;
+- client ID público;
+- Google ligado no Supabase;
+- Resend verificado, com SMTP;
+- SQL dos Salvos autorizado pelo Caio.
+
+**No repositório (commitado e no GitHub, branch `claude/rumeyarte-criacao-site-q2qe4c`):**
+- `comunidade-supabase/schema.sql` (commit 0f3ac37);
+- os 4 modelos de e-mail em `comunidade-supabase/emails/` (commit 71f7999): `convite.html`, `confirmar-cadastro.html`, `recuperar-senha.html` e `mudar-email.html`;
+- o link do convite corrigido (a página inicial leva para a comunidade).
+
+**Falta só ação no painel do Supabase da comunidade (`sizpkvkmihgcwdjkkhsd`) e o teste do Caio:**
+1. Muse: rodar o `schema.sql` no SQL Editor. Conferido de fora às 14:16: a tabela `salvos` ainda não existe (`PGRST205`).
+   - **Não tentar pelo conector Supabase desta sessão:** ele só alcança outro projeto.
+2. Muse: colar os 4 modelos e os assuntos (manual `manuais/comunidade-encaixada-login.md`, passo 4).
+3. Caio: teste logado, nesta ordem:
+   - entrar com o Google;
+   - marcar uma estrela e conferir em outro aparelho;
+   - criar conta por e-mail e confirmar pelo link;
+   - "Esqueci minha senha";
+   - opcional: "Apagar minha conta" (não tem volta).
+4. Depois do SQL, a próxima sessão confere de fora: ler `salvos` sem login tem que dar "permissão negada" (e não mais "não existe").
