@@ -31,6 +31,9 @@ main:focus { outline: none; }
 .nav { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); min-height: var(--nav-h); }
 .marca { display: inline-flex; align-items: center; gap: var(--space-sm); min-height: 44px; text-decoration: none; }
 .marca-e { display: block; width: 64px; height: 64px; flex: none; }
+/* o degradê do losango do E como linha fina embaixo do topo */
+.topo { position: relative; }
+.topo::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--grad-fita); opacity: 0.5; pointer-events: none; }
 .marca-txt { color: var(--color-ink); font-size: var(--text-xl); font-weight: 500; letter-spacing: -0.02em; line-height: 1; }
 .marca-ia { color: var(--color-accent); }
 .nav-link { display: inline-flex; align-items: center; min-height: 44px; padding-inline: var(--space-xs); color: var(--color-ink-2); text-decoration: none; transition: color var(--dur-micro) var(--ease-out); }

@@ -485,3 +485,11 @@ Passo a passo para o Muse: `manuais/comunidade-encaixada-login.md`, seção "Sup
 - Comentários abertos no artefato esperando o Caio: textos das fases, card "Mapa e protótipo", "Visitar o app".
 - Push: deu 403 até o Caio reconectar o GitHub; se voltar a acontecer, pedir reconexão em https://claude.ai/connect-github.
 - Cenas animadas no topo dos 4 cards de oferta (`assets/js/cenas.js`, estilos `.oferta-cab`/`.cena-*` no fim de `comunidade/comunidade.css`, testes em `tests/site-encaixou/cenas.test.js`): montagem (peças encaixam com o mouse no card), conversa (o lado do mouse escolhe quem fala), robô (leva fichas; mouse acelera e ele olha o cursor), documentos (linhas passam de um para o outro). Andam só na tela; com movimento reduzido ficam paradas. Exceção registrada no comentário Hallmark · motion de `encaixou.css`. Comentários desses 4 cards ficaram abertos esperando o Caio.
+
+## Logo E (17/12/2026): NO AR
+
+- Logo escolhido pelo Caio: o E branco volumoso sobre o losango neon (Gemini). Original em `docs/superpowers/assets/logo-e-original.jpg`. O logo do nome inteiro com fita infinita foi descartado (não usar).
+- Arquivos gerados por `docs/superpowers/assets/gerar-marca.py` (recorte + fundo tirado por desmistura, sem redesenho) e `gerar-marca-composicao.js` (logo horizontal e imagem de compartilhamento com a Geologica). Rodar os dois se a arte mudar.
+- Onde entrou: topo e rodapé de todas as páginas (`encaixou-icone-128.png` + "encaixou.ia" em texto), entrada da Comunidade (E de 88px acima do título), menu da Comunidade, favicon (E em placa #050914), apple-touch-icon, `encaixou-og.png` (E + nome + frase), `encaixou-logo.png` (horizontal).
+- Linguagem visual: `--grad-fita` (violeta, azul, ciano, turquesa) e `--brilho-neon` em tokens.css; linha em degradê embaixo do topo; borda em degradê com brilho no hover dos cards; card de login com aro em degradê e o losango do E desfocado atrás. Laranja continua só como sinal.
+- Cache: imagens da marca e CSS das páginas com `?v=20261217e`; app.css/app.js também. Trocar o `v=` quando esses arquivos mudarem.

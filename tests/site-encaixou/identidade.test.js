@@ -22,35 +22,38 @@ function tamanhoPng(f) {
   return [b.readUInt32BE(16), b.readUInt32BE(20)];
 }
 
-// O ícone original que o Caio aprovou, guardado como referência. A página usa essa mesma imagem,
-// só com o fundo escuro tirado (transparente) para assentar no fundo do site.
-const ORIGINAL = path.join(REPO, 'docs/superpowers/assets/icone-aprovado-original.png');
-const FUNDO_ORIGINAL = [15, 18, 37]; // a cor do fundo da imagem aprovada
+// O logo E que o Caio escolheu (17/12/2026, Gemini), guardado como referência. A página usa essa mesma imagem,
+// recortada no quadrado do losango e só com o fundo escuro tirado (transparente) para assentar no fundo do site.
+const ORIGINAL = path.join(REPO, 'docs/superpowers/assets/logo-e-original.jpg');
+const RECORTE = [198, 188, 1600]; // x, y e lado do quadrado recortado da arte de 2000 x 2000 (gerar-marca.py)
+const FUNDO_ORIGINAL = [8, 14, 30]; // a cor média do fundo da arte, perto do losango
+const PAGINA = [5, 9, 20];          // --color-paper: o ícone é desmisturado para assentar nesse fundo
 
 describe('arquivos da marca', () => {
-  it('o ícone da página é o ícone aprovado, sem redesenho: só o fundo foi tirado', async () => {
+  it('o ícone da página é o logo E escolhido, sem redesenho: só recorte e o fundo tirado', async () => {
     const s = await openPage({ reducedMotion: 'reduce' });
     try {
-      const orig = 'data:image/png;base64,' + fs.readFileSync(ORIGINAL).toString('base64');
-      const r = await s.page.evaluate(async ([orig, fundo]) => {
+      const orig = 'data:image/jpeg;base64,' + fs.readFileSync(ORIGINAL).toString('base64');
+      const r = await s.page.evaluate(async ([orig, fundo, rec, pagina]) => {
         const carrega = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error(src.slice(0, 40))); i.src = src; });
         const a = await carrega(orig), b = await carrega('/assets/img/encaixou-icone.png');
         const N = 256;
         const tela = () => { const c = document.createElement('canvas'); c.width = N; c.height = N; return c.getContext('2d', { willReadFrequently: true }); };
-        const ca = tela(); ca.imageSmoothingQuality = 'high'; ca.drawImage(a, 0, 0, N, N);
+        const ca = tela(); ca.imageSmoothingQuality = 'high'; ca.drawImage(a, rec[0], rec[1], rec[2], rec[2], 0, 0, N, N);
         // o ícone da página sobre a cor de fundo da imagem aprovada deve voltar a ser a imagem aprovada
         const cb = tela(); cb.imageSmoothingQuality = 'high';
-        cb.fillStyle = `rgb(${fundo.join(',')})`; cb.fillRect(0, 0, N, N); cb.drawImage(b, 0, 0, N, N);
+        cb.fillStyle = `rgb(${pagina.join(',')})`; cb.fillRect(0, 0, N, N); cb.drawImage(b, 0, 0, N, N);
         const da = ca.getImageData(0, 0, N, N).data, db = cb.getImageData(0, 0, N, N).data;
         let soma = 0, pior = 0, n = 0;
-        for (let i = 0; i < da.length; i += 4) for (let c = 0; c < 3; c++) { const d = Math.abs(da[i + c] - db[i + c]); soma += d; if (d > pior) pior = d; n++; }
+        // sobre o fundo da página, o ícone é a arte com o azul do fundo dela trocado pelo da página
+        for (let i = 0; i < da.length; i += 4) for (let c = 0; c < 3; c++) { const d = Math.abs(Math.max(0, da[i + c] - (fundo[c] - pagina[c])) - db[i + c]); soma += d; if (d > pior) pior = d; n++; }
         // cantos: devem ser transparentes, senão aparece um quadrado sobre o fundo do site
         const cc = tela(); cc.drawImage(b, 0, 0, N, N);
         const cantos = [[2, 2], [N - 3, 2], [2, N - 3], [N - 3, N - 3]].map(([x, y]) => cc.getImageData(x, y, 1, 1).data[3]);
         return { media: soma / n, pior, cantos, w: b.naturalWidth, h: b.naturalHeight };
-      }, [orig, FUNDO_ORIGINAL]);
+      }, [orig, FUNDO_ORIGINAL, RECORTE, PAGINA]);
       assert.ok(r.w >= 256 && r.w === r.h, `tamanho do ícone: ${r.w}x${r.h}`);
-      assert.ok(r.media < 4, `diferença média para o ícone aprovado: ${r.media.toFixed(2)}`);
+      assert.ok(r.media < 5, `diferença média para o logo E escolhido: ${r.media.toFixed(2)}`);
       assert.deepEqual(r.cantos, [0, 0, 0, 0], 'os cantos têm que ser transparentes');
     } finally { await s.close(); }
   });
@@ -70,8 +73,8 @@ describe('arquivos da marca', () => {
 
   it('a página aponta para esses arquivos', () => {
     const html = fs.readFileSync(path.join(ROOT_DIR, 'gestao', 'index.html'), 'utf8');
-    assert.match(html, /<link rel="icon" type="image\/png"[^>]*href="\.\.\/assets\/img\/favicon\.png"/);
-    assert.match(html, /<link rel="apple-touch-icon" href="\.\.\/assets\/img\/apple-touch-icon\.png"/);
+    assert.match(html, /<link rel="icon" type="image\/png"[^>]*href="\.\.\/assets\/img\/favicon\.png(\?v=\w+)?"/);
+    assert.match(html, /<link rel="apple-touch-icon" href="\.\.\/assets\/img\/apple-touch-icon\.png(\?v=\w+)?"/);
     assert.match(html, /og:image" content="[^"]*encaixou-og\.png"/);
   });
 });
@@ -131,10 +134,10 @@ describe('cores na página (1280x800)', () => {
     assert.ok(r.figura.includes(SINAL), 'a peça da figura do topo é laranja já em repouso');
   });
 
-  it('o logo usa o ícone aprovado, no topo e no rodapé', async () => {
+  it('o logo usa o E escolhido, no topo e no rodapé', async () => {
     const r = await s.page.$$eval('.marca img.marca-e', is => is.map(i => [i.getAttribute('src'), i.getAttribute('alt'), i.complete && i.naturalWidth > 0]));
     assert.equal(r.length, 2);
-    for (const [src, alt, ok] of r) { assert.match(src, /encaixou-icone(-128)?\.png$/); assert.equal(alt, ''); assert.ok(ok, 'o ícone carregou'); }
+    for (const [src, alt, ok] of r) { assert.match(src, /encaixou-icone(-128)?\.png(\?v=\w+)?$/); assert.equal(alt, ''); assert.ok(ok, 'o ícone carregou'); }
   });
 
   it('o traço claro: laranja no topo, turquesa nos cards e violeta no fundo', async () => {
@@ -148,7 +151,7 @@ describe('cores na página (1280x800)', () => {
     assert.equal(r.fundo, rgb(CROMA['--color-violeta']));
   });
 
-  it('degradê só no foco de luz atrás da figura do topo: nada atrás de texto nem como fundo de seção', async () => {
+  it('degradê só na linha do topo (o degradê do losango do E) e no foco de luz atrás da figura: nada atrás de texto nem como fundo de seção', async () => {
     const r = await s.page.evaluate(() => {
       const achados = [];
       for (const el of document.querySelectorAll('body, body *')) {
@@ -159,7 +162,7 @@ describe('cores na página (1280x800)', () => {
       }
       return achados;
     });
-    assert.deepEqual(r, ['hero-figura::before']);
+    assert.deepEqual(r, ['topo::after', 'hero-figura::before']);
   });
 });
 

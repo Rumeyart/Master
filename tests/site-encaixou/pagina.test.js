@@ -74,7 +74,7 @@ describe('página no computador (1280x800)', () => {
     assert.equal(r.h1, 'A peça que faltava, finalmente entra');
     assert.ok(r.lede.split(/\s+/).length <= 12, 'frase do topo com até 12 palavras');
     assert.equal(r.marca, 'encaixou.ia');
-    assert.match(r.icone, /\.png$/, 'o logo é o ícone aprovado');
+    assert.match(r.icone, /encaixou-icone-128\.png(\?v=\w+)?$/, 'o logo é o E escolhido');
   });
 
   it('no logo, "encaixou" em branco gelo e ".ia" em ciano', async () => {
