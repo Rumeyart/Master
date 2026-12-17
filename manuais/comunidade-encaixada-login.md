@@ -1,0 +1,47 @@
+# Login com Google da Comunidade Encaixada: o que configurar
+
+Para o Muse (ou o Caio) ligar o login. Nenhum segredo vai neste arquivo, no repositório ou no chat.
+Substitui o caminho antigo pelo Supabase (`login-google.html`), que não é mais usado na comunidade.
+
+## Como funciona (fluxo escolhido)
+
+- **Google Identity Services**, botão oficial "Fazer login com o Google" em português, no modo **popup**.
+- O navegador recebe do Google um **ID token** e manda para o Worker do site (`/api/auth/google`).
+- O Worker confere assinatura, emissor, audiência (client ID), validade, e-mail verificado e um nonce de uso único.
+  A pessoa é identificada pelo `sub` da conta Google.
+- A sessão fica num cookie assinado (`__Host-enc_sessao`), HttpOnly, Secure, SameSite=Lax, por 30 dias. Sem banco de dados.
+- Escopos: só identidade básica (openid, e-mail, perfil). Nada de Drive, Gmail ou outro serviço.
+- **Não usa client secret e não usa URL de redirecionamento.**
+
+## 1. Google Cloud (console.cloud.google.com)
+
+1. APIs e serviços > Tela de consentimento OAuth (Google Auth Platform > Branding):
+   - Nome do app: **Comunidade Encaixada**
+   - Página inicial: **https://encaixou.ia.br/**
+   - Política de privacidade: **https://encaixou.ia.br/privacidade/** (seção da comunidade: `#comunidade`)
+   - Termos de serviço: **deixar em branco** (o site ainda não tem página de termos; o campo é opcional)
+   - Domínio autorizado: **encaixou.ia.br**
+   - Escopos (Data access): só `openid`, `.../auth/userinfo.email`, `.../auth/userinfo.profile`
+   - Público: Externo. Publicar o app (sair de "Teste") para qualquer conta Google entrar.
+2. Credenciais > Criar credenciais > ID do cliente OAuth > tipo **Aplicativo da Web**:
+   - Origens JavaScript autorizadas: **https://encaixou.ia.br** e **https://www.encaixou.ia.br** (os dois endereços servem o site hoje)
+   - URIs de redirecionamento autorizados: **nenhum** (o fluxo é popup com ID token)
+3. Copie só o **ID do cliente** (termina em `.apps.googleusercontent.com`). Ele é público. O "chave secreta do cliente" não é usado: não copie para lugar nenhum.
+
+## 2. Cloudflare (dash.cloudflare.com > Workers e Pages > o Worker do encaixou.ia.br)
+
+1. **Editar código:** substituir pelo conteúdo de `cloudflare/worker-encaixou.js` desta branch e clicar em Implantar.
+2. **Settings > Variables and Secrets:**
+   - `GOOGLE_CLIENT_ID`: tipo **Text**, valor = o ID do cliente do passo 1.3.
+   - `SESSION_SECRET`: tipo **Secret**, valor = texto aleatório com 32 caracteres ou mais
+     (por exemplo, o resultado de `openssl rand -base64 48`, ou um gerador de senha longa). Não mandar no chat.
+3. Implantar de novo depois de salvar as variáveis.
+
+## 3. Conferir
+
+- `https://encaixou.ia.br/api/auth/config` deve mostrar `"configurado":true` e o client ID.
+- Abrir `https://encaixou.ia.br/comunidade/app.html?secao=skills&menu=nv` numa aba anônima: aparece a entrada com
+  "Comunidade Encaixada" e o botão do Google. Entrar com uma conta de teste: deve voltar direto para as Novidades,
+  com nome e foto no menu. Recarregar mantém a sessão. "Sair da conta" volta para a entrada.
+- Enquanto as duas configurações não existirem, a comunidade fica aberta e o menu mostra
+  "login ainda não configurado" (sem botão de mentira).

@@ -61,14 +61,14 @@ describe('Comunidade', () => {
     const { ctx, p, erros } = await abrir(APP + '?secao=skills&menu=gm');
     assert.equal(await p.locator('.lista-tit h1').innerText(), 'Todas as skills');
     await p.goto(server.url + APP + '?secao=painel');
-    assert.equal(await p.locator('.lista-tit h1').innerText(), 'Explorar');
+    assert.equal((await p.locator('.lista-tit h1').innerText()).replace(/\s+/g, ' ').trim(), 'Comunidade Encaixada');
     assert.deepEqual(erros, []);
     await ctx.close();
   });
 
   it('Explorar é um mapa livre: escolhas em qualquer ordem, sem passos, progresso nem etapa de WhatsApp', async () => {
     const { ctx, p } = await abrir();
-    assert.equal(await p.locator('.lista-tit h1').innerText(), 'Explorar');
+    assert.equal((await p.locator('.lista-tit h1').innerText()).replace(/\s+/g, ' ').trim(), 'Comunidade Encaixada');
     const t = await p.locator('.lista').innerText();
     assert.ok(!/passo|\d+ de \d+/i.test(t), 'sem passo X de Y');
     assert.equal(await p.locator('.trilha, .trilha-prog, [role="progressbar"]').count(), 0);

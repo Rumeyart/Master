@@ -159,7 +159,7 @@
     var n = el('nav', 'menus'); n.setAttribute('aria-label', 'Comunidade');
     var m = el('a', 'menus-marca'); m.href = '../'; m.setAttribute('aria-label', 'encaixou.ia, página inicial');
     var im = el('img'); im.src = '../assets/img/encaixou-icone-128.png'; im.alt = ''; im.width = 32; im.height = 32; m.appendChild(im);
-    var mt = el('span', 'menus-marca-tx'); mt.appendChild(el('strong', '', 'encaixou.ia')); mt.appendChild(el('small', '', 'Comunidade')); m.appendChild(mt);
+    var mt = el('span', 'menus-marca-tx'); mt.appendChild(el('strong', '', NOME)); mt.appendChild(el('small', '', 'encaixou.ia')); m.appendChild(mt);
     n.appendChild(m);
     var lista = el('div', 'menus-lista');
     DESTINOS.forEach(function (d) {
@@ -185,6 +185,8 @@
     pv.appendChild(el('strong', '', 'Para meu negócio →'));
     n.appendChild(pv);
     var rod = el('div', 'menus-rod');
+    if (AUTH.usuario) rod.appendChild(perfil());
+    else if (AUTH.semConfig) rod.appendChild(el('p', 'login-aviso', 'Entrar com Google: login ainda não configurado. Por enquanto a comunidade fica aberta, sem conta.'));
     var claro = estado.tema === 'claro';
     var tb = el('button', 'tema-b'); tb.type = 'button'; tb.setAttribute('data-foco', 'tema');
     tb.appendChild(ico(claro ? P.moon : P.sun)); tb.appendChild(el('span', '', claro ? 'Tema escuro' : 'Tema claro'));
@@ -200,11 +202,15 @@
     var cab = el('div', 'lista-cab');
     var t = el('span', 'tipo'); t.style.color = 'var(--app-laranja-texto)'; t.appendChild(ico(menu.d)); cab.appendChild(t);
     var tit = el('div', 'lista-tit');
-    tit.appendChild(el('h1', '', menu.nome));
+    if (menu.id === 'ca') { // topo do Explorar: o nome da comunidade, recolhido num cabeçalho
+      cab.classList.add('apresentacao');
+      var hn = el('h1', 'apresentacao-nome'); hn.appendChild(document.createTextNode('Comunidade ')); hn.appendChild(el('span', 'sinal', 'Encaixada')); tit.appendChild(hn);
+      tit.appendChild(el('p', 'apresentacao-linha', (AUTH.usuario ? 'Que bom te ver, ' + AUTH.usuario.nome.split(' ')[0] + '. ' : '') + LINHA));
+    } else tit.appendChild(el('h1', '', menu.nome));
     var nSalvos = lerLocal(SALVOS_K, []).length;
     var NOME_QTD = { nv: ['novidade', 'novidades'], sk: ['skill', 'skills'], fb: ['ferramenta', 'ferramentas'] }[menu.id] || ['item', 'itens'];
     var sub = menu.id === 'ca' ? 'escolha por onde quer ir' : menu.id === 'sv' ? (nSalvos === 1 ? '1 salvo' : nSalvos + ' salvos') : menu.itens.length === 1 ? '1 ' + NOME_QTD[0] : menu.itens.length + ' ' + NOME_QTD[1];
-    tit.appendChild(el('span', '', 'Comunidade · ' + sub));
+    tit.appendChild(el('span', '', (menu.id === 'ca' ? 'Explorar' : NOME) + ' · ' + sub));
     cab.appendChild(tit);
     if (item) cab.appendChild(botaoIcone('M15 5l-7 7 7 7', 'Minimizar lista', 'p', function () { set({ listaAberta: false }); }));
     s.appendChild(cab);
@@ -456,7 +462,7 @@
   // Explorar: mapa da comunidade. Cada destino é uma escolha, em qualquer ordem, com uma frase do que tem lá.
   // Sem passos, sem progresso cobrado: a sugestão de começo é só um convite.
   function paginaExplorar(s) {
-    s.appendChild(el('p', 'breve-intro', 'A comunidade é aberta e gratuita, para estudar e compartilhar como usar IA e tecnologia no seu negócio. Explore na ordem que quiser e volte quando der.'));
+    s.appendChild(el('p', 'breve-intro', 'A comunidade é gratuita, para estudar e compartilhar como usar IA e tecnologia no seu negócio. Explore na ordem que quiser e volte quando der.'));
     // busca geral
     var bl = el('label', 'busca busca-g'); bl.appendChild(ico('M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4-4'));
     var inp = el('input', 'busca-geral'); inp.type = 'search'; inp.placeholder = 'Buscar em novidades, skills e ferramentas'; inp.setAttribute('aria-label', 'Buscar em toda a comunidade'); inp.setAttribute('data-foco', 'busca-geral');
@@ -871,8 +877,146 @@
     }
   }
 
-  desenhar();
-  // volta para a mesma altura da tela depois de recarregar
-  var salva = lerRolagens()[location.search || '?'];
-  if (salva > 0) requestAnimationFrame(function () { window.scrollTo(0, salva); });
+  // ---------- Comunidade Encaixada: entrada e login com Google ----------
+  // O Worker (cloudflare/worker-encaixou.js) confere o token do Google e guarda a sessão num cookie HttpOnly.
+  // Este arquivo só conhece o client ID público, que vem de /api/auth/config. Sem ele: comunidade aberta, com aviso.
+  var NOME = 'Comunidade Encaixada';
+  var LINHA = 'Aprenda, compartilhe e monte a peça que faltava no seu negócio, junto.';
+  var AUTH = { usuario: null, csrf: '', cfg: null, semConfig: false };
+  function api(rota, metodo, corpo, extra) {
+    var h = { accept: 'application/json' };
+    if (corpo) h['content-type'] = 'application/json';
+    for (var k in (extra || {})) h[k] = extra[k];
+    return fetch('/api/auth/' + rota, { method: metodo || 'GET', credentials: 'same-origin', headers: h, body: corpo ? JSON.stringify(corpo) : undefined })
+      .then(function (r) { return r.json().catch(function () { return null; }).then(function (j) { return { ok: r.ok, status: r.status, j: j || {} }; }); });
+  }
+  function carregando() {
+    raiz.className = 'app app-carregando'; raiz.textContent = '';
+    var c = el('p', 'app-espera', 'Abrindo a ' + NOME + '…'); c.setAttribute('role', 'status'); raiz.appendChild(c);
+  }
+  var rolagemFeita = false;
+  function entrarNoApp() {
+    raiz.className = 'app';
+    desenhar();
+    if (rolagemFeita) { window.scrollTo(0, 0); return; }
+    rolagemFeita = true;
+    // volta para a mesma altura da tela depois de recarregar
+    var salva = lerRolagens()[location.search || '?'];
+    if (salva > 0) requestAnimationFrame(function () { window.scrollTo(0, salva); });
+  }
+  function perfil() {
+    var u = AUTH.usuario, p = el('div', 'perfil');
+    var topo = el('div', 'perfil-topo');
+    if (u.foto) { var im = el('img', 'perfil-foto'); im.src = u.foto; im.alt = ''; im.width = 36; im.height = 36; im.referrerPolicy = 'no-referrer'; im.setAttribute('referrerpolicy', 'no-referrer'); topo.appendChild(im); }
+    else topo.appendChild(el('span', 'eu', (u.nome || '?').charAt(0).toUpperCase()));
+    var tx = el('span', 'perfil-tx'); tx.appendChild(el('strong', '', u.nome)); tx.appendChild(el('small', '', u.email)); topo.appendChild(tx);
+    p.appendChild(topo);
+    var ac = el('div', 'perfil-acoes');
+    var sair = el('button', 'perfil-sair', 'Sair da conta'); sair.type = 'button'; sair.addEventListener('click', sairDaConta); ac.appendChild(sair);
+    var dados = el('a', 'perfil-dados', 'Meus dados e apagamento'); dados.href = '../privacidade/#comunidade'; ac.appendChild(dados);
+    p.appendChild(ac);
+    return p;
+  }
+  function sairDaConta() {
+    api('sair', 'POST', null, { 'x-csrf': AUTH.csrf }).catch(function () { return null; }).then(function () {
+      try { if (window.google && google.accounts && google.accounts.id) google.accounts.id.disableAutoSelect(); } catch (e) { /* ok */ }
+      AUTH.usuario = null; AUTH.csrf = '';
+      prepararEntrada('');
+    });
+  }
+  // busca um nonce novo (cada tentativa de login usa o seu) e mostra a entrada
+  function prepararEntrada(msg) {
+    carregando();
+    api('config').then(function (r) {
+      if (!r.ok || r.j.configurado !== true) { AUTH.semConfig = true; return entrarNoApp(); }
+      AUTH.cfg = r.j; telaEntrada(msg);
+    }, function () { AUTH.semConfig = true; entrarNoApp(); });
+  }
+
+  var DENTRO = [
+    ['Novidades descomplicadas', 'O que mudou em tecnologia e IA, com custo e como ter acesso.', 'mega'],
+    ['Skills', 'Instruções prontas que ensinam o seu agente de IA a fazer uma tarefa.', 'tool'],
+    ['Ferramentas de bastidores', 'Programas que fazem o negócio rodar, com selo de preço honesto.', 'grid'],
+    ['Salvos', 'O que você marcar com a estrela, para achar depois.', 'star']
+  ];
+  function telaEntrada(msg, erro) {
+    document.documentElement.setAttribute('data-tema', estado.tema);
+    raiz.className = 'app app-entrada'; raiz.textContent = '';
+    var sec = el('main', 'entrada'); sec.setAttribute('aria-labelledby', 'entrada-t'); sec.id = 'lista';
+    var marca = el('a', 'entrada-marca'); marca.href = '../';
+    var im = el('img'); im.src = '../assets/img/encaixou-icone-128.png'; im.alt = ''; im.width = 28; im.height = 28; marca.appendChild(im);
+    marca.appendChild(el('span', '', 'encaixou.ia')); sec.appendChild(marca);
+    var h = el('h1', 'entrada-nome'); h.id = 'entrada-t';
+    h.appendChild(document.createTextNode('Comunidade ')); h.appendChild(el('span', 'sinal', 'Encaixada'));
+    sec.appendChild(h);
+    sec.appendChild(el('p', 'entrada-linha', LINHA));
+    var ul = el('ul', 'entrada-lista');
+    DENTRO.forEach(function (d) {
+      var li = el('li'); var ic = el('span', 'explorar-i'); ic.appendChild(ico(P[d[2]])); li.appendChild(ic);
+      var tx = el('span'); tx.appendChild(el('strong', '', d[0])); tx.appendChild(el('small', '', d[1])); li.appendChild(tx);
+      ul.appendChild(li);
+    });
+    sec.appendChild(ul);
+    var ac = el('div', 'entrada-acao');
+    var aviso = el('p', 'entrada-msg' + (erro ? ' erro' : '')); aviso.setAttribute('role', erro ? 'alert' : 'status'); aviso.hidden = !msg; aviso.textContent = msg || '';
+    ac.appendChild(aviso);
+    var alvo = el('div', 'entrada-google'); ac.appendChild(alvo);
+    if (erro) {
+      var tn = el('button', 'bt entrada-tentar', 'Tentar de novo'); tn.type = 'button';
+      tn.addEventListener('click', function () { prepararEntrada(''); });
+      ac.appendChild(tn);
+    }
+    var lg = el('p', 'entrada-lgpd');
+    lg.appendChild(document.createTextNode('Ao entrar, o Google nos passa só o seu nome, e-mail e foto, para mostrar quem você é aqui dentro. A sessão fica num cookie neste navegador por até 30 dias e não vai para banco de dados nem para anúncio. '));
+    var la = el('a', '', 'Como cuidamos dos seus dados'); la.href = '../privacidade/#comunidade'; lg.appendChild(la);
+    ac.appendChild(lg);
+    sec.appendChild(ac);
+    var pv = el('a', 'entrada-porta', 'Quer isso feito para o seu negócio? Para meu negócio →'); pv.href = '../';
+    sec.appendChild(pv);
+    raiz.appendChild(sec);
+    if (!erro) botaoGoogle(alvo, aviso); // no erro, "Tentar de novo" busca um nonce novo antes do botão
+  }
+  var gisPromessa = null;
+  function carregarGIS() {
+    if (window.google && google.accounts && google.accounts.id) return Promise.resolve();
+    if (gisPromessa) return gisPromessa;
+    gisPromessa = new Promise(function (ok, falha) {
+      var sc = document.createElement('script'); sc.src = 'https://accounts.google.com/gsi/client?hl=pt-BR'; sc.async = true;
+      sc.onload = function () { window.google && google.accounts ? ok() : falha(); };
+      sc.onerror = function () { gisPromessa = null; sc.remove(); falha(); };
+      document.head.appendChild(sc);
+    });
+    return gisPromessa;
+  }
+  function botaoGoogle(alvo, aviso) {
+    alvo.appendChild(el('span', 'entrada-espera', 'Carregando o botão do Google…'));
+    carregarGIS().then(function () {
+      alvo.textContent = '';
+      google.accounts.id.initialize({ client_id: AUTH.cfg.clientId, nonce: AUTH.cfg.nonce, callback: aoEntrar, ux_mode: 'popup', auto_select: false, cancel_on_tap_outside: true, context: 'signin', itp_support: true });
+      google.accounts.id.renderButton(alvo, { type: 'standard', theme: estado.tema === 'claro' ? 'outline' : 'filled_black', size: 'large', text: 'signin_with', shape: 'pill', logo_alignment: 'left', locale: 'pt-BR', width: 300 });
+    }, function () {
+      telaEntrada('Não deu para carregar o botão do Google. Confira a conexão (ou um bloqueador de conteúdo) e tente de novo.', true);
+    });
+  }
+  function aoEntrar(resp) {
+    var aviso = raiz.querySelector('.entrada-msg');
+    if (aviso) { aviso.hidden = false; aviso.textContent = 'Entrando…'; }
+    api('google', 'POST', { credential: resp && resp.credential }).then(function (r) {
+      if (r.ok && r.j.usuario) { AUTH.usuario = r.j.usuario; AUTH.csrf = r.j.csrf; entrarNoApp(); return; }
+      telaEntrada(r.j.erro || 'Não foi possível entrar agora. Tente de novo.', true);
+    }, function () { telaEntrada('Sem conexão com o servidor. Confira a internet e tente de novo.', true); });
+  }
+
+  function iniciar() {
+    carregando();
+    api('config').then(function (r) {
+      if (!r.ok || r.j.configurado !== true) { AUTH.semConfig = true; return entrarNoApp(); }
+      AUTH.cfg = r.j;
+      return api('eu').then(function (e) {
+        if (e.ok && e.j.usuario) { AUTH.usuario = e.j.usuario; AUTH.csrf = e.j.csrf; return entrarNoApp(); }
+        telaEntrada(e.j.expirada ? 'Sua sessão expirou. Entre de novo: você volta para a mesma tela.' : '');
+      });
+    }).catch(function () { AUTH.semConfig = true; entrarNoApp(); });
+  }
+  iniciar();
 })();

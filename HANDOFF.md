@@ -87,7 +87,7 @@ node --test 'tests/site-tdah/*.test.js'       # 67 de 67 em 16/12/2026 (não mex
 
 ## 6. Pendências conhecidas
 
-1. **Login com Google:** esperando o Caio seguir o manual e avisar "login do Google configurado". Depois disso: botão "Entrar com Google" (supabase-js `signInWithOAuth({ provider: 'google', options: { redirectTo } })`) e uma tabela de comentários com RLS (cada pessoa edita e apaga só o que é seu; quem não entrou só lê). O projeto Supabase `uotxnchfvrgpxwimmefd` é o mesmo do CRM: não mexer no Site URL e conferir que as tabelas do CRM continuam fechadas por `rumeyart_is_admin()`.
+1. **Login com Google:** (ATUALIZADO 17/12/2026: agora é pelo Worker, ver seção "Comunidade Encaixada" no fim; o caminho Supabase abaixo ficou para trás) esperando o Caio seguir o manual e avisar "login do Google configurado". Depois disso: botão "Entrar com Google" (supabase-js `signInWithOAuth({ provider: 'google', options: { redirectTo } })`) e uma tabela de comentários com RLS (cada pessoa edita e apaga só o que é seu; quem não entrou só lê). O projeto Supabase `uotxnchfvrgpxwimmefd` é o mesmo do CRM: não mexer no Site URL e conferir que as tabelas do CRM continuam fechadas por `rumeyart_is_admin()`.
 2. **Manual do login, passo 2:** o texto da ficha inicial do Google não foi comparado com a página do próprio Google, que está bloqueada na rede da sessão. Se o Caio apontar um nome de botão diferente, corrija.
 3. **Links das 7 skills próprias:** continuam como "Link em breve" até o Caio mandar os links.
 4. **Filtro de tema:** perguntamos ao Caio se ele prefere botões lado a lado em vez de lista de seleção. Sem resposta.
@@ -221,3 +221,21 @@ Pedido do Caio depois de ver ao vivo (arquivo `ajuste-comunidade-navegacao-cards
 - **Cards de Novidades:** um por linha, borda e sombra mais fortes, mais respiro. Prévia: data, selo de custo (só quando o texto começa por Pago, Grátis ou Freemium), salvar, fonte, título, resumo (primeira frase do "o que aconteceu", 2 linhas). Quatro mini-cards (O que aconteceu, Ganho real, Custo previsto, Como ter acesso já), 2x2 no tablet e empilhados no celular. Clique amplia sobre a tela crescendo do lugar do mini-card, fundo escurecido, texto inteiro, fonte e data, botão "Abrir fonte ↗" em nova aba. Fecha ao clicar fora, Esc ou X; rolagem, filtro e busca intactos; foco volta ao mini-card. Movimento reduzido: só aparece, sem escala.
 - **Gratuito para membros** não voltou ao menu: tinha saído no bloco B (era "em breve" sem conteúdo). Se o Caio quiser o destino de volta, precisa de conteúdo real.
 - Testes: `comunidade.test.js` reescrito (menu único, Explorar sem passos, recarregar e voltar em Novidades, Skills e Ferramentas, celular) e `novidades.test.js` com mini-cards (ampliar, fechar fora/Esc/X, foco, salvar não abre, movimento reduzido, 2x2 e empilhado). Suíte: 183/183.
+
+### Comunidade Encaixada: nome, entrada e login com Google (17/12/2026)
+
+Pedido do Caio (arquivo `comunidade-encaixada-login-google-2026-12-17.md`), junto com o ajuste de navegação.
+- **Nome:** "Comunidade Encaixada" no título da página, descrição, og/twitter, marca da barra lateral e topo do Explorar (o nome recolhido em cabeçalho, com "Encaixada" no laranja-sinal). Marca geral segue encaixou.ia.
+- **Entrada:** só aparece quando o login está configurado e a pessoa não entrou. Nome grande em Geologica 300 (mesma letra e peso do título do início), linha "Aprenda, compartilhe e monte a peça que faltava no seu negócio, junto.", os 4 destinos de dentro, botão oficial do Google (pt-BR, popup), texto LGPD (nome, e-mail e foto; cookie 30 dias; sem banco) com link para `/privacidade/#comunidade`, e a porta para o negócio.
+- **Depois de entrar:** volta para a mesma tela do endereço (seção, filtro, busca). Nome, foto, e-mail, "Sair da conta" e "Meus dados e apagamento" no rodapé da barra lateral.
+- **Estados:** carregando; erro de login com mensagem e "Tentar de novo" (nonce novo); botão do Google que não carregou; sessão vencida ("Sua sessão expirou...", mesma tela); **login não configurado** = comunidade aberta como antes, com aviso no menu, sem botão.
+- **Servidor:** `cloudflare/worker-encaixou.js` ganhou `/api/auth/config`, `/api/auth/eu`, `/api/auth/google`, `/api/auth/sair`. Confere assinatura (JWKS do Google), `iss`, `aud`, `exp`, `iat`, `email_verified`, `nonce` (cookie `__Host-enc_nonce`, uso único). Pessoa = `sub`. Sessão em `__Host-enc_sessao` (HMAC com `SESSION_SECRET`, HttpOnly, Secure, SameSite=Lax, 30 dias). Login e sair exigem `Origin` do próprio site; sair exige `X-CSRF` da sessão. Respostas `no-store`.
+- **NÃO está no ar ainda:** o Worker é colado à mão no painel da Cloudflare (este ambiente não tem credencial da Cloudflare). Até colar o código novo e criar as duas configurações, o site continua aberto com o aviso "login ainda não configurado".
+- **Parâmetros para o Muse** (manual `manuais/comunidade-encaixada-login.md`):
+  1. Fluxo: Google Identity Services, ID token verificado no Worker, popup. Sem client secret.
+  2. Origens JavaScript autorizadas: `https://encaixou.ia.br` e `https://www.encaixou.ia.br` (os dois servem o site).
+  3. URLs de redirecionamento: nenhuma.
+  4. Configurações no Worker: `GOOGLE_CLIENT_ID` (texto, público) e `SESSION_SECRET` (Secret, 32+ caracteres aleatórios).
+  5. Páginas: início `https://encaixou.ia.br/` (existe), privacidade `https://encaixou.ia.br/privacidade/` (existe, seção `#comunidade` atualizada), termos: **não existe** (campo opcional no Google).
+- **Pendente:** (a) colar o Worker e configurar (Muse/Caio); (b) teste de ponta a ponta com conta Google real, só possível depois de (a); (c) **Salvos por pessoa**: continuam só no aparelho. Falta um KV na Cloudflare (ex.: binding `SALVOS`) e as rotas `GET/PUT /api/salvos` chaveadas pelo `sub`, com Origin e X-CSRF; o app já tem o `sub` na sessão e o CSRF à mão. Não finge que sincroniza.
+- Testes: `tests/site-encaixou/worker-auth.test.js` (18, token e sessão com chave RSA gerada no teste) e `tests/site-encaixou/entrada.test.js` (9, Google e rotas simulados). Suíte: 210/210.
