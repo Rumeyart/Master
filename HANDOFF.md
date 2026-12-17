@@ -184,3 +184,23 @@ Próximo (bloco C): páginas por serviço/dor (gestão, automação, app/portal,
 - Testes: `tests/site-encaixou/solucoes.test.js` (8).
 
 Decisões tomadas sozinho: os textos das 4 páginas são meus, a partir das ofertas e perguntas já publicadas na inicial; nenhum número, preço, prazo ou cliente. Na de automação, a resposta "Quanto custa?" avisa que serviço de IA cobrado por uso aparece separado na proposta.
+
+### Desempenho e QA (17/12/2026, retomada das 05:01)
+
+- Ícone do cabeçalho: nova versão `assets/img/encaixou-icone-128.png` (25 KB no lugar de 115 KB, mesma imagem reduzida) em todas as páginas e no app da comunidade. O teste de identidade aceita as duas.
+- Logos dos apps reduzidos para 104 px (até 76 KB → até 20 KB); telas dos apps recomprimidas; logos e ícone do rodapé com carregamento preguiçoso.
+- QA: 12 rotas × 3 tamanhos (1440, 1180×820 tablet na horizontal, 390 celular): sem erro de console, sem rolagem lateral, sem link interno quebrado.
+
+### Painel de controle (17/12/2026): `painel-encaixou/`
+
+**Onde está e por quê:** pasta própria na raiz, **fora** de `site-encaixou/` (não vai para o domínio público) e **fora do CRM** (regra: o CRM não se toca sem permissão do Caio no chat; a retomada não deu essa permissão de forma explícita). Prévia privada em artefato (link no relatório). `robots: noindex`.
+
+**Fontes (só reais):** `scripts/gerar-painel-dados.js` gera `painel-encaixou/dados.js` a partir do git (commits por dia, últimos commits), Novidades, Skills, Ferramentas, sitemap e arquivos de teste. `painel-encaixou/pendencias.js` é editado à mão: o que depende do Caio (tirado deste bastão). Para atualizar: `node scripts/gerar-painel-dados.js`.
+
+**Tela:** topo com busca (Ctrl+K ou /), "+ Novo" (itens do CRM abrem o CRM em nova aba; "+ Novidade" mostra como publicar), período 7/28 dias, Atualizar, densidade compacta, horário dos dados e saúde. Faixa "Precisa de você" (pendências altas e avisos automáticos: dados com mais de 1 dia, Novidades paradas há mais de 1 dia). 5 indicadores (Esperando você, Novidades, Mudanças no site com comparação e tendência, Biblioteca, Testes). 2 gráficos (ritmo de construção; ferramentas por preço). 8 áreas: Comercial, Financeiro, Visitas e cliques e Agenda em estado **conectar** (sem número, com passo a passo); Operação, Site, Conteúdo e Sistema com dado real. Listas de últimas novidades (fonte, "virar vídeo" copia roteiro) e últimas mudanças (link do commit). Coluna lateral: hoje e próximos passos, atalhos, integrações.
+
+**Interação:** todo cartão abre detalhe sobre a tela (explicação, números, gráfico ou lista, filtros que ficam salvos, ações), com endereço próprio (`#id`, recarrega no mesmo detalhe), Esc/×/Voltar fecham e o foco volta ao cartão. Áreas: fixar, mover antes/depois, ocultar (menu ⋯), arrastar no computador, "Voltar ao padrão". Esqueleto enquanto monta; erro em um cartão não derruba os outros.
+
+**Testes:** `tests/painel/painel.test.js` (14). A suíte completa agora é `node --test tests/site-encaixou/*.test.js tests/painel/*.test.js`.
+
+**Para ligar ao CRM (quando o Caio autorizar):** Comercial, Financeiro e Operação passam a ler o Supabase com login; o padrão de cartões e detalhe é o mesmo.

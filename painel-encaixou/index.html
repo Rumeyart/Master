@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Painel · encaixou.ia</title>
+<meta name="theme-color" content="#050914">
+<link rel="icon" type="image/png" sizes="64x64" href="../site-encaixou/assets/img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geologica:wght,CRSV,SHRP@200..700,0,0..100&display=swap">
+<link rel="stylesheet" href="painel.css">
+<script src="dados.js" defer></script>
+<script src="pendencias.js" defer></script>
+<script src="painel.js" defer></script>
+</head>
+<body data-densidade="confortavel">
+<a class="skip" href="#principal">Pular para o painel</a>
+
+<header class="p-topo">
+  <div class="p-topo-in">
+    <a class="p-marca" href="../site-encaixou/index.html" aria-label="Abrir o site encaixou.ia">
+      <img src="../site-encaixou/assets/img/encaixou-icone-128.png" alt="" width="36" height="36">
+      <span>encaixou<span class="p-ia">.ia</span></span>
+    </a>
+    <h1>Painel</h1>
+    <div class="p-busca" role="search">
+      <label class="sr" for="busca">Buscar no painel</label>
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      <input id="busca" type="search" autocomplete="off" placeholder="Buscar cartão, pendência, novidade" role="combobox" aria-expanded="false" aria-controls="busca-res" aria-autocomplete="list">
+      <kbd class="p-atalho" aria-hidden="true">Ctrl K</kbd>
+      <div id="busca-res" class="p-busca-res" role="listbox" hidden></div>
+    </div>
+    <div class="p-ferr">
+      <div class="p-novo">
+        <button id="novo" class="p-btn p-btn-sinal" aria-haspopup="true" aria-expanded="false" aria-controls="novo-menu">+ Novo</button>
+        <div id="novo-menu" class="p-menu" hidden></div>
+      </div>
+      <label class="sr" for="periodo">Período</label>
+      <select id="periodo" class="p-sel">
+        <option value="7">Últimos 7 dias</option>
+        <option value="28" selected>Últimos 28 dias</option>
+      </select>
+      <button id="atualizar" class="p-btn" title="Recarregar os dados">Atualizar</button>
+      <button id="densidade" class="p-btn" aria-pressed="false">Compacto</button>
+    </div>
+  </div>
+  <div class="p-topo-linha">
+    <p class="topo-atualizado" aria-live="polite"></p>
+    <p id="saude" class="p-saude" aria-live="polite"></p>
+  </div>
+</header>
+
+<div class="p-grade">
+  <main id="principal" tabindex="-1">
+    <section id="atencao" class="p-atencao" aria-labelledby="t-atencao">
+      <h2 id="t-atencao">Precisa de você</h2>
+      <div class="atencao-lista"></div>
+    </section>
+
+    <section aria-labelledby="t-ind">
+      <h2 id="t-ind" class="p-sec-tit">Indicadores</h2>
+      <div id="indicadores" class="p-ind"></div>
+    </section>
+
+    <section class="p-graficos" aria-label="Gráficos">
+      <figure class="p-graf" id="graf-atividade">
+        <figcaption><strong>Ritmo de construção</strong><span>Commits por dia no período. Responde: o projeto está andando?</span></figcaption>
+        <div id="grafico-atividade"></div>
+        <p class="p-graf-fonte">Fonte: histórico do Git do repositório.</p>
+      </figure>
+      <figure class="p-graf" id="graf-biblioteca">
+        <figcaption><strong>Biblioteca da comunidade por preço</strong><span>Ferramentas por selo. Responde: quanto do que eu indico é gratuito?</span></figcaption>
+        <div id="grafico-biblioteca"></div>
+        <p class="p-graf-fonte">Fonte: comunidade/ferramentas.js.</p>
+      </figure>
+    </section>
+
+    <section aria-labelledby="t-areas">
+      <div class="p-sec-cab">
+        <h2 id="t-areas" class="p-sec-tit">Áreas</h2>
+        <p class="p-dica">Clique num cartão para ver o detalhe. No menu ⋯ dá para fixar, mover e ocultar; no computador, também dá para arrastar.</p>
+      </div>
+      <div id="areas" class="p-areas"></div>
+      <div class="p-perso">
+        <p id="ocultos" class="p-ocultos"></p>
+        <button id="voltar-padrao" class="p-btn p-btn-texto">Voltar ao padrão</button>
+      </div>
+    </section>
+
+    <section class="p-listas" aria-label="Listas">
+      <div class="p-lista">
+        <h2 class="p-sec-tit">Últimas novidades</h2>
+        <ul id="lista-novidades"></ul>
+      </div>
+      <div class="p-lista">
+        <h2 class="p-sec-tit">Últimas mudanças no site</h2>
+        <ul id="lista-commits"></ul>
+      </div>
+    </section>
+  </main>
+
+  <aside id="lateral" class="p-lateral" aria-label="Hoje, atalhos e integrações">
+    <section class="p-lado">
+      <h2 class="p-sec-tit">Hoje e próximos passos</h2>
+      <ol id="hoje" class="p-hoje"></ol>
+    </section>
+    <section class="p-lado">
+      <h2 class="p-sec-tit">Atalhos</h2>
+      <div id="atalhos" class="p-atalhos"></div>
+    </section>
+    <section class="p-lado">
+      <h2 class="p-sec-tit">Integrações</h2>
+      <ul id="integracoes" class="p-integ"></ul>
+    </section>
+  </aside>
+</div>
+
+<div id="detalhe" class="p-detalhe" role="dialog" aria-modal="true" aria-labelledby="det-tit" hidden>
+  <div class="p-det-fundo" data-fechar></div>
+  <div class="p-det-caixa" tabindex="-1">
+    <header class="p-det-cab">
+      <button class="p-btn p-btn-texto det-voltar" data-fechar>← Voltar ao painel</button>
+      <button class="p-x" data-fechar aria-label="Fechar detalhe">×</button>
+    </header>
+    <h2 id="det-tit"></h2>
+    <p class="det-fonte"></p>
+    <div class="det-corpo"></div>
+  </div>
+</div>
+
+<noscript><p class="p-noscript">O painel precisa de JavaScript ligado.</p></noscript>
+</body>
+</html>
