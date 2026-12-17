@@ -230,3 +230,23 @@ html, body { overscroll-behavior-y: none; }
 .nov-ganho { padding: 6px 10px; border-left: 2px solid var(--app-laranja-texto); }
 .nov-confirmar { font-size: var(--text-xs); color: var(--app-suave); }
 .nov-fonte { margin: 0; max-width: none; font-size: var(--text-xs); color: var(--app-suave); }
+
+/* skills agrupadas por repositório */
+.repo-nome { margin: 0; font-size: var(--text-md); font-weight: 500; line-height: 1.3; max-width: none; }
+.repo-skills { list-style: none; margin: 4px 0 0; padding: 0; border-top: var(--rule-hair) solid var(--app-linha); }
+.repo-skills li { border-bottom: var(--rule-hair) solid var(--app-linha); }
+.repo-skills li:last-child { border-bottom: 0; }
+.repo-skill { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); width: 100%; min-height: 44px; padding: 6px 4px; border: 0; background: transparent; color: var(--app-texto); font: inherit; font-size: var(--text-sm); text-align: left; cursor: pointer; }
+.repo-skill code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; }
+.repo-skill:hover { color: var(--app-sel-borda); }
+.repo-seta { flex: none; font-size: 1.2em; color: var(--app-suave); transition: transform var(--dur-micro) var(--ease-out); }
+.repo-skill[aria-expanded="true"] .repo-seta { transform: rotate(90deg); color: var(--app-sel-borda); }
+.repo-detalhe { margin: 0 0 var(--space-xs); padding: var(--space-sm); border: var(--rule-hair) solid var(--app-linha); border-radius: 12px; background: var(--app-painel); display: grid; gap: var(--space-xs); }
+.repo-detalhe[hidden] { display: none; }
+.repo-detalhe p { margin: 0; max-width: none; color: var(--app-suave-2); font-size: var(--text-sm); }
+.repo-det-rod { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); font-size: var(--text-xs); }
+@media (prefers-reduced-motion: reduce) { .repo-seta { transition: none; } }
+.repo-card .skill-topo { flex-wrap: wrap; }
+.repo-card .repo-nome { overflow-wrap: break-word; word-break: normal; }
+@media (max-width: 40rem) { .repo-card .repo-gh { margin-left: 0; } }
+.repo-card .skill-esq { flex: 1 1 16rem; }

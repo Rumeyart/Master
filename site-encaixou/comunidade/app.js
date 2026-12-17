@@ -195,7 +195,7 @@
       }
       s.appendChild(guiaSkills());
       s.appendChild(bl);
-      return listaFiltrada(s, menu, inp, { filtros: [{ cls: 'filtro-tema', rotulo: 'Tema', campo: 'categoria', todos: 'Todos os temas' }], ordem: true, cartao: cartaoSkill, vazio: 'Nenhuma skill com esse filtro.' });
+      return listaRepos(s, menu, inp);
     }
     s.appendChild(bl);
 
@@ -277,6 +277,122 @@
     return s;
   }
 
+  // Skills agrupadas por repositório: um card por repo (nome, estrelas, criador e botão do repo inteiro),
+  // com as skills minimizadas, uma por linha. Clicar no nome abre um cartãozinho com o valor da skill e o botão Acessar.
+  function listaRepos(s, menu, inp) {
+    estado.filtros = estado.filtros || {};
+    var f = estado.filtros[menu.id] = estado.filtros[menu.id] || {};
+    if (f.ordem !== 'menos') f.ordem = 'mais';
+    estado.skillsAbertas = estado.skillsAbertas || {};
+    var mapa = {}, grupos = [];
+    menu.itens.forEach(function (i) {
+      var m = i.aberta && /^https:\/\/github\.com\/([^/]+\/[^/#?]+)/.exec(i.link);
+      var k = m ? m[1] : 'casa';
+      if (!mapa[k]) { mapa[k] = { chave: k, skills: [], casa: !m }; grupos.push(mapa[k]); }
+      mapa[k].skills.push(i);
+    });
+    grupos.forEach(function (gr) {
+      gr.skills.sort(function (a, b) { return a.aberta && b.aberta ? Number(a.id.slice(1)) - Number(b.id.slice(1)) : 0; });
+      gr.est = gr.casa ? -1 : numeroEstrelas(gr.skills[0]);
+      gr.card = cartaoRepo(gr);
+    });
+
+    var barra = el('div', 'filtros'); barra.setAttribute('role', 'group'); barra.setAttribute('aria-label', 'Filtros');
+    function seletor(cls, rotulo, opcoes, chave) {
+      var lb = el('label', 'filtro'); lb.appendChild(el('span', '', rotulo));
+      var se = el('select', cls);
+      opcoes.forEach(function (o) { var op = el('option', '', o[1]); op.value = o[0]; se.appendChild(op); });
+      se.value = f[chave] || opcoes[0][0]; se.addEventListener('change', function () { f[chave] = se.value; montar(); });
+      lb.appendChild(se); barra.appendChild(lb);
+    }
+    var temas = [];
+    menu.itens.forEach(function (i) { if (temas.indexOf(i.categoria) < 0) temas.push(i.categoria); });
+    seletor('filtro-tema', 'Tema', [['', 'Todos os temas']].concat(temas.map(function (t) { return [t, t]; })), 'categoria');
+    seletor('filtro-ordem', 'Ordenar', [['mais', 'Mais estrelas'], ['menos', 'Menos estrelas']], 'ordem');
+    s.appendChild(barra);
+
+    var grade = el('div', 'itens skills-lista'); s.appendChild(grade);
+    var vazio = el('p', 'vazio', 'Nenhuma skill com esse filtro.'); vazio.hidden = true; s.appendChild(vazio);
+    function montar() {
+      var t2 = estado.busca.trim().toLowerCase(), total = 0;
+      var dir = f.ordem === 'menos' ? 1 : -1;
+      grupos.slice().sort(function (a, b) {
+        if (a.casa || b.casa) return (a.casa ? 1 : 0) - (b.casa ? 1 : 0); // as da casa sempre no fim
+        return dir * (a.est - b.est);
+      }).forEach(function (gr) {
+        var cabOk = !t2 || gr.card.texto.indexOf(t2) >= 0, n = 0;
+        gr.card.linhas.forEach(function (l) {
+          var ok = (!f.categoria || l.i.categoria === f.categoria) && (cabOk || l.texto.indexOf(t2) >= 0);
+          l.li.hidden = !ok; if (ok) n++;
+        });
+        gr.card.b.hidden = n === 0; total += n;
+        grade.appendChild(gr.card.b);
+      });
+      vazio.hidden = total > 0;
+    }
+    inp.addEventListener('input', montar);
+    montar();
+    return s;
+  }
+
+  function cartaoRepo(gr) {
+    var c = el('article', 'item skill repo-card');
+    var tx = el('div', 'item-txt');
+    var topo = el('div', 'skill-topo');
+    var esq = el('div', 'skill-esq'); topo.appendChild(esq);
+    var prim = gr.skills[0];
+    if (gr.casa) {
+      esq.appendChild(el('h2', 'item-tit repo-nome', 'Feitas pela encaixou'));
+    } else {
+      esq.appendChild(el('h2', 'item-tit repo-nome skill-nome', gr.chave));
+      var caixa = el('span', 'skill-est-caixa'); esq.appendChild(caixa);
+      caixa.appendChild(el('span', 'skill-estrelas', '★ ' + prim.estrelas));
+      var DICA = 'Estrelas do repositório inteiro, em 16/12/2026.';
+      var inf = el('button', 'skill-info', 'i'); inf.type = 'button'; inf.setAttribute('aria-label', DICA);
+      caixa.appendChild(inf);
+      var dica = el('span', 'skill-dica', DICA); dica.setAttribute('aria-hidden', 'true'); caixa.appendChild(dica);
+      var gh = novaAba(el('a', 'skill-gh repo-gh')); gh.href = 'https://github.com/' + gr.chave;
+      gh.title = 'Abrir o repositório ' + gr.chave + ' no GitHub'; gh.setAttribute('aria-label', 'Acessar o repositório ' + gr.chave + ' no GitHub');
+      gh.appendChild(iconeGitHub()); gh.appendChild(el('span', '', 'Acessar repositório')); topo.appendChild(gh);
+    }
+    tx.appendChild(topo);
+    var rod = el('div', 'skill-rod');
+    if (!gr.casa) { var por = el('span', 'skill-por', 'por '); var cr = novaAba(el('a', 'skill-criador', prim.criador)); cr.href = prim.perfil; por.appendChild(cr); rod.appendChild(por); }
+    rod.appendChild(el('span', '', gr.skills.length === 1 ? '1 skill' : gr.skills.length + ' skills'));
+    tx.appendChild(rod);
+    var ul = el('ul', 'repo-skills');
+    var linhas = gr.skills.map(function (i) {
+      var li = el('li');
+      var bt = el('button', 'repo-skill'); bt.type = 'button';
+      var det = el('div', 'repo-detalhe'); det.id = 'det-' + i.id;
+      bt.setAttribute('aria-controls', det.id);
+      bt.appendChild(el(i.aberta ? 'code' : 'span', '', i.aberta ? i.nome : i.titulo));
+      var seta = el('span', 'repo-seta', '›'); seta.setAttribute('aria-hidden', 'true'); bt.appendChild(seta);
+      if (i.aberta) {
+        det.appendChild(el('p', '', i.descricao));
+        var lin = el('div', 'repo-det-rod');
+        lin.appendChild(el('span', 'skill-chip', i.categoria));
+        var ac = novaAba(el('a', 'skill-gh')); ac.href = i.link;
+        ac.title = 'Abrir ' + i.nome + ' no GitHub'; ac.setAttribute('aria-label', 'Acessar a skill ' + i.nome + ' no GitHub');
+        ac.appendChild(iconeGitHub()); ac.appendChild(el('span', '', 'Acessar')); lin.appendChild(ac);
+        det.appendChild(lin);
+      } else {
+        det.appendChild(el('code', 'skill-real', i.meta));
+        det.appendChild(el('p', '', i.resumo));
+        det.appendChild(el('span', 'skill-link breve', 'Link em breve'));
+      }
+      function aplicar() { var ab = !!estado.skillsAbertas[i.id]; bt.setAttribute('aria-expanded', ab ? 'true' : 'false'); det.hidden = !ab; }
+      bt.addEventListener('click', function () { estado.skillsAbertas[i.id] = !estado.skillsAbertas[i.id]; aplicar(); });
+      aplicar();
+      li.appendChild(bt); li.appendChild(det); ul.appendChild(li);
+      var texto = (i.aberta ? i.nome + ' ' + i.descricao + ' ' + i.categoria : i.titulo + ' ' + i.resumo + ' ' + i.meta + ' ' + i.categoria).toLowerCase();
+      return { li: li, i: i, texto: texto };
+    });
+    tx.appendChild(ul);
+    c.appendChild(tx);
+    return { b: c, linhas: linhas, texto: (gr.casa ? 'feitas pela encaixou' : gr.chave + ' ' + prim.criador).toLowerCase() };
+  }
+
   // Card de ferramenta de bastidores: nome, selo de preço, descrição, categoria, nota de preço e site oficial
   var SELO = { 'Grátis': 'gratis', 'Freemium': 'freemium', 'Pago': 'pago' };
   function cartaoFerramenta(i) {
@@ -342,44 +458,6 @@
     return sv;
   }
   function novaAba(a) { a.target = '_blank'; a.rel = 'noopener noreferrer'; return a; }
-
-  // Card de skill. Aberta: nome, descrição, categoria, estrelas, criador e GitHub. Da casa: nome fácil, nome real e link em breve.
-  function cartaoSkill(i) {
-    var c = el('div', 'item skill');
-    var tx = el('div', 'item-txt');
-    if (i.aberta) {
-      var topo = el('div', 'skill-topo');
-      var esq = el('div', 'skill-esq'); topo.appendChild(esq);
-      esq.appendChild(el('code', 'item-tit skill-nome', i.nome));
-      var caixa = el('span', 'skill-est-caixa'); esq.appendChild(caixa);
-      var st = el('span', 'skill-estrelas', '★ ' + i.estrelas); caixa.appendChild(st);
-      var DICA = 'Estrelas do repositório inteiro, em 16/12/2026.';
-      var inf = el('button', 'skill-info', 'i'); inf.type = 'button'; inf.setAttribute('aria-label', DICA);
-      caixa.appendChild(inf);
-      // balão que aparece ao repousar o mouse (ou ao tocar, no celular), sem empurrar o card
-      var dica = el('span', 'skill-dica', DICA); dica.setAttribute('aria-hidden', 'true');
-      caixa.appendChild(dica);
-      var gh = novaAba(el('a', 'skill-gh')); gh.href = i.link;
-      gh.title = 'Abrir ' + i.nome + ' no GitHub'; gh.setAttribute('aria-label', 'Acessar skill ' + i.nome + ' no GitHub');
-      gh.appendChild(iconeGitHub()); gh.appendChild(el('span', '', 'Acessar skill')); topo.appendChild(gh);
-      tx.appendChild(topo);
-      tx.appendChild(el('span', 'item-res', i.descricao));
-      var rod = el('div', 'skill-rod');
-      rod.appendChild(el('span', 'skill-chip', i.categoria));
-      var por = el('span', 'skill-por', 'por ');
-      var cr = novaAba(el('a', 'skill-criador', i.criador)); cr.href = i.perfil; por.appendChild(cr);
-      rod.appendChild(por);
-      tx.appendChild(rod);
-      c.appendChild(tx);
-      return { b: c, texto: (i.nome + ' ' + i.descricao + ' ' + i.categoria + ' ' + i.criador).toLowerCase() };
-    }
-    tx.appendChild(el('span', 'item-tit', i.titulo));
-    tx.appendChild(el('code', 'skill-real', i.meta));
-    tx.appendChild(el('span', 'item-res', i.resumo));
-    tx.appendChild(el('span', 'skill-link breve', 'Link em breve'));
-    c.appendChild(tx);
-    return { b: c, texto: (i.titulo + ' ' + i.resumo + ' ' + i.meta + ' ' + i.categoria).toLowerCase() };
-  }
 
   // Guia curto no topo da página de skills, para quem está começando
   function guiaSkills() {
