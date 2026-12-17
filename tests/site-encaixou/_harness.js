@@ -6,6 +6,15 @@ const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
 
+// Os testes nunca falam com o Supabase de verdade da comunidade: o endereço dele não resolve no navegador de teste.
+// Quem precisa dele (entrada.test.js) simula as respostas com page.route, que vem antes da rede.
+// Sem isso, ligar o Google no painel mudaria o resultado dos testes (o login viraria obrigatório).
+if (!chromium.__semSupabase) {
+  const lancar = chromium.launch.bind(chromium);
+  chromium.launch = (op = {}) => lancar(Object.assign({}, op, { args: (op.args || []).concat(['--host-resolver-rules=MAP sizpkvkmihgcwdjkkhsd.supabase.co ~NOTFOUND']) }));
+  chromium.__semSupabase = true;
+}
+
 const REPO = path.resolve(__dirname, '..', '..');
 const ROOT_DIR = path.resolve(REPO, 'site-encaixou');
 

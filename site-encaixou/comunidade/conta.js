@@ -8,9 +8,10 @@
     url: 'https://sizpkvkmihgcwdjkkhsd.supabase.co',
     chave: 'sb_publishable_Qc0JylSscvsArLsyue6cPQ_Kpviausp',
     googleClientId: '138976604361-lnk0gjt3r30p3ir7spju5061sk7pd1q5.apps.googleusercontent.com',
-    // true: ninguém vê o conteúdo sem entrar. Fica false até o envio de e-mail próprio (SMTP) e o Google
-    // estarem ligados no Supabase (decisão do Caio, 17/12/2026: até lá a comunidade fica aberta).
-    exigirLogin: false
+    // login obrigatório: true (sempre), false (nunca) ou 'google' (vira obrigatório sozinho quando o Google
+    // estiver ligado no Supabase). Decisão do Caio, 17/12/2026: 'google'. Até lá a comunidade fica aberta,
+    // porque o e-mail de teste do Supabase não entrega confirmação de cadastro para o público.
+    exigirLogin: 'google'
   };
   var VOLTAR_K = 'encaixou-voltar';
 
@@ -154,7 +155,10 @@
     return crypto.subtle.digest('SHA-256', new TextEncoder().encode(cru)).then(function (d) { return { cru: cru, hash: hex(d) }; });
   }
   function googleLigado() {
-    return fetch(CFG.url + '/auth/v1/settings', { headers: { apikey: CFG.chave } })
+    // se o Supabase demorar mais de 4 segundos, segue como "Google desligado" (comunidade aberta) em vez de travar a tela
+    var ctl = window.AbortController ? new AbortController() : null;
+    if (ctl) setTimeout(function () { ctl.abort(); }, 4000);
+    return fetch(CFG.url + '/auth/v1/settings', { headers: { apikey: CFG.chave }, signal: ctl ? ctl.signal : undefined })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) { return !!(j && j.external && j.external.google); }, function () { return false; });
   }
@@ -206,7 +210,7 @@
   }
 
   window.CONTA = {
-    exigirLogin: CFG.exigirLogin, googleClientId: CFG.googleClientId, VOLTAR_K: VOLTAR_K,
+    regraLogin: CFG.exigirLogin, exigirLogin: CFG.exigirLogin === true, googleClientId: CFG.googleClientId, VOLTAR_K: VOLTAR_K,
     disponivel: function () { return !!cliente(); },
     iniciar: iniciar, entrar: entrar, criar: criar, reenviar: reenviar, esqueci: esqueci, novaSenha: novaSenha,
     googleLigado: googleLigado, novoNonce: novoNonce, entrarGoogle: entrarGoogle,

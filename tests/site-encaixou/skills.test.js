@@ -46,6 +46,7 @@ describe('Skills da comunidade', () => {
       await p.route(/fonts\./, r => r.abort());
       const erros = []; p.on('pageerror', e => erros.push(String(e)));
       await p.goto(server.url + '/comunidade/app.html?secao=skills');
+      await p.locator('.lista').waitFor(); // a tela desenha depois de perguntar ao Supabase se o login é obrigatório
       assert.equal(await p.locator('h2', { hasText: 'Como usar uma skill?' }).count(), 1);
       assert.equal(await p.locator('.skill-guia li').count(), 6);
       const g = gabarito(), rs = repos(g);
@@ -108,6 +109,7 @@ describe('Skills da comunidade', () => {
       await ctx.route(/github\.com|fonts\./, r => r.fulfill({ status: 200, body: 'ok' }));
       const p = await ctx.newPage();
       await p.goto(server.url + '/comunidade/app.html?secao=skills');
+      await p.locator('.lista').waitFor(); // a tela desenha depois de perguntar ao Supabase se o login é obrigatório
       const alvo = p.locator('a.skill-criador').nth(12);
       await alvo.scrollIntoViewIfNeeded();
       const antes = await p.evaluate(() => scrollY);
@@ -144,6 +146,7 @@ describe('Skills da comunidade', () => {
       const p = await b.newPage({ viewport: { width: 1280, height: 800 } });
       await p.route(/fonts\./, r => r.abort());
       await p.goto(server.url + '/comunidade/app.html?secao=skills');
+      await p.locator('.lista').waitFor(); // a tela desenha depois de perguntar ao Supabase se o login é obrigatório
       const g = gabarito();
       const n = s => Number(s.replace(/[^0-9]/g, ''));
       // padrão: mais estrelas primeiro

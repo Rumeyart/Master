@@ -1181,7 +1181,12 @@
   function iniciar() {
     carregando();
     if (!CONTA || !CONTA.disponivel()) { AUTH.indisponivel = true; return entrarNoApp(); }
-    CONTA.iniciar().then(function (r) {
+    // primeiro descobre se o Google já está ligado: com a regra 'google', é isso que torna o login obrigatório
+    CONTA.googleLigado().then(function (g) {
+      AUTH.googleLigado = g;
+      CONTA.exigirLogin = CONTA.regraLogin === true || (CONTA.regraLogin === 'google' && g);
+      return CONTA.iniciar();
+    }).then(function (r) {
       if (!r.ok) { AUTH.indisponivel = !CONTA.exigirLogin; if (CONTA.exigirLogin) return telaEntrada({ msg: r.msg, erro: true }); return entrarNoApp(); }
       if (r.recuperacao) { AUTH.usuario = r.usuario; return telaEntrada({ modo: 'nova-senha', msg: 'Link aceito. Agora crie a sua senha nova.' }); }
       if (r.usuario) return aposEntrar(r.usuario, r.recado);

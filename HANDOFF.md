@@ -325,3 +325,9 @@ Passo a passo para o Muse: `manuais/comunidade-encaixada-login.md`, seção "Sup
 4. Colar os 3 modelos de e-mail em português no painel e ajustar as regras de senha (manual, passos 4 e 5).
 5. Apagar o usuário de teste `teste.claude.1797522590@encaixou.ia.br` em Authentication > Users.
 6. Caio testar criar conta, confirmar, entrar, salvar, sair e "esqueci" com o e-mail dele. Depois trocar `exigirLogin` para true.
+
+**Atualização (17/12/2026, decisão do Caio por pergunta clicável: "Liga junto com o Google")**
+- `exigirLogin` agora vale `'google'`. Ao abrir, o app pergunta ao Supabase (`/auth/v1/settings`, até 4 s) se o Google está ligado. Se estiver, o login vira obrigatório sozinho, sem mexer no código. Se não estiver, a comunidade fica aberta com "Entrar ou criar conta".
+- Motivo: o e-mail de teste do Supabase só entrega para membros da equipe no Supabase e manda poucos por hora (documentação conferida em duas páginas). Por isso, cadastro por e-mail e senha não funciona para o público sem um SMTP próprio. O Google não depende de e-mail.
+- Testes: `_harness.js` impede o navegador de teste de achar o Supabase real (assim, ligar o Google no painel não muda os testes). 198/198.
+- Para o Google funcionar, falta só o passo 2 do manual (ligar o provedor no painel do Supabase com o client ID).

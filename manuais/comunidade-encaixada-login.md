@@ -10,7 +10,7 @@ Atualizado em 17/12/2026. Para o Muse ou o Caio seguirem no painel. Nada aqui pe
 - O Supabase guarda a senha com hash (bcrypt). Ele também manda os e-mails de confirmação e de senha nova, com link de uso único.
 - O Google entra pelo botão oficial (ID token). Não precisa de client secret.
 - **O Worker do Cloudflare não muda.** A versão com `/api/auth` e `SESSION_SECRET` foi descartada. Não é preciso colar Worker nem criar segredo no Cloudflare.
-- Chave para ligar o "login obrigatório": `exigirLogin` em `site-encaixou/comunidade/conta.js`. Ela está `false` por decisão do Caio, e a comunidade fica aberta até os passos 2 e 3 abaixo ficarem prontos. Com `false`, o menu mostra "Entrar ou criar conta". Com `true`, ninguém vê o conteúdo sem entrar.
+- **Login obrigatório:** vira obrigatório sozinho no momento em que o Google for ligado no Supabase (passo 2). A regra é `exigirLogin: 'google'` em `site-encaixou/comunidade/conta.js`, por decisão do Caio. Até lá, a comunidade fica aberta e o menu mostra "Entrar ou criar conta".
 
 ## 1. Banco: tabela de Salvos e "apagar minha conta" (obrigatório)
 
@@ -81,4 +81,4 @@ Abra **Authentication > Users**, procure `teste.claude` e apague essa conta.
 3. Marque uma estrela. Saia, entre de novo em outro aparelho e veja se o Salvo está lá.
 4. Faça "Esqueci minha senha", troque a senha e entre com a senha nova.
 5. Com o Google ligado, use "Continuar com o Google" com o mesmo e-mail. A conta tem que ser a mesma, com os mesmos Salvos.
-6. Com tudo certo, troque `exigirLogin` para `true` em `conta.js` (ou peça ao Claude).
+6. Ao ligar o Google, recarregue a comunidade numa janela anônima: a tela de entrada tem que aparecer antes de qualquer conteúdo.

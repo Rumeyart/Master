@@ -89,7 +89,7 @@ describe('Comunidade Encaixada: entrada com e-mail e senha ou Google', () => {
   before(async () => { server = await startServer(); browser = await chromium.launch(); });
   after(async () => { await browser.close(); await server.close(); });
 
-  // exigir: troca exigirLogin no conta.js servido (o arquivo real vai com false até o SMTP e o Google ficarem prontos)
+  // exigir: troca exigirLogin no conta.js servido para true (o arquivo real vai com 'google': obrigatório quando o Google ligar)
   async function abrir(caminho, sb, opts = {}) {
     const ctx = await browser.newContext(Object.assign({ viewport: { width: 1180, height: 820 } }, opts.ctx || {}));
     await ctx.route(/fonts\./, r => r.fulfill({ status: 200, body: '' }));
@@ -97,7 +97,7 @@ describe('Comunidade Encaixada: entrada com e-mail e senha ou Google', () => {
     await ctx.route(/accounts\.google\.com\/gsi\/client/, r => { log.gis++; return r.fulfill({ status: 200, contentType: 'text/javascript', body: GIS }); });
     await ctx.route(/googleusercontent\.com/, r => r.fulfill({ status: 200, contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"/>' }));
     await ctx.route(SB, sb.rota);
-    if (opts.exigir) await ctx.route(/\/comunidade\/conta\.js/, async r => { const res = await r.fetch(); const tx = (await res.text()).replace('exigirLogin: false', 'exigirLogin: true'); return r.fulfill({ response: res, body: tx }); });
+    if (opts.exigir) await ctx.route(/\/comunidade\/conta\.js/, async r => { const res = await r.fetch(); const tx = (await res.text()).replace("exigirLogin: 'google'", 'exigirLogin: true'); return r.fulfill({ response: res, body: tx }); });
     if (opts.antes) await ctx.addInitScript(opts.antes);
     const p = await ctx.newPage(); const erros = [];
     p.on('pageerror', e => erros.push(String(e)));
@@ -119,7 +119,19 @@ describe('Comunidade Encaixada: entrada com e-mail e senha ou Google', () => {
     await p.locator('.lista-tit h1').waitFor();
     assert.equal((await p.locator('.lista-tit h1').innerText()).replace(/\s+/g, ' ').trim(), 'Comunidade Encaixada');
     assert.equal(await p.locator('nav.menus button.entrar-b').innerText(), 'Entrar ou criar conta');
-    assert.equal(sb.pedidos.length, 0, 'sem sessão guardada, não fala com o Supabase só por abrir');
+    assert.deepEqual(sb.pedidos.map(x => x.cam), ['/auth/v1/settings'], 'só pergunta se o Google está ligado');
+    assert.deepEqual(erros, []);
+    await ctx.close();
+  });
+
+  it('regra do Caio: o login vira obrigatório sozinho quando o Google é ligado no Supabase', async () => {
+    const sb = supabaseFalso({ google: true });
+    const { ctx, p, erros } = await abrir(APP + '?secao=skills&menu=nv', sb);
+    await p.locator('.entrada h1').waitFor();
+    assert.equal(await p.locator('.lista, nav.menus').count(), 0, 'nada da área de dentro antes de entrar');
+    assert.equal(await p.locator('.entrada-sem-conta').count(), 0);
+    await p.locator('.gis-falso').click();
+    await p.locator('.lista-tit h1', { hasText: 'Novidades descomplicadas' }).waitFor();
     assert.deepEqual(erros, []);
     await ctx.close();
   });
