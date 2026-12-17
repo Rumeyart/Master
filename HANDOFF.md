@@ -271,3 +271,14 @@ Pedido (arquivo `comunidade-encaixada-login-email-senha-2026-12-17.md`): tela de
 - **C. Tudo no Cloudflare (D1 + Worker):** banco D1 grátis, mas hash forte (Argon2id/bcrypt) estoura o limite de CPU do plano grátis dos Workers; precisaria do plano pago (US$ 5/mês) e de um serviço de e-mail com chave (ex.: Resend). Gasto precisa de autorização.
 
 Enquanto não houver decisão: nada mudou no site. Lembrete: o login Google também só liga depois de colar o Worker novo e criar o Secret `SESSION_SECRET` (seção anterior).
+
+**Decisão do Caio (17/12/2026, no chat):** (1) contas em um **Supabase novo, só da comunidade**, separado do CRM; (2) **enquanto o login não funcionar, a comunidade fica aberta** com o aviso atual; a tela de login vira obrigatória sozinha quando Worker + Supabase estiverem prontos.
+
+**Próxima sessão, plano combinado (não começar antes de ter a URL e a chave pública do projeto novo):**
+1. Pedir ao Caio/Muse: URL do projeto (`https://<ref>.supabase.co`) e chave **anon/publishable** (pública). Nunca a `service_role`. Adicionar o host do projeto à rede do ambiente (update_environment) para testar.
+2. Frontend (`comunidade/app.js`): na entrada, Google em destaque, divisor "ou", abas "Entrar" e "Criar conta" (as duas visíveis), olho mostrar/ocultar, regra "mínimo 8 caracteres, com letra e número" na tela, "Esqueci minha senha". Usa supabase-js só para `signUp`, `signInWithPassword`, `resetPasswordForEmail`, `updateUser({password})` (vindo do link de recuperação) e, logo em seguida, troca o token por cookie HttpOnly no Worker e faz `signOut` local (nada de token guardado no navegador).
+3. Worker: rota `POST /api/auth/supabase` (Origin + JSON) que confere o access token em `GET <SUPABASE_URL>/auth/v1/user` (cabeçalho `apikey` = chave pública), exige `email_confirmed_at`, e abre a mesma sessão `__Host-enc_sessao`. Chave de conta = **e-mail verificado em minúsculas** (Google também passa a gravar `conta` = e-mail verificado), para Google e senha serem a mesma pessoa e os Salvos (quando sincronizarem) não duplicarem. Configuração nova no Worker: `SUPABASE_URL` e `SUPABASE_ANON_KEY` (as duas públicas).
+4. Mensagem de erro genérica ("E-mail ou senha não conferem"), sem dizer se o e-mail existe. Limite de tentativas: o do Supabase (Auth > Rate Limits) + atraso no frontend após erros.
+5. E-mail: começar com o envio padrão do Supabase (limite baixo, poucas mensagens por hora, só para testar) e deixar registrado; para valer, SMTP próprio. Não fingir envio.
+6. Testes com Supabase simulado (rotas mockadas) e Worker com fetch falso; depois teste real com conta de teste criada pelo Caio.
+Passo a passo para o Muse: `manuais/comunidade-encaixada-login.md`, seção "Supabase".

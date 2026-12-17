@@ -50,3 +50,21 @@ Não há URL de redirecionamento e o client secret do Google não é usado em lu
   com nome e foto no menu. Recarregar mantém a sessão. "Sair da conta" volta para a entrada.
 - Enquanto as duas configurações não existirem, a comunidade fica aberta e o menu mostra
   "login ainda não configurado" (sem botão de mentira).
+
+## 4. Supabase novo, para entrar com e-mail e senha (decisão do Caio em 17/12/2026)
+
+Projeto **separado do CRM**. Não mexer no projeto do CRM.
+
+1. supabase.com > New project: nome `comunidade-encaixada`, região São Paulo (sa-east-1), plano Free.
+   A senha do banco que o Supabase pede fica só com vocês: não mandar no chat.
+2. Authentication > Sign In / Providers > **Email**: ligado, com **Confirm email** ligado.
+   Senha mínima: 8 caracteres, exigindo letras e números.
+3. Authentication > URL Configuration:
+   - Site URL: **https://encaixou.ia.br/comunidade/app.html**
+   - Redirect URLs: **https://encaixou.ia.br/comunidade/app.html** e **https://www.encaixou.ia.br/comunidade/app.html**
+4. Authentication > Emails: deixar os modelos em português (confirmação e recuperação de senha).
+   O envio padrão do Supabase serve para testar, com limite baixo de mensagens por hora. Para abrir para todo mundo, ligar um SMTP próprio depois.
+5. Project Settings > API: copiar e mandar para o Claude só estas duas coisas, que são públicas:
+   - **Project URL** (`https://xxxx.supabase.co`)
+   - **anon / publishable key**
+   Nunca mandar a `service_role` / secret key.
