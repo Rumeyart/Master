@@ -448,4 +448,4 @@ html.com-zoom { overflow: hidden; }
   .entrada-ou::before, .entrada-ou::after { width: auto; height: 1px; }
 }
 /* o botão do Google vem num iframe claro: sem isto o navegador pinta um retângulo branco em volta dele no tema escuro */
-.entrada-google iframe { color-scheme: light; }
+.entrada-google, .entrada-google iframe { color-scheme: light !important; } /* a folha do Google (gsi/style) troca isso se não for !important */
