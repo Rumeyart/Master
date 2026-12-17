@@ -456,3 +456,20 @@ Passo a passo para o Muse: `manuais/comunidade-encaixada-login.md`, seção "Sup
   - celular 390: x=37 e largura 316, sem rolagem lateral;
   - o clique no Google abre accounts.google.com com o client_id certo, `openid email profile`, `id_token` e nonce de 64 caracteres.
 - Testes: `entrada.test.js` confere o card centralizado, o esquadro (incluindo o botão visível do Google simulado com a moldura de ±10px), a ausência de texto de explicação, e celular 390/360 e tablet em pé. Suíte completa 201/201.
+
+### Fundo do site na entrada e fim do "continuar de onde parou" (17/12/2026, pedido do Caio pelo Muse)
+- **"Continuar de onde parou" saiu** da tela inicial da comunidade (Explorar). O bloco e a gravação da chave `encaixou-ultimo` foram removidos do `app.js`. O teste em `comunidade.test.js` garante que o bloco não volta.
+- **Fundo da entrada igual ao do início:**
+  - `app.html` carrega `../assets/js/hairline-kernel.js`, `figura.js` e `fundo.js` e tem o `<div class="fundo">` no começo do `<body>`;
+  - as regras ficam no fim do `app.css`.
+  - O fundo só aparece com `html:has(.app-entrada)`. Dentro da comunidade ele fica com `visibility: hidden`, e não `display: none`: o fundo segue o cursor, e com tamanho zero o desenho gera NaN.
+  - Na entrada, o fundo da página vai no `html` e o `body` fica transparente. Com fundo no `body`, ele pintaria por cima do `.fundo` (z-index -1).
+- A entrada é sempre escura, por isso o botão do Google usa sempre `filled_black`.
+- **Cache:** `app.html` agora pede `app.css`, `conta.js` e `app.js` com `?v=20261217c`.
+  - Motivo: logo depois de publicar, o HTML novo (cache de 60s) chegou junto com o CSS antigo (cache de 300s), e o fundo cobriu a tela por alguns minutos.
+  - **Ao mudar esses arquivos, troque o `v=`.**
+- **Conferido ao vivo:**
+  - tablet deitado 1180×820 e celular 390: fundo de módulos na tela inteira e o card na frente;
+  - campos, Entrar e Google no mesmo esquadro (x=423 e largura 334 no tablet; x=37 e largura 316 no celular);
+  - o clique no Google abre accounts.google.com com o client_id certo.
+- Suíte completa 202/202.
