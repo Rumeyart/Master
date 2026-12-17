@@ -68,7 +68,7 @@ describe('arquivos da marca', () => {
     assert.deepEqual(tamanhoPng(path.join(ROOT_DIR, 'assets/img/apple-touch-icon.png')), [180, 180]);
     assert.deepEqual(tamanhoPng(path.join(ROOT_DIR, 'assets/img/encaixou-og.png')), [1200, 630]);
     const [lw, lh] = tamanhoPng(path.join(ROOT_DIR, 'assets/img/encaixou-logo.png'));
-    assert.ok(lw > lh * 3, `logo completo na horizontal: ${lw}x${lh}`);
+    assert.ok(lw > lh * 2.2, `logo completo na horizontal: ${lw}x${lh}`);
   });
 
   it('a página aponta para esses arquivos', () => {
@@ -134,10 +134,10 @@ describe('cores na página (1280x800)', () => {
     assert.ok(r.figura.includes(SINAL), 'a peça da figura do topo é laranja já em repouso');
   });
 
-  it('o logo usa o E escolhido, no topo e no rodapé', async () => {
-    const r = await s.page.$$eval('.marca img.marca-e', is => is.map(i => [i.getAttribute('src'), i.getAttribute('alt'), i.complete && i.naturalWidth > 0]));
+  it('a marca completa que o Caio montou, no topo e no rodapé', async () => {
+    const r = await s.page.$$eval('.marca img.marca-comp', is => is.map(i => [i.getAttribute('src'), i.getAttribute('alt'), i.complete && i.naturalWidth > 0]));
     assert.equal(r.length, 2);
-    for (const [src, alt, ok] of r) { assert.match(src, /encaixou-icone(-128)?\.png(\?v=\w+)?$/); assert.equal(alt, ''); assert.ok(ok, 'o ícone carregou'); }
+    for (const [src, alt, ok] of r) { assert.match(src, /encaixou-marca-640\.webp(\?v=\w+)?$/); assert.equal(alt, ''); assert.ok(ok, 'a marca carregou'); }
   });
 
   it('o traço claro: laranja no topo, turquesa nos cards e violeta no fundo', async () => {
@@ -151,7 +151,7 @@ describe('cores na página (1280x800)', () => {
     assert.equal(r.fundo, rgb(CROMA['--color-violeta']));
   });
 
-  it('degradê só na linha do topo (o degradê do losango do E) e no foco de luz atrás da figura: nada atrás de texto nem como fundo de seção', async () => {
+  it('degradê só nos lugares da marca: linha do topo, bordas de contorno, focos do fundo e luz atrás da figura; nada atrás de texto nem como fundo de seção', async () => {
     const r = await s.page.evaluate(() => {
       const achados = [];
       for (const el of document.querySelectorAll('body, body *')) {
@@ -162,7 +162,9 @@ describe('cores na página (1280x800)', () => {
       }
       return achados;
     });
-    assert.deepEqual(r, ['topo::after', 'hero-figura::before']);
+    const PERMITIDOS = ['btn btn-linha nav-cta', 'btn btn-linha', 'fundo::after', 'hero-figura::before', 'porta-op', 'topo::after'];
+    for (const a of r) assert.ok(PERMITIDOS.includes(a), `degradê fora do lugar: ${a}`);
+    for (const a of ['topo::after', 'hero-figura::before', 'fundo::after']) assert.ok(r.includes(a), `faltou ${a}`);
   });
 });
 

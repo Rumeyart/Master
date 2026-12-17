@@ -493,3 +493,11 @@ Passo a passo para o Muse: `manuais/comunidade-encaixada-login.md`, seção "Sup
 - Onde entrou: topo e rodapé de todas as páginas (`encaixou-icone-128.png` + "encaixou.ia" em texto), entrada da Comunidade (E de 88px acima do título), menu da Comunidade, favicon (E em placa #050914), apple-touch-icon, `encaixou-og.png` (E + nome + frase), `encaixou-logo.png` (horizontal).
 - Linguagem visual: `--grad-fita` (violeta, azul, ciano, turquesa) e `--brilho-neon` em tokens.css; linha em degradê embaixo do topo; borda em degradê com brilho no hover dos cards; card de login com aro em degradê e o losango do E desfocado atrás. Laranja continua só como sinal.
 - Cache: imagens da marca e CSS das páginas com `?v=20261217e`; app.css/app.js também. Trocar o `v=` quando esses arquivos mudarem.
+
+## Marca completa (17/12/2026, substitui o "Logo E" acima nos lugares horizontais): NO AR
+
+- O Caio montou a composição final: símbolo (losango neon) + E branco + "ncaixou.ia" na tipografia dele. Original de fundo branco em `docs/superpowers/assets/marca-composicao-original.webp`. Usar EXATAMENTE essa composição; não redesenhar a tipografia.
+- `gerar-composicao.py` tira o fundo branco por preenchimento a partir da borda (o branco das letras, levemente azulado, fica). Saídas: `encaixou-marca(.png/.webp)` 1200 e `encaixou-marca-640(.png/.webp)`. Depois `gerar-marca-composicao.js` faz `encaixou-og.png` e copia a marca para `encaixou-logo.png`.
+- Onde a composição está: topo e rodapé de todas as páginas (`.marca-comp`), hero da inicial (`.hero-marca`, some no celular), entrada da Comunidade (`.entrada-logo`), imagem de compartilhamento. Onde é quadrado (favicon, ícone do app, menu da Comunidade) segue o símbolo + E de `gerar-marca.py`.
+- Cores: `--grad-fita` agora ciano, azul, violeta (o degradê do símbolo); bordas dos botões de contorno e da escolha de ambiente nesse degradê; dois focos apagados no fundo da página (violeta no alto à esquerda, ciano embaixo à direita). Laranja só como sinal.
+- Cache: `?v=20261217f` nas imagens da marca, CSS das páginas, app.css e app.js.

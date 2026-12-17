@@ -67,8 +67,8 @@
   --hairline-lo: var(--color-rule);
   --hairline-stroke: 1;
   /* o fundo de módulos: traços bem apagados, e o violeta só no módulo mais perto do cursor */
-  /* o degradê do losango do logo E (17/12/2026): violeta, azul, ciano e turquesa */
-  --grad-fita: linear-gradient(100deg, var(--color-violeta), var(--color-azul) 38%, var(--color-accent) 72%, var(--color-turquesa));
+  /* o degradê do símbolo da marca (losango atrás do E, 17/12/2026): ciano, azul e violeta, voltando ao ciano */
+  --grad-fita: linear-gradient(120deg, var(--color-accent), var(--color-azul) 40%, var(--color-violeta) 74%, var(--color-accent));
   --brilho-neon: 0 0 22px color-mix(in oklab, var(--color-violeta) 26%, transparent), 0 0 40px color-mix(in oklab, var(--color-accent) 12%, transparent);
   --fundo-traco: #0B1838; --fundo-quina: #0E2048; --fundo-claro: var(--color-violeta);
 

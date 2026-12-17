@@ -64,7 +64,7 @@
 .porta { display: inline-flex; padding: 3px; border: var(--rule-hair) solid var(--color-rule-2); border-radius: var(--radius-pill); background: color-mix(in oklab, var(--color-paper-2) 80%, transparent); }
 .porta-op { display: inline-flex; align-items: center; min-height: 40px; padding: 0 var(--space-md); border-radius: var(--radius-pill); color: var(--color-ink-2); font-size: var(--text-sm); text-decoration: none; white-space: nowrap; transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out); }
 .porta-op:hover { color: var(--color-ink); background: color-mix(in oklab, var(--color-azul) 18%, transparent); }
-.porta-op[aria-current="page"] { background: var(--color-paper-3); color: var(--color-ink); box-shadow: inset 0 0 0 var(--rule-hair) var(--color-azul); font-weight: 500; }
+.porta-op[aria-current="page"] { border: var(--rule-hair) solid transparent; background: linear-gradient(var(--color-paper-3), var(--color-paper-3)) padding-box, var(--grad-fita) border-box; color: var(--color-ink); font-weight: 500; }
 .nav-link { position: relative; }
 .nav-link:not(.nav-cta)::after { content: ""; position: absolute; left: var(--space-xs); right: var(--space-xs); bottom: 8px; height: 1px; background: var(--color-accent); transform: scaleX(0); transform-origin: left; transition: transform var(--dur-short) var(--ease-out); }
 .nav-link:not(.nav-cta):hover { text-decoration: none; }

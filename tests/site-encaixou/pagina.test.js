@@ -67,27 +67,20 @@ describe('página no computador (1280x800)', () => {
       title: document.title,
       h1: document.querySelector('.hero h1').textContent.trim(),
       lede: document.querySelector('.hero .lede').textContent.trim(),
-      marca: document.querySelector('.topo .marca').textContent.replace(/\s+/g, ''),
+      marca: document.querySelector('.topo .marca').getAttribute('aria-label'),
       icone: (document.querySelector('.topo .marca img') || {}).getAttribute?.('src') || ''
     }));
     assert.match(r.title, /^encaixou\.ia/);
     assert.equal(r.h1, 'A peça que faltava, finalmente entra');
     assert.ok(r.lede.split(/\s+/).length <= 12, 'frase do topo com até 12 palavras');
-    assert.equal(r.marca, 'encaixou.ia');
-    assert.match(r.icone, /encaixou-icone-128\.png(\?v=\w+)?$/, 'o logo é o E escolhido');
+    assert.match(r.marca, /^encaixou\.ia/);
+    assert.match(r.icone, /encaixou-marca-640\.webp(\?v=\w+)?$/, 'o logo é a marca completa que o Caio montou');
   });
 
-  it('no logo, "encaixou" em branco gelo e ".ia" em ciano', async () => {
-    const r = await s.page.evaluate(() => {
-      const cor = v => { const p = document.createElement('i'); p.style.color = `var(${v})`; document.body.appendChild(p); const c = getComputedStyle(p).color; p.remove(); return c; };
-      return {
-        txt: getComputedStyle(document.querySelector('.topo .marca-txt')).color,
-        ia: getComputedStyle(document.querySelector('.topo .marca-ia')).color,
-        ink: cor('--color-ink'), acc: cor('--color-accent')
-      };
-    });
-    assert.equal(r.txt, r.ink);
-    assert.equal(r.ia, r.acc);
+  it('a marca do topo carrega inteira, sem deformar (a proporção da arte, 1200 x 496)', async () => {
+    const r = await s.page.$eval('.topo .marca-comp', i => ({ ok: i.complete && i.naturalWidth > 0, w: i.getBoundingClientRect().width, h: i.getBoundingClientRect().height }));
+    assert.ok(r.ok, 'a imagem carregou');
+    assert.ok(Math.abs(r.w / r.h - 1200 / 496) < 0.05, `proporção ${r.w}x${r.h}`);
   });
 
   it('todos os links de WhatsApp usam o mesmo número e falam da encaixou.ia', async () => {

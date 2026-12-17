@@ -415,7 +415,7 @@ html.com-zoom { overflow: hidden; }
 .entrada::before { filter: blur(30px); opacity: 0.5; }
 .entrada::after { opacity: 0.2; }
 .entrada-cartao { border-color: transparent; background: linear-gradient(var(--app-card), var(--app-card)) padding-box, var(--grad-fita) border-box; box-shadow: var(--brilho-neon), 0 24px 60px rgb(0 0 0 / 0.45); }
-.entrada-logo { display: block; width: 88px; height: 88px; margin: -12px auto -4px; }
+.entrada-logo { display: block; width: min(100%, 15rem); height: auto; margin: -10px auto -6px; }
 .entrada-cartao .entrada-nome { margin: 0 0 4px; font-size: 1.875rem; line-height: 1.1; text-align: center; }
 .entrada-corpo, .entrada-form { display: flex; flex-direction: column; gap: 14px; }
 .entrada-corpo { gap: 16px; }

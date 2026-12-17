@@ -31,7 +31,18 @@ main:focus { outline: none; }
 .nav { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); min-height: var(--nav-h); }
 .marca { display: inline-flex; align-items: center; gap: var(--space-sm); min-height: 44px; text-decoration: none; }
 .marca-e { display: block; width: 64px; height: 64px; flex: none; }
-/* o degradê do losango do E como linha fina embaixo do topo */
+/* a marca completa (símbolo + "encaixou.ia" que o Caio montou), recortada da arte sem redesenho */
+.marca-comp { display: block; height: 60px; width: auto; flex: none; }
+.marca-p .marca-comp { height: 52px; }
+@media (max-width: 40rem) { .marca-comp { height: 46px; } }
+.hero-marca { display: block; width: min(100%, 12rem); height: auto; margin: 0 0 var(--space-2xs) -0.25rem; }
+@media (max-width: 40rem) { .hero-marca { display: none; } } /* no celular a marca já está no topo, logo acima */
+/* botões de contorno e a escolha de ambiente com a borda no degradê do símbolo */
+.btn-linha { border: var(--rule-hair) solid transparent; background: linear-gradient(var(--color-paper), var(--color-paper)) padding-box, var(--grad-fita) border-box; box-shadow: none; }
+.btn-linha:hover { box-shadow: var(--brilho-neon); }
+/* o fundo da página ganha dois focos bem apagados nas cores do símbolo: violeta no alto à esquerda, ciano embaixo à direita */
+.fundo::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(48rem 34rem at 6% 4%, color-mix(in oklab, var(--color-violeta) 13%, transparent), transparent 70%), radial-gradient(46rem 34rem at 96% 92%, color-mix(in oklab, var(--color-accent) 9%, transparent), transparent 70%); }
+/* o degradê do símbolo como linha fina embaixo do topo */
 .topo { position: relative; }
 .topo::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--grad-fita); opacity: 0.5; pointer-events: none; }
 .marca-txt { color: var(--color-ink); font-size: var(--text-xl); font-weight: 500; letter-spacing: -0.02em; line-height: 1; }
