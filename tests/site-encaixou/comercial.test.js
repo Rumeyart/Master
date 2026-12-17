@@ -58,7 +58,7 @@ describe('Inicial comercial', () => {
 
   it('confiança, comparativo, 4 ofertas, 3 cenários e 5 passos com o que cada lado faz', async () => {
     const { ctx, p } = await abrir();
-    assert.equal(await p.locator('#confianca li').count(), 4);
+    assert.equal(await p.locator('#confianca li').count(), 3);
     assert.ok(await p.locator('#comparar tbody tr').count() >= 4);
     assert.equal(await p.locator('#ofertas .oferta').count(), 4);
     assert.equal(await p.locator('#contexto .cenario').count(), 3);
@@ -66,8 +66,9 @@ describe('Inicial comercial', () => {
     const passos = p.locator('#como .passo');
     assert.equal(await passos.count(), 5);
     for (let i = 0; i < 5; i++) {
-      const t = await passos.nth(i).innerText();
-      for (const r of ['Você faz', 'Eu faço', 'Você recebe']) assert.ok(t.includes(r), 'passo ' + (i + 1) + ' sem ' + r);
+      const t = await passos.nth(i).locator('.passo-txt').innerText();
+      assert.ok(t.length > 60 && t.length < 200, 'passo ' + (i + 1) + ' com um resumo curto: ' + t.length);
+      assert.doesNotMatch(await passos.nth(i).innerText(), /Você faz|Nós fazemos|Eu faço|Você recebe/);
     }
     assert.match(await p.locator('#modelo').innerText(), /implantação/i);
     assert.match(await p.locator('#modelo').innerText(), /mensalidade/i);

@@ -14,7 +14,7 @@
 .sec-duas > * { flex: 1 1 24rem; display: flex; flex-direction: column; gap: var(--space-md); min-width: 0; }
 
 .apps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: var(--space-md); }
-.app-card { position: relative; width: 100%; height: 100%; display: flex; flex-direction: column; gap: var(--space-md); padding: var(--space-lg); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-card); background: var(--color-paper-2); color: var(--color-ink); text-align: left; cursor: pointer; transition: border-color var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out); }
+.app-card { text-decoration: none; position: relative; width: 100%; height: 100%; display: flex; flex-direction: column; gap: var(--space-md); padding: var(--space-lg); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-card); background: var(--color-paper-2); color: var(--color-ink); text-align: left; cursor: pointer; transition: border-color var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out); }
 .app-card:hover { border-color: var(--color-accent); transform: translateY(-2px); }
 .app-n { position: absolute; top: var(--space-sm); right: var(--space-md); font-size: var(--text-xs); color: var(--color-muted); }
 .app-topo { display: flex; align-items: center; gap: var(--space-sm); padding-right: var(--space-md); }
@@ -77,6 +77,9 @@
 .hero-rotulo { margin-bottom: var(--space-sm); }
 .hero-micro { margin-top: var(--space-sm); max-width: 40ch; font-size: var(--text-sm); color: var(--color-ink-2); }
 .hero-outro { margin-top: var(--space-lg); font-size: var(--text-sm); color: var(--color-muted); }
+/* uma linha só (pedido do Caio, 17/12/2026): no celular a letra diminui só o suficiente para caber; abaixo de 360px, muito raro, volta a quebrar para não rolar de lado */
+.hero-outro { white-space: nowrap; font-size: min(var(--text-sm), calc((100vw - 2rem) / 29.6)); }
+@media (max-width: 359px) { .hero-outro { white-space: normal; font-size: var(--text-sm); } }
 .hero-outro a { color: var(--color-ink); text-underline-offset: 0.3em; text-decoration-color: var(--color-rule-2); }
 .hero-outro a:hover { text-decoration-color: var(--color-accent); }
 
@@ -138,10 +141,7 @@
 .passo { position: relative; display: flex; flex-direction: column; gap: var(--space-sm); padding: var(--space-lg); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-card); background: var(--color-paper-2); }
 .passo-n { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; border: var(--rule-hair) solid var(--color-sinal); color: var(--color-sinal); font-size: var(--text-md); }
 .passo h3 { font-size: var(--text-lg); font-weight: 500; line-height: 1.25; }
-.passo dl { margin: 0; display: grid; gap: var(--space-sm); }
-.passo dt { font-size: var(--text-xs); color: var(--color-accent); }
-.passo dd { margin: 0; font-size: var(--text-sm); line-height: 1.5; color: var(--color-ink-2); }
-.passo div:last-child dd { color: var(--color-ink); }
+.passo-txt { margin: 0; font-size: var(--text-sm); line-height: 1.6; color: var(--color-ink-2); }
 @media (min-width: 75rem) {
   .passos { grid-template-columns: repeat(5, minmax(0, 1fr)); position: relative; isolation: isolate; }
   /* linha que liga os passos: aparece nos vãos entre os cards e se desenha quando a seção chega */

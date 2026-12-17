@@ -41,12 +41,16 @@ describe('página inicial nova', () => {
     assert.equal(href, 'comunidade/app.html');
   });
 
-  it('a janela de um app mostra a tela do app', async () => {
-    await page.locator('#portfolio .app-card').last().click();
-    const src = await page.locator('#tela-img').getAttribute('src');
-    assert.equal(src, 'comunidade/img/apps/sandevistan-tela.jpg');
-    const ok = await page.evaluate(() => new Promise(r => { const i = document.getElementById('tela-img'); if (i.complete) r(i.naturalWidth > 0); else { i.onload = () => r(true); i.onerror = () => r(false); } }));
-    assert.ok(ok);
+  it('cada card do portfólio abre o app direto, em nova aba', async () => {
+    const cards = page.locator('#portfolio a.app-card');
+    assert.equal(await cards.count(), 4);
+    assert.deepEqual(await cards.evaluateAll(l => l.map(a => [a.getAttribute('href'), a.target, a.rel])), [
+      ['https://rumeyarezo.github.io/acervo-dos-rezos/', '_blank', 'noopener'],
+      ['https://grana-a-dois-beta.netlify.app/', '_blank', 'noopener'],
+      ['https://simbiosys.carpintaria.workers.dev/', '_blank', 'noopener'],
+      ['https://sandevistan.appgestao.workers.dev/', '_blank', 'noopener']]);
+    for (const t of await page.locator('#portfolio .app-ver').allInnerTexts()) assert.match(t, /^Visitar o app/);
+    assert.equal(await page.locator('#tela, #portfolio button').count(), 0, 'sem a janela intermediária');
   });
 
   it('o rodapé aponta para a página de gestão guardada', async () => {

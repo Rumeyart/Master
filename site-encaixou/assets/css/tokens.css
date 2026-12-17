@@ -73,7 +73,7 @@
   --font-frase: "Fraunces", Georgia, "Times New Roman", serif;
   --font-body: "Geologica", ui-sans-serif, system-ui, sans-serif;
 
-  --radius-tile: 24px; --radius-card: 4px; --radius-control: 8px; --radius-pill: 999px;
+  --radius-tile: 24px; --radius-card: 16px; --radius-control: 8px; --radius-pill: 999px;
   --rule-hair: 1px; --tick: 10px;
   --tracking-display: -0.035em; --display-weight: 300;
 }

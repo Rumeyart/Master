@@ -30,43 +30,7 @@
     if (a) evento(a.getAttribute('data-evento'), { onde: a.getAttribute('data-onde') || '' });
   });
 
-  /* quadro com a tela de cada app do portfólio */
-  var APPS = [
-    { nome: 'Acervo dos Rezos', logo: 'comunidade/img/apps/acervo-logo.png', tela: 'comunidade/img/apps/acervo-tela.jpg', url: 'https://rumeyarezo.github.io/acervo-dos-rezos/' },
-    { nome: 'Grana a Dois', logo: 'comunidade/img/apps/grana-logo.png', tela: 'comunidade/img/apps/grana-tela.jpg', url: 'https://grana-a-dois-beta.netlify.app/' },
-    { nome: 'Simbiosys', logo: 'comunidade/img/apps/simbiosys-logo.png', tela: 'comunidade/img/apps/simbiosys-tela.jpg', url: 'https://simbiosys.carpintaria.workers.dev/' },
-    { nome: 'Sandevistan', logo: 'comunidade/img/apps/sandevistan-logo.png', tela: 'comunidade/img/apps/sandevistan-tela.jpg', url: 'https://sandevistan.appgestao.workers.dev/' }
-  ];
-  var tela = document.getElementById('tela');
-  var fechar = document.getElementById('tela-fechar');
-  var volta = null;
-  if (tela && fechar) {
-  function abrir(i, de) {
-    var a = APPS[i];
-    document.getElementById('tela-logo').src = a.logo;
-    document.getElementById('tela-nome').textContent = a.nome;
-    document.getElementById('tela-abrir').href = a.url;
-    var img = document.getElementById('tela-img');
-    img.src = a.tela;
-    img.alt = 'Tela do ' + a.nome;
-    tela.hidden = false;
-    document.body.style.overflow = 'hidden';
-    volta = de;
-    fechar.focus();
-    evento('portfolio_abrir', { app: a.nome });
-  }
-  function encerrar() {
-    tela.hidden = true;
-    document.body.style.overflow = '';
-    if (volta) volta.focus();
-  }
-  [].forEach.call(document.querySelectorAll('[data-app]'), function (b) {
-    b.addEventListener('click', function () { abrir(Number(b.getAttribute('data-app')), b); });
-  });
-  fechar.addEventListener('click', encerrar);
-  tela.addEventListener('click', function (e) { if (e.target === tela) encerrar(); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !tela.hidden) encerrar(); });
-  }
+  /* os cards do portfólio são links diretos para cada app (pedido do Caio, 17/12/2026) */
 
   /* diagnóstico */
   var REC = {
@@ -103,7 +67,7 @@
     if (!area) { rec.hidden = true; return; }
     rec.textContent = '';
     var t = document.createElement('p');
-    var b = document.createElement('strong'); b.textContent = 'Por onde eu começaria: ';
+    var b = document.createElement('strong'); b.textContent = 'Por onde começaríamos: ';
     t.appendChild(b); t.appendChild(document.createTextNode(REC[area]));
     rec.appendChild(t);
     [HOJE[hoje], EQUIPE[eq]].forEach(function (x) { if (x) { var p = document.createElement('p'); p.textContent = x; rec.appendChild(p); } });
@@ -137,7 +101,7 @@
     var nome = f.nome.value.trim(), ideia = f.ideia.value.trim();
     var area = marcado('area'), hoje = marcado('hoje'), eq = marcado('equipe');
     form.classList.remove('com-erro');
-    if (!nome) { nota.textContent = 'Falta o seu nome, para eu saber com quem estou falando.'; form.classList.add('com-erro'); f.nome.focus(); return; }
+    if (!nome) { nota.textContent = 'Falta o seu nome, para sabermos com quem estamos falando.'; form.classList.add('com-erro'); f.nome.focus(); return; }
     if (!area && !ideia) { nota.textContent = 'Marque o que mais trava ou conte em poucas palavras.'; form.classList.add('com-erro'); form.querySelector('input[name="area"]').focus(); return; }
     var linhas = ['Oi! Vim pelo site da encaixou.ia. Meu nome é ' + nome + '.'];
     if (area) linhas.push('O que mais trava: ' + area);

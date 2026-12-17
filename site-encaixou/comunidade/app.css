@@ -408,7 +408,7 @@ html.com-zoom { overflow: hidden; }
 .conta-recado { margin: 0 0 var(--space-sm); padding: 10px 14px; border: var(--rule-hair) solid var(--app-sel-borda); border-radius: var(--radius-control); font-size: var(--text-sm); }
 /* entrada em card único e centralizado (pedido do Caio, 17/12/2026): uma coluna, uma largura, um esquadro */
 .entrada { min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; padding: var(--space-lg) 16px; }
-.entrada-cartao { width: 100%; min-width: 0; max-width: 25rem; display: flex; flex-direction: column; gap: 20px; padding: 36px 32px 24px; border: var(--rule-hair) solid var(--app-linha); border-radius: var(--radius-card, 4px); background: var(--app-card); }
+.entrada-cartao { width: 100%; min-width: 0; max-width: 25rem; display: flex; flex-direction: column; gap: 20px; padding: 36px 32px 24px; border: var(--rule-hair) solid var(--app-linha); border-radius: var(--radius-card); background: var(--app-card); }
 .entrada-cartao .entrada-nome { margin: 0 0 4px; font-size: 1.875rem; line-height: 1.1; text-align: center; }
 .entrada-corpo, .entrada-form { display: flex; flex-direction: column; gap: 14px; }
 .entrada-corpo { gap: 16px; }
