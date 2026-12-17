@@ -336,3 +336,19 @@ Passo a passo para o Muse: `manuais/comunidade-encaixada-login.md`, seção "Sup
 - Continuam pendentes: rodar o `schema.sql` (Salvos na conta e apagar conta), os modelos de e-mail, o SMTP próprio (para e-mail e senha valerem para o público) e apagar o usuário de teste.
 - Botão do Google conferido ao vivo, sem o retângulo branco (precisou de `!important`, porque a folha `gsi/style` do Google sobrescrevia a regra).
 - Cadastro por e-mail travado no Supabase (limite por hora ou endereço fora da equipe): a tela agora diz "O cadastro com e-mail ainda não está aberto para todo mundo. Use Continuar com o Google". Entrar com e-mail e senha de quem já tem conta confirmada continua funcionando.
+
+### Porta fechada com o Google (17/12/2026, mensagem do Muse com a decisão do Caio)
+- O Muse confirmou o Google **ENABLED** no Supabase da comunidade, com o client ID público e o **Client Secret vazio** (o painel aceitou). A regra `exigirLogin: 'google'` fechou a porta sozinha, sem mudar código.
+- Ao vivo, como visitante (tablet e celular):
+  - só aparece a tela de entrada, sem "Continuar sem conta" e sem nada do conteúdo;
+  - o botão oficial do Google aparece clicável ao lado de e-mail e senha, sem rolagem lateral.
+- Teste do botão até o seletor de conta (sem digitar nenhuma credencial): abriu o popup do Google em `accounts.google.com`, "Faça login · Prosseguir para encaixou.ia.br". Parâmetros conferidos: client ID público, `scope=openid email profile`, `response_type=id_token`, nonce com hash de 64 hex, `origin=https://encaixou.ia.br`, `prompt=select_account`.
+- O popup mostra "encaixou.ia.br" e não "Comunidade Encaixada": o nome só aparece quando a marca do app é verificada pelo Google (Google Auth Platform > Branding). Não é erro.
+- Login completo com uma conta Google real: não feito por mim (sem conta Google na sessão). Fica para o Caio.
+
+### PEDIDOS DE DECISÃO OU CONFIRMAÇÃO PARA O CAIO (o Muse leva)
+1. **DNS do Resend:** para o Resend mandar e-mail como `@encaixou.ia.br`, é preciso criar registros DNS (SPF, DKIM e às vezes MX/return-path) no domínio. Pela regra fixa, mudar DNS precisa de autorização escrita do Caio no chat. Plano gratuito, sem gasto. Pergunta: **autoriza o Muse a criar esses registros DNS?**
+2. **Rodar `comunidade-supabase/schema.sql`** no SQL Editor do projeto da comunidade (não o do CRM). Sem isso, os Salvos ficam só no aparelho e "Apagar minha conta" cai no WhatsApp. Não custa nada nem mexe no CRM. Pergunta: **o Muse pode rodar?**
+3. **Teste do Caio:** entrar com o Google, marcar uma estrela, sair e entrar de novo.
+4. Quando o Resend estiver ligado: colar os 3 modelos de `comunidade-supabase/emails/`, subir o limite de e-mails por hora no Supabase, me avisar, e eu testo criar conta e esqueci minha senha ao vivo.
+5. Apagar o usuário de teste `teste.claude.1797522590@encaixou.ia.br` (Authentication > Users).
