@@ -1,6 +1,6 @@
 # Passagem de bastão: site encaixou.ia
 
-Última atualização: 17/12/2026. Leia este arquivo inteiro antes de mexer em qualquer coisa.
+Última atualização: 17/12/2026 (Fase 0 da reestruturação). Leia este arquivo inteiro antes de mexer em qualquer coisa.
 
 Este arquivo fica na raiz do repositório de propósito: tudo que está dentro de `site-encaixou/` é servido em público pelo Worker, e estas notas não devem ir para o ar.
 
@@ -106,3 +106,30 @@ node --test 'tests/site-tdah/*.test.js'       # 67 de 67 em 16/12/2026 (não mex
 ## 8. Como falar com o Caio
 
 Português do Brasil, linguagem direta e simples, com exemplos. Lembre do que já foi combinado. Valide toda informação pelo menos duas vezes antes de passar. Para perguntar, use botões clicáveis. Para propostas de design, mostre print antes. Ele costuma usar tablet ou celular, então um código para ele colar precisa vir num bloco que dê para copiar com um toque.
+
+## 9. Reestruturação do site (brief do Muse, 16/12/2026)
+
+Brief completo em `docs/brief-reestruturacao-2026-12-16.md`: leia antes de qualquer fase. Fases: 0 inventário, 1 arquitetura e narrativa, 2 comunidade completa, 3 retoque UX/UI, 4 motion/Spline, 5 QA e publicação. Commit e push ao fim de cada fase.
+
+**Status: Fase 0 concluída em 17/12/2026. Próxima: Fase 1 (modelo forte, sessão nova).**
+
+### Inventário (Fase 0)
+
+| Item | Estado atual | O que o brief pede |
+|---|---|---|
+| Rotas | `/` (inicial), `/gestao/` (página antiga de gestão), `/comunidade/` (só redireciona), `/comunidade/app.html` (espaço de membros) | Porta clara **[Para meu negócio] [Comunidade]** no cabeçalho; menus que não se misturam |
+| Inicial `/` | 4 seções: `#topo` (hero "Conectamos a ..."), `#portfolio` ("O que já criamos", 4 cards), `#espacos` ("Escolha por qual porta entrar", 2 cards: "Encaixando Ideias" e "Criamos a solução perfeita pra você"), `#servicos` (formulário "Conte onde a sua rotina trava") | Trilha comercial de 10 blocos: hero com fluxo ilustrativo, faixa de confiança, comparativo, 4 ofertas, 3 cenários, 5 passos, modelo comercial, FAQ, CTA final, rodapé |
+| `/gestao/` | Hero, "Como otimizamos o seu negócio e a sua rotina" (trilha de passos), convite "Conte onde a sua rotina trava"; 3 links de WhatsApp com texto pronto | Reaproveitar a trilha de passos na seção "Como funciona" (5 passos) |
+| Formulário | `#pedido` na inicial (`comunidade/publica.js`): valida nome e ideia, monta a mensagem e abre `wa.me/5511990234473` em nova aba. Não grava em banco. Estado de erro e de "abrindo" existem; não há estado de sucesso real | Estados envio/erro/sucesso testados de verdade |
+| Motion atual | Inicial carrega `hairline-kernel.js`, `figura.js`, `encaixe.js`, `fundo.js` (fundo interativo), `entrada.js`. Nenhum Spline | Brief manda remover fundo interativo "solto sem contexto"; Spline em no máximo 1 a 2 pontos |
+| Link vazio | `index.html:163`, botão "Abrir o app ↗" com `href="#"` (preenchido por JS no modal do portfólio; conferir na Fase 3) | Nada solto |
+| "Em breve" | Só no menu **Gratuito para membros** (3 ideias sem data, `dados.js` EM_BREVE) e nas 7 skills próprias ("Link em breve") | Entregar v1 com conteúdo real ou tirar tarja e rota |
+| Espaço de membros: dados de exemplo **públicos** | Seções Início, Comunidade, Cursos e Painel mostram pessoas e números fictícios (Rafael Lima, Lia Mendes, "312 membros", "86 membros", "Curso em 39%", eventos com data "quinta, 18 dez", Mentoria por convite, Pedidos de acesso). O **Painel** (tela de administração) está aberto a qualquer visitante | **Conflita com "não inventar números/depoimentos"**. Fase 2: tirar ou trocar por conteúdo real; Painel não deve aparecer para visitante |
+| Ferramentas (comunidade) | Todas as skills (18 repos, por repositório), Ferramentas de bastidores (54), Novidades descomplicadas (8 cards, `novidades.js`), Gratuito para membros (em breve). Todos em arquivo de dados separado | Já atende a regra de dados separados |
+| Novidades: automação | O brief diz que o Muse publica todo dia por volta de 8h50. **No Git não há nenhum commit automático** em `novidades.js` até 17/12 (último é o 970dc83, feito à mão). A automação ainda não chegou neste repositório/branch | Confirmar com o Caio por onde o Muse publica (precisa de commit nesta branch para o Worker servir) |
+| TODO/FIXME | Nenhum no código do site | |
+| Login | Nenhum login funcionando (Google pendente, ver pendência 1) | Não criar login novo; "Gratuito para membros" fica aberto se virar v1 |
+
+### Decisões que a Fase 1 precisa tomar (sugestões, não feitas)
+- Onde mora a trilha comercial: na `/` (recomendado, com a porta para a comunidade em destaque secundário) e se `/gestao/` vira redirecionamento ou some (listar antes de apagar: tem uso real via links antigos).
+- O que fazer com as seções de exemplo do espaço de membros (Início, Comunidade, Cursos, Painel): esconder até ter conteúdo real é o caminho mais curto e honesto.
