@@ -278,10 +278,6 @@ html, body { overscroll-behavior-y: none; }
 .btn-mais { align-self: flex-start; min-height: 40px; padding: 0 4px; border: 0; background: transparent; color: var(--app-sel-borda); font: inherit; font-size: var(--text-sm); cursor: pointer; }
 .btn-mais:hover { text-decoration: underline; }
 
-.continuar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); flex-wrap: wrap; padding: var(--space-md); border: var(--rule-hair) solid var(--app-sel-borda); border-radius: var(--radius-card); background: color-mix(in oklab, var(--app-sel-borda) 8%, var(--app-card)); }
-.continuar div { display: flex; flex-direction: column; gap: 2px; }
-.continuar small { font-size: var(--text-xs); color: var(--app-suave); }
-.continuar strong { font-size: var(--text-md); font-weight: 500; }
 .comece-negocio { margin: 0; font-size: var(--text-sm); color: var(--app-suave); max-width: none; }
 .comece-negocio a { color: var(--app-sel-borda); }
 
@@ -439,3 +435,12 @@ html.com-zoom { overflow: hidden; }
 }
 /* o botão do Google vem num iframe claro: sem isto o navegador pinta um retângulo branco em volta dele no tema escuro */
 .entrada-google, .entrada-google iframe { color-scheme: light !important; } /* a folha do Google (gsi/style) troca isso se não for !important */
+/* fundo do site atrás da entrada (pedido do Caio, 17/12/2026): os mesmos módulos de linhas finas do início, só na tela de entrada */
+.fundo { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; visibility: hidden; --hairline-plate: var(--color-paper); --hairline-mid: var(--fundo-traco); --hairline-edge: var(--fundo-quina); --hairline-lo: var(--fundo-traco); --hairline-hi: var(--fundo-claro); }
+.fundo > [data-hairline] { position: absolute; left: 50%; top: 50%; width: max(100%, 125vh); aspect-ratio: 5 / 4; transform: translate(-50%, -50%); }
+html:has(.app-entrada) .fundo { visibility: visible; } /* escondido com visibility, não display: o fundo segue o cursor e precisa ter tamanho */
+html:has(.app-entrada) { background: var(--color-paper); }
+html:has(.app-entrada) body { background: transparent; } /* com fundo no body ele pintaria por cima do .fundo (z-index -1) */
+.app-entrada { background: transparent; }
+:root[data-tema="claro"] .fundo { --hairline-plate: var(--app-bg); --hairline-mid: color-mix(in oklab, var(--app-linha) 70%, var(--app-bg)); --hairline-edge: var(--app-linha); --hairline-lo: color-mix(in oklab, var(--app-linha) 70%, var(--app-bg)); --hairline-hi: var(--color-sinal); }
+:root[data-tema="claro"]:has(.app-entrada) { background: var(--app-bg); }

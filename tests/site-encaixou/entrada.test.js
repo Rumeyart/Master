@@ -184,7 +184,33 @@ describe('Comunidade Encaixada: entrada com e-mail e senha ou Google', () => {
     assert.equal(gis.botoes[0].locale, 'pt-BR');
     assert.equal(gis.botoes[0].width, linhas[2].w, 'o Google desenha o botão na largura do Entrar');
     assert.equal(gis.botoes[0].shape, 'rectangular');
+    assert.equal(gis.botoes[0].theme, 'filled_black', 'a entrada é sempre escura, o botão do Google acompanha');
     assert.equal(log.gis, 1);
+    assert.deepEqual(erros, []);
+    await ctx.close();
+  });
+
+  it('entrada com o fundo do site na tela inteira, atrás do card; dentro da comunidade o fundo some', async () => {
+    const sb = supabaseFalso({ google: true });
+    sb.criar('ana@exemplo.com.br', 'Senha1234', true, 'Ana Souza');
+    const { ctx, p, erros } = await abrir(APP, sb, { exigir: true });
+    await p.locator('.gis-falso').waitFor();
+    await p.locator('.fundo [data-hairline="fundo"] svg').waitFor({ state: 'attached' });
+    const f = await p.evaluate(() => { const e = document.querySelector('.fundo'), r = e.getBoundingClientRect(), s = getComputedStyle(e);
+      const svg = e.querySelector('svg'), b = svg.getBoundingClientRect();
+      return { vis: s.display !== 'none' && s.visibility !== 'hidden', x: r.x, y: r.y, w: r.width, h: r.height, pos: s.position, z: s.zIndex, pecas: svg.querySelectorAll('path, polygon').length, cobre: b.width >= innerWidth && b.height >= innerHeight }; });
+    assert.ok(f.vis, 'fundo visível na entrada');
+    assert.deepEqual([f.x, f.y, f.w, f.h, f.pos], [0, 0, 1180, 820, 'fixed'], 'tela inteira');
+    assert.ok(f.cobre, 'o desenho cobre a tela toda');
+    assert.equal(await p.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgba(0, 0, 0, 0)', 'body sem fundo próprio, senão ele pinta por cima do .fundo');
+    assert.ok(f.pecas > 20, 'os módulos do fundo do site estão desenhados: ' + f.pecas);
+    // o card continua sendo a única coisa na frente
+    const topo = await p.evaluate(() => { const c = document.querySelector('.entrada-cartao').getBoundingClientRect(); return document.elementFromPoint(c.x + c.width / 2, c.y + 12).closest('.entrada-cartao') !== null; });
+    assert.ok(topo, 'o card fica na frente do fundo');
+    await entrarPeloForm(p, 'ana@exemplo.com.br', 'Senha1234');
+    await p.locator('nav.menus .perfil').waitFor();
+    assert.equal(await p.locator('.fundo').evaluate(e => getComputedStyle(e).visibility), 'hidden', 'dentro da comunidade, sem o fundo');
+    await p.mouse.move(300, 300); await p.mouse.move(600, 400); await p.waitForTimeout(200);
     assert.deepEqual(erros, []);
     await ctx.close();
   });

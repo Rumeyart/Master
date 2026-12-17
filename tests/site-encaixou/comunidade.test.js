@@ -87,13 +87,12 @@ describe('Comunidade', () => {
     await ctx.close();
   });
 
-  it('continuar de onde parou', async () => {
+  it('quem volta para a tela inicial não recebe "continuar de onde parou" (pedido do Caio, 17/12/2026)', async () => {
     const { ctx, p } = await abrir(APP + '?secao=skills&menu=fb');
     await ir(p, 'Explorar');
-    const c = p.locator('.continuar');
-    assert.match(await c.innerText(), /Ferramentas de bastidores/);
-    await c.locator('button, a').first().click();
-    assert.equal(await p.locator('.lista-tit h1').innerText(), 'Ferramentas de bastidores');
+    await p.locator('.explorar-card').first().waitFor();
+    assert.equal(await p.locator('.continuar').count(), 0);
+    assert.doesNotMatch(await p.locator('#app').innerText(), /onde parou|Voltar para lá/);
     await ctx.close();
   });
 

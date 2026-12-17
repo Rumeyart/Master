@@ -91,7 +91,7 @@
   // memória local: favoritos e onde a pessoa parou (nada sai do navegador)
   function lerLocal(k, padrao) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? padrao : v; } catch (e) { return padrao; } }
   function gravarLocal(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* sem armazenamento: segue sem lembrar */ } }
-  var SALVOS_K = 'encaixou-salvos', ULTIMO_K = 'encaixou-ultimo';
+  var SALVOS_K = 'encaixou-salvos';
   // a trilha de passos saiu (17/12/2026): apaga o progresso antigo guardado neste aparelho
   try { localStorage.removeItem('encaixou-trilha'); } catch (e) { /* sem armazenamento */ }
   function salvo(chave) { return lerLocal(SALVOS_K, []).indexOf(chave) >= 0; }
@@ -141,7 +141,6 @@
     raiz.appendChild(colunaMenus(secao, menu));
     if (listaVisivel) raiz.appendChild(colunaLista(secao, menu, item));
     if (item) raiz.appendChild(colunaDetalhe(secao, menu, item));
-    if (secao.id === 'skills') gravarLocal(ULTIMO_K, { secao: secao.id, menu: menu.id, nome: menu.nome });
     var lista = raiz.querySelector('.lista');
     if (lista) lista.id = 'lista';
     if (foco) { var f = raiz.querySelector('[data-foco="' + foco + '"]'); if (f) f.focus(); }
@@ -507,16 +506,6 @@
       });
     }
     inp.addEventListener('input', buscar);
-
-    // continuar de onde parou
-    var ult = lerLocal(ULTIMO_K, null);
-    if (ult && ult.menu) {
-      var c = el('div', 'continuar');
-      var tx = el('div'); tx.appendChild(el('small', '', 'Continuar de onde parou')); tx.appendChild(el('strong', '', ult.nome)); c.appendChild(tx);
-      var vb = el('button', 'bt p', 'Voltar para lá'); vb.type = 'button';
-      vb.addEventListener('click', function () { irPara(ult.secao, ult.menu); });
-      c.appendChild(vb); corpo.appendChild(c);
-    }
 
     // convite (nunca obrigação): a novidade mais recente
     var nv = acharDestino('skills', 'nv').menu, primeira = nv.itens[0];
@@ -1136,7 +1125,7 @@
             });
           }
         });
-        google.accounts.id.renderButton(alvo, { type: 'standard', theme: estado.tema === 'claro' ? 'outline' : 'filled_black', size: 'large', text: 'continue_with', shape: 'rectangular', logo_alignment: 'center', locale: 'pt-BR', width: larguraGoogle(alvo) });
+        google.accounts.id.renderButton(alvo, { type: 'standard', theme: 'filled_black', size: 'large', text: 'continue_with', shape: 'rectangular', logo_alignment: 'center', locale: 'pt-BR', width: larguraGoogle(alvo) });
       });
     }).catch(function () {
       alvo.textContent = '';
