@@ -6,12 +6,20 @@ const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
 
-// Os testes nunca falam com o Supabase de verdade da comunidade: o endereço dele não resolve no navegador de teste.
-// Quem precisa dele (entrada.test.js) simula as respostas com page.route, que vem antes da rede.
+// Os testes nunca falam com o Supabase de verdade da comunidade: todo navegador de teste recusa o endereço dele.
+// (A regra de DNS do Chromium não basta: aqui o navegador sai por um proxy, que resolve os nomes por conta própria.)
+// Quem precisa dele (entrada.test.js) registra depois a sua própria rota simulada, e a última rota registrada vence.
 // Sem isso, ligar o Google no painel mudaria o resultado dos testes (o login viraria obrigatório).
+const SUPABASE_REAL = /sizpkvkmihgcwdjkkhsd\.supabase\.co/;
 if (!chromium.__semSupabase) {
   const lancar = chromium.launch.bind(chromium);
-  chromium.launch = (op = {}) => lancar(Object.assign({}, op, { args: (op.args || []).concat(['--host-resolver-rules=MAP sizpkvkmihgcwdjkkhsd.supabase.co ~NOTFOUND']) }));
+  chromium.launch = async (...a) => {
+    const b = await lancar(...a);
+    const novoCtx = b.newContext.bind(b), novaPag = b.newPage.bind(b);
+    b.newContext = async (...o) => { const c = await novoCtx(...o); await c.route(SUPABASE_REAL, r => r.abort('failed')); return c; };
+    b.newPage = async (...o) => { const pg = await novaPag(...o); await pg.context().route(SUPABASE_REAL, r => r.abort('failed')); return pg; };
+    return b;
+  };
   chromium.__semSupabase = true;
 }
 

@@ -285,6 +285,22 @@ describe('Comunidade Encaixada: entrada com e-mail e senha ou Google', () => {
     await r.ctx.close();
   });
 
+  it('convite do painel: o link que cai no início leva para a comunidade e pede para criar a senha', async () => {
+    const sb = supabaseFalso();
+    sb.criar('convidada@exemplo.com.br', null, true, '');
+    const s = sb.sessao(sb.usuarios['convidada@exemplo.com.br']);
+    const { ctx, p, erros } = await abrir('/#access_token=' + s.access_token + '&refresh_token=x&expires_in=3600&expires_at=' + s.expires_at + '&token_type=bearer&type=invite', sb, { exigir: true });
+    await p.locator('.entrada-modo-nova-senha').waitFor();
+    assert.match(p.url(), /\/comunidade\/app\.html/);
+    assert.match(await p.locator('.entrada-msg').innerText(), /Convite aceito/);
+    await p.locator('#ent-senha').fill('Convite2026');
+    await p.locator('.entrada-enviar').click();
+    await p.locator('.lista-tit h1').waitFor();
+    assert.equal(sb.usuarios['convidada@exemplo.com.br'].senha, 'Convite2026');
+    assert.deepEqual(erros, []);
+    await ctx.close();
+  });
+
   it('link vencido ou já usado: avisa e oferece pedir outro', async () => {
     const sb = supabaseFalso();
     const { ctx, p } = await abrir(APP + '#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid+or+has+expired', sb, { exigir: true });

@@ -36,28 +36,33 @@ Enquanto isso não for feito:
 
 O site percebe sozinho quando o Google está ligado: o botão aparece na tela de entrada sem precisar mexer no código. Até lá, a tela mostra "Entrar com Google está em configuração".
 
-## 3. E-mail (para abrir a comunidade para todo mundo)
+## 3. E-mail (feito em 17/12/2026)
 
-O envio padrão do Supabase serve só para teste: manda poucos e-mails por hora. Com o login obrigatório e várias pessoas se cadastrando, os links de confirmação param de chegar.
+O Resend gratuito está ligado como SMTP do Supabase, com o remetente `comunidade@encaixou.ia.br` e o domínio verificado. Ele foi testado ponta a ponta pelo Muse.
+- Limite do plano grátis: 3.000 e-mails por mês e 100 por dia. Só pensar em pagar quando chegar perto disso.
+- Em **Authentication > Rate Limits**, confira se o limite de e-mails por hora do Supabase não está abaixo do que o Resend aguenta. Um valor como 30 por hora já basta para começar.
 
-1. Contrate ou use um serviço de e-mail com SMTP. Exemplos: Resend, Brevo ou Amazon SES. Isso pode ter custo, e o Caio decide antes.
-2. Abra **Authentication > Emails > SMTP Settings** e preencha com os dados do serviço. Remetente sugerido: `comunidade@encaixou.ia.br`, nome "Comunidade Encaixada".
-   - Ligar um remetente no domínio precisa de registros DNS (SPF/DKIM). Isso é mudança de DNS e precisa de autorização do Caio.
-3. Abra **Authentication > Rate Limits** e suba o limite de e-mails por hora conforme o plano do serviço.
+## 4. Modelos de e-mail em português (colar no painel)
 
-## 4. Modelos de e-mail em português
+O Supabase só deixa trocar os modelos pelo painel ou com uma chave de administrador, que não usamos. Por isso a troca é feita à mão, uma vez.
 
-Os modelos ficam em `comunidade-supabase/emails/` no repositório. São HTML com a cara da encaixou.ia.
+1. Abra **Authentication > Emails > Templates**.
+2. Para cada linha da tabela abaixo:
+   - escolha o template no painel;
+   - troque o **Subject** pelo assunto da tabela;
+   - em **Message body**, apague tudo e cole o arquivo inteiro (o link "copiar" abre o texto puro; selecione tudo e copie);
+   - toque em **Save**.
 
-O Supabase não deixa o site mudar esses modelos sozinho (precisaria de uma chave de administrador). Por isso a troca é feita à mão: abra **Authentication > Emails > Templates** e troque cada um.
-
-| Template no painel | Assunto | Arquivo |
+| Template no painel | Assunto (Subject) | Arquivo para colar |
 |---|---|---|
-| Confirm sign up | Confirme seu e-mail na Comunidade Encaixada | `confirmar-cadastro.html` |
-| Reset password | Crie uma senha nova na Comunidade Encaixada | `recuperar-senha.html` |
-| Change email address | Confirme o novo e-mail da Comunidade Encaixada | `mudar-email.html` |
+| Invite user | Seu convite para a Comunidade Encaixada | [convite.html](https://raw.githubusercontent.com/Rumeyart/Master/claude/rumeyarte-criacao-site-q2qe4c/comunidade-supabase/emails/convite.html) |
+| Confirm sign up | Confirme seu e-mail na Comunidade Encaixada | [confirmar-cadastro.html](https://raw.githubusercontent.com/Rumeyart/Master/claude/rumeyarte-criacao-site-q2qe4c/comunidade-supabase/emails/confirmar-cadastro.html) |
+| Reset password | Crie uma senha nova na Comunidade Encaixada | [recuperar-senha.html](https://raw.githubusercontent.com/Rumeyart/Master/claude/rumeyarte-criacao-site-q2qe4c/comunidade-supabase/emails/recuperar-senha.html) |
+| Change email address | Confirme o novo e-mail da Comunidade Encaixada | [mudar-email.html](https://raw.githubusercontent.com/Rumeyart/Master/claude/rumeyarte-criacao-site-q2qe4c/comunidade-supabase/emails/mudar-email.html) |
 
-Para cada linha: cole o assunto, apague o corpo antigo, cole o arquivo inteiro e toque em **Save**.
+- Os quatro usam `{{ .ConfirmationURL }}`, a variável padrão do Supabase. Não troque por outra.
+- Convite feito pelo painel: o link cai na página inicial (é o Site URL), e o site leva a pessoa sozinho para a comunidade, onde ela cria a senha.
+- Para conferir: mande um convite de teste para o seu e-mail. O assunto tem que vir em português e o botão laranja "Aceitar o convite" tem que abrir a comunidade pedindo para criar a senha.
 
 ## 5. Regras de senha e segurança (Authentication > Sign In / Providers > Email)
 

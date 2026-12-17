@@ -1188,7 +1188,7 @@
       return CONTA.iniciar();
     }).then(function (r) {
       if (!r.ok) { AUTH.indisponivel = !CONTA.exigirLogin; if (CONTA.exigirLogin) return telaEntrada({ msg: r.msg, erro: true }); return entrarNoApp(); }
-      if (r.recuperacao) { AUTH.usuario = r.usuario; return telaEntrada({ modo: 'nova-senha', msg: 'Link aceito. Agora crie a sua senha nova.' }); }
+      if (r.recuperacao) { AUTH.usuario = r.usuario; return telaEntrada({ modo: 'nova-senha', msg: r.convite ? 'Convite aceito. Boas-vindas! Crie a sua senha para entrar sempre que quiser.' : 'Link aceito. Agora crie a sua senha nova.' }); }
       if (r.usuario) return aposEntrar(r.usuario, r.recado);
       if (r.erroLink) return telaEntrada({ modo: 'esqueci', msg: r.recado, erro: true, podeVoltar: !CONTA.exigirLogin });
       if (CONTA.exigirLogin) return telaEntrada({});

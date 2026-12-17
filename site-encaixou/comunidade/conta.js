@@ -95,7 +95,8 @@
       var s = r && r.data && r.data.session;
       var u = s ? usuarioDe(s.user) : null;
       if (u && veioDoEmail === 'signup') recado = 'E-mail confirmado. Boas-vindas à Comunidade Encaixada!';
-      return res(true, { usuario: u, recuperacao: !!(u && veioDoEmail === 'recovery'), recado: recado, erroLink: !!erroDoEmail });
+      // convite (feito pelo painel do Supabase) chega sem senha: cai na mesma tela de criar senha da recuperação
+      return res(true, { usuario: u, recuperacao: !!(u && (veioDoEmail === 'recovery' || veioDoEmail === 'invite')), convite: veioDoEmail === 'invite', recado: recado, erroLink: !!erroDoEmail });
     }, function (err) { return res(false, { msg: traduzir(err), recado: recado, erroLink: !!erroDoEmail }); });
   }
 

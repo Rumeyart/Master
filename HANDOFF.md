@@ -352,3 +352,10 @@ Passo a passo para o Muse: `manuais/comunidade-encaixada-login.md`, seção "Sup
 3. **Teste do Caio:** entrar com o Google, marcar uma estrela, sair e entrar de novo.
 4. Quando o Resend estiver ligado: colar os 3 modelos de `comunidade-supabase/emails/`, subir o limite de e-mails por hora no Supabase, me avisar, e eu testo criar conta e esqueci minha senha ao vivo.
 5. Apagar o usuário de teste `teste.claude.1797522590@encaixou.ia.br` (Authentication > Users).
+
+### E-mails em português e convite (17/12/2026)
+- O Muse confirmou o Resend gratuito ligado como SMTP do Supabase (remetente `comunidade@encaixou.ia.br`, domínio verificado, entrega testada na caixa do Caio). Limite grátis: 3.000 por mês e 100 por dia.
+- Modelos em `comunidade-supabase/emails/`: `convite.html` (novo), `confirmar-cadastro.html`, `recuperar-senha.html` e `mudar-email.html`. Todos têm botão laranja, o endereço do link escrito embaixo e texto neutro.
+- **Os modelos só mudam pelo painel do Supabase** (a API de configuração pede chave de administrador, que não usamos). A tabela com o assunto e o link de cada arquivo está no manual, passo 4. **PEDIDO PARA O MUSE:** colar os 4 modelos.
+- O convite feito pelo painel cai na página inicial (Site URL). Agora a página inicial manda sozinha para a comunidade qualquer link com `access_token` ou `error_code` no endereço. Na comunidade, `type=invite` abre a tela "Convite aceito, crie a sua senha".
+- Testes: o `_harness.js` agora barra o Supabase real por rota do Playwright, porque a regra de DNS não valia atrás do proxy, e com o Google ligado 5 testes falhavam. Resultado: 200/200.
