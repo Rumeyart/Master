@@ -85,7 +85,16 @@ describe('Novidades descomplicadas', () => {
     assert.equal(await p.locator('.lista-tit h1').innerText(), 'Novidades descomplicadas');
     assert.deepEqual(await p.locator('.nov-card .nov-tit').allInnerTexts(), d.map(n => n.titulo));
     const primeiro = await p.locator('.nov-card').first().innerText();
-    for (const t of ['O que aconteceu', 'Ganho real no dia a dia', 'Custo previsto', 'Como ter acesso já', d[0].aconteceu, d[0].custo, d[0].acesso, d[0].fonte]) assert.ok(primeiro.includes(t), t);
+    for (const t of ['O que aconteceu', 'Ganho real no dia a dia', 'Custo previsto', 'Como ter acesso já', d[0].fonte]) assert.ok(primeiro.includes(t), t);
+    // prévia curta: resumo é o começo do "o que aconteceu"; cada assunto é um mini-card que amplia
+    const resumos = await p.locator('.nov-card .nov-resumo').allInnerTexts();
+    resumos.forEach((r, i) => assert.ok(d[i].aconteceu.startsWith(r.trim()), 'resumo do card ' + (i + 1)));
+    const minis = await p.locator('.nov-card').first().locator('button.nov-mini .nov-mini-rot').allInnerTexts();
+    assert.deepEqual(minis.map(x => x.trim()), ['O que aconteceu', 'Ganho real no dia a dia', 'Custo previsto', 'Como ter acesso já']);
+    assert.equal(await p.locator('.nov-card button.nov-mini[aria-haspopup="dialog"]').count(), d.length * 4);
+    // selo de custo só quando o texto do custo começa por Pago, Grátis ou Freemium (nada inventado)
+    const selos = await p.locator('.nov-card').evaluateAll(cs => cs.map(c => { const e = c.querySelector('.nov-selo'); return e ? e.textContent.trim() : null; }));
+    selos.forEach((x, i) => { const m = /^(Pago|Grátis|Freemium)\b/.exec(d[i].custo); assert.equal(x, m ? m[1] : null, 'selo do card ' + (i + 1)); });
     assert.deepEqual(await p.locator('.skill-cat').allInnerTexts(), ['Edição de 17/12/2026', 'Edição de 16/12/2026']);
     const links = await p.locator('a.nov-link').evaluateAll(as => as.map(a => [a.getAttribute('href'), a.target, a.rel]));
     assert.deepEqual(links.map(l => l[0]), d.map(n => n.link));
@@ -123,6 +132,78 @@ describe('Novidades descomplicadas', () => {
     assert.equal(await p.locator('.lista-tit h1').innerText(), 'Novidades descomplicadas');
     assert.equal(await p.evaluate(() => getComputedStyle(document.documentElement).overscrollBehaviorY), 'none');
   }));
+
+  // Mini-cards: ampliam sobre a tela, fecham ao clicar fora, com Esc ou no X, e devolvem o mesmo ponto da lista.
+  const CAMPO_MINI = { 'O que aconteceu': 'aconteceu', 'Ganho real no dia a dia': 'ganho', 'Custo previsto': 'custo', 'Como ter acesso já': 'acesso' };
+  it('mini-card amplia com tudo do assunto e o clique fora volta ao mesmo ponto, com filtro e foco', () => abrir(async (p, ctx, server) => {
+    await p.goto(server.url + URL_NV);
+    const d = dados().filter(n => n.edicao === '2026-12-16');
+    await p.locator('select.filtro-tema').selectOption('Edição de 16/12/2026');
+    const card = p.locator('.nov-card:visible').nth(2);
+    const mini = card.locator('button.nov-mini', { hasText: 'Custo previsto' });
+    await mini.scrollIntoViewIfNeeded();
+    const antes = await p.evaluate(() => scrollY);
+    assert.ok(antes > 200);
+    await mini.click();
+    const dlg = p.locator('.nov-zoom[role="dialog"]');
+    await dlg.waitFor();
+    assert.equal(await dlg.getAttribute('aria-modal'), 'true');
+    const tx = await dlg.innerText();
+    assert.ok(tx.includes(d[2].custo), 'custo inteiro');
+    assert.ok(tx.includes(d[2].titulo), 'de qual novidade');
+    const fonte = dlg.locator('a.nov-zoom-link');
+    assert.equal(await fonte.getAttribute('href'), d[2].link);
+    assert.equal(await fonte.getAttribute('target'), '_blank');
+    assert.match(await fonte.getAttribute('rel'), /noopener noreferrer/);
+    await p.mouse.click(8, 8); // fundo escurecido
+    await dlg.waitFor({ state: 'detached' });
+    assert.equal(await p.evaluate(() => scrollY), antes);
+    assert.equal(await p.locator('select.filtro-tema').inputValue(), 'Edição de 16/12/2026');
+    assert.equal(await p.evaluate(() => document.activeElement.classList.contains('nov-mini') && document.activeElement.textContent.includes('Custo previsto')), true, 'foco volta ao mini-card');
+    // cada mini-card mostra o texto inteiro do seu assunto
+    for (const [rot, campo] of Object.entries(CAMPO_MINI)) {
+      await card.locator('button.nov-mini', { hasText: rot }).click();
+      await dlg.waitFor();
+      assert.ok((await dlg.innerText()).includes(d[2][campo]), rot);
+      await p.keyboard.press('Escape');
+      await dlg.waitFor({ state: 'detached' });
+    }
+    await card.locator('button.nov-mini').first().click();
+    await dlg.locator('button.nov-zoom-fechar').click();
+    await dlg.waitFor({ state: 'detached' });
+    assert.equal(await p.evaluate(() => scrollY), antes);
+  }));
+
+  it('salvar e abrir fonte não abrem o mini-card, e o mini-card não mexe no salvar', () => abrir(async (p, ctx, server) => {
+    await p.goto(server.url + URL_NV);
+    const card = p.locator('.nov-card').first();
+    await card.locator('.salvar').click();
+    assert.equal(await p.locator('.nov-zoom').count(), 0);
+    assert.equal(await card.locator('.salvar').getAttribute('aria-pressed'), 'true');
+    await card.locator('button.nov-mini').nth(1).click();
+    await p.locator('.nov-zoom').waitFor();
+    await p.keyboard.press('Escape');
+    assert.equal(await card.locator('.salvar').getAttribute('aria-pressed'), 'true');
+  }));
+
+  it('movimento reduzido: amplia sem animação de escala', () => abrir(async (p, ctx, server) => {
+    await p.goto(server.url + URL_NV);
+    await p.locator('.nov-card button.nov-mini').first().click();
+    const anim = await p.locator('.nov-zoom-cx').evaluate(e => e.getAnimations().map(a => JSON.stringify(a.effect.getKeyframes())));
+    assert.ok(anim.every(k => !/scale|matrix/.test(k)), 'sem escala');
+  }, { reducedMotion: 'reduce' }));
+
+  it('tablet na horizontal: mini-cards em grade 2x2; celular: empilhados', async () => {
+    for (const [vp, colunas] of [[{ width: 1180, height: 820 }, 2], [{ width: 390, height: 844 }, 1]]) {
+      await abrir(async (p, ctx, server) => {
+        await p.goto(server.url + URL_NV);
+        const xs = await p.locator('.nov-card').first().locator('button.nov-mini').evaluateAll(bs => bs.map(b => Math.round(b.getBoundingClientRect().left)));
+        assert.equal(new Set(xs).size, colunas, vp.width + 'px');
+        const alturas = await p.locator('.nov-card').first().locator('button.nov-mini').evaluateAll(bs => bs.map(b => b.getBoundingClientRect().height));
+        alturas.forEach(h => assert.ok(h >= 44, 'alvo de toque'));
+      }, vp.width < 500 ? { viewport: vp, isMobile: true, hasTouch: true } : { viewport: vp });
+    }
+  });
 
   it('celular: sem rolagem lateral', () => abrir(async (p, ctx, server) => {
     await p.goto(server.url + URL_NV);

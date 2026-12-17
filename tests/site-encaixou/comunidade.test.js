@@ -1,7 +1,8 @@
 'use strict';
 // Espaço da comunidade sem dados fictícios (reestruturação de 17/12/2026):
-// Início com "Comece aqui" (trilha com progresso, continuar de onde parou, busca geral) e "Salvos" (favoritos),
-// Ferramentas com Skills, Ferramentas de bastidores e Novidades. Nenhuma tarja "em breve" sem destino.
+// Ajuste de 17/12/2026: uma barra lateral só, com todos os destinos nomeados no mesmo nível (sem barra de ícones),
+// Explorar como mapa livre (sem passos nem progresso), e o estado da tela no endereço: recarregar, puxar para
+// atualizar ou voltar pelo navegador mantém a pessoa na mesma tela, com filtro e busca.
 const { describe, it, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
@@ -21,10 +22,31 @@ describe('Comunidade', () => {
     return { ctx, p, erros };
   }
 
-  it('só seções reais no trilho e nenhum dado fictício', async () => {
+  const DESTINOS = ['Explorar', 'Novidades descomplicadas', 'Todas as skills', 'Ferramentas de bastidores', 'Salvos'];
+  const ir = (p, nome) => p.locator('nav.menus .menu-b', { hasText: nome }).click();
+
+  it('uma barra lateral só, com todos os destinos nomeados e o ativo marcado', async () => {
     const { ctx, p, erros } = await abrir();
-    const secoes = await p.locator('.rail > button[aria-label]').evaluateAll(bs => bs.map(b => b.getAttribute('aria-label')));
-    assert.deepEqual(secoes, ['Início', 'Ferramentas']);
+    assert.equal(await p.locator('.rail').count(), 0, 'sem barra de ícones separada');
+    assert.equal(await p.locator('nav').count(), 1, 'um menu só');
+    const nomes = (await p.locator('nav.menus .menu-b .menu-t').allInnerTexts()).map(t => t.trim());
+    assert.deepEqual(nomes, DESTINOS);
+    const nav = p.locator('nav.menus');
+    assert.equal(await nav.locator('button', { hasText: 'Seja um apoiador' }).count(), 1);
+    assert.equal(await nav.locator('a.porta-volta').count(), 1);
+    assert.equal(await nav.locator('.menus-rod button.tema-b').count(), 1, 'tema discreto no rodapé');
+    for (const nome of DESTINOS) {
+      await ir(p, nome);
+      const atual = p.locator('nav.menus .menu-b[aria-current="page"]');
+      assert.equal(await atual.count(), 1);
+      assert.equal((await atual.locator('.menu-t').innerText()).trim(), nome);
+    }
+    assert.deepEqual(erros, []);
+    await ctx.close();
+  });
+
+  it('só conteúdo real e nenhum dado fictício', async () => {
+    const { ctx, p, erros } = await abrir();
     for (const c of [APP, APP + '?secao=skills', APP + '?secao=skills&menu=fb', APP + '?secao=skills&menu=nv', APP + '?menu=sv']) {
       await p.goto(server.url + c);
       const t = await p.locator('#app').innerText();
@@ -39,33 +61,35 @@ describe('Comunidade', () => {
     const { ctx, p, erros } = await abrir(APP + '?secao=skills&menu=gm');
     assert.equal(await p.locator('.lista-tit h1').innerText(), 'Todas as skills');
     await p.goto(server.url + APP + '?secao=painel');
-    assert.equal(await p.locator('.lista-tit h1').innerText(), 'Comece aqui');
+    assert.equal(await p.locator('.lista-tit h1').innerText(), 'Explorar');
     assert.deepEqual(erros, []);
     await ctx.close();
   });
 
-  it('Comece aqui: trilha de 4 passos com progresso guardado', async () => {
+  it('Explorar é um mapa livre: escolhas em qualquer ordem, sem passos, progresso nem etapa de WhatsApp', async () => {
     const { ctx, p } = await abrir();
-    assert.equal(await p.locator('.lista-tit h1').innerText(), 'Comece aqui');
-    const passos = p.locator('.trilha-passo');
-    assert.equal(await passos.count(), 4);
-    assert.match(await p.locator('.trilha-prog').innerText(), /0 de 4/);
-    await passos.first().locator('.trilha-ir').click();
-    assert.equal(await p.locator('.lista-tit h1').innerText(), 'Novidades descomplicadas');
-    await p.locator('.rail button[aria-label="Início"]').click();
-    assert.match(await p.locator('.trilha-prog').innerText(), /1 de 4/);
-    assert.equal(await passos.first().getAttribute('data-feito'), 'sim');
-    // marcar à mão e recarregar
-    await passos.nth(3).locator('.trilha-marca').click();
-    await p.reload();
-    assert.match(await p.locator('.trilha-prog').innerText(), /2 de 4/);
-    assert.equal(await p.locator('.trilha-passo').nth(3).getAttribute('data-feito'), 'sim');
+    assert.equal(await p.locator('.lista-tit h1').innerText(), 'Explorar');
+    const t = await p.locator('.lista').innerText();
+    assert.ok(!/passo|\d+ de \d+/i.test(t), 'sem passo X de Y');
+    assert.equal(await p.locator('.trilha, .trilha-prog, [role="progressbar"]').count(), 0);
+    assert.equal(await p.locator('.lista a[href*="wa.me"]').count(), 0, 'sem etapa de reportar no WhatsApp');
+    const mapa = p.locator('.explorar-card');
+    const titulos = (await mapa.locator('.explorar-tit').allInnerTexts()).map(x => x.trim());
+    assert.deepEqual(titulos, ['Novidades descomplicadas', 'Todas as skills', 'Ferramentas de bastidores', 'Salvos', 'Seja um apoiador']);
+    for (let k = 0; k < titulos.length; k++) assert.ok((await mapa.nth(k).locator('.explorar-tx').innerText()).trim().length > 20, 'frase curta em ' + titulos[k]);
+    assert.match(await p.locator('.convite-dia').innerText(), /se quiser/i);
+    // qualquer ordem: ferramentas direto, sem passar pelas novidades
+    await mapa.nth(2).click();
+    assert.equal(await p.locator('.lista-tit h1').innerText(), 'Ferramentas de bastidores');
+    await ir(p, 'Explorar');
+    await p.locator('.explorar-card', { hasText: 'Seja um apoiador' }).click();
+    assert.equal(await p.locator('.apoio[role="dialog"]').count(), 1);
     await ctx.close();
   });
 
   it('continuar de onde parou', async () => {
     const { ctx, p } = await abrir(APP + '?secao=skills&menu=fb');
-    await p.locator('.rail button[aria-label="Início"]').click();
+    await ir(p, 'Explorar');
     const c = p.locator('.continuar');
     assert.match(await c.innerText(), /Ferramentas de bastidores/);
     await c.locator('button, a').first().click();
@@ -128,9 +152,38 @@ describe('Comunidade', () => {
     await ctx.close();
   });
 
-  it('celular: Início sem rolagem lateral', async () => {
+  it('celular: menu empilhado mostra todos os destinos, sem rolagem lateral', async () => {
     const { ctx, p } = await abrir(APP, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
     assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    const caixas = await p.locator('nav.menus .menu-b').evaluateAll(bs => bs.map(b => { const r = b.getBoundingClientRect(); return [r.left, r.right, r.width, r.height]; }));
+    assert.equal(caixas.length, DESTINOS.length);
+    caixas.forEach(([l, r, w, h]) => { assert.ok(l >= 0 && r <= 390 && w > 0, 'destino escondido'); assert.ok(h >= 44, 'alvo de toque'); });
     await ctx.close();
   });
+
+  // Recarregar (ou puxar para atualizar) mantém a tela, o filtro e a busca; testado em Novidades, Skills e Ferramentas.
+  for (const caso of [
+    { nome: 'Novidades descomplicadas', filtro: ['select.filtro-tema', 'Edição de 16/12/2026'], busca: 'Claude' },
+    { nome: 'Todas as skills', filtro: ['select.filtro-ordem', 'menos'], busca: 'planilha' },
+    { nome: 'Ferramentas de bastidores', filtro: ['select.filtro-selo', 'Grátis'], busca: 'a' }
+  ]) {
+    it('recarregar em ' + caso.nome + ' mantém a tela, o filtro e a busca', async () => {
+      const { ctx, p, erros } = await abrir(APP, { viewport: { width: 1180, height: 820 } });
+      await ir(p, caso.nome);
+      await p.locator(caso.filtro[0]).selectOption(caso.filtro[1]);
+      await p.locator('.lista .busca input').fill(caso.busca);
+      await p.reload();
+      assert.equal(await p.locator('.lista-tit h1').innerText(), caso.nome);
+      assert.equal(await p.locator(caso.filtro[0]).inputValue(), caso.filtro[1]);
+      assert.equal(await p.locator('.lista .busca input').inputValue(), caso.busca);
+      assert.equal((await p.locator('nav.menus .menu-b[aria-current="page"] .menu-t').innerText()).trim(), caso.nome);
+      // sair do app e voltar pelo navegador também cai na mesma tela
+      await p.goto(server.url + '/');
+      await p.goBack();
+      assert.equal(await p.locator('.lista-tit h1').innerText(), caso.nome);
+      assert.equal(await p.locator('.lista .busca input').inputValue(), caso.busca);
+      assert.deepEqual(erros, []);
+      await ctx.close();
+    });
+  }
 });

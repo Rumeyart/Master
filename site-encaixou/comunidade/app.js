@@ -1,6 +1,7 @@
 /* encaixou.ia: espaço da comunidade. Só conteúdo real (dados.js), sem login nem banco.
-   Endereço aceita: ?secao=skills&menu=nv&menu-fechado=1&tema=claro (sem secao: Início).
-   Progresso da trilha, favoritos e último lugar visitado ficam só neste navegador (localStorage). */
+   Endereço aceita: ?secao=skills&menu=nv&categoria=...&selo=...&ordem=...&busca=...&tema=claro (sem secao: Explorar).
+   O endereço guarda a tela, o filtro e a busca: recarregar, puxar para atualizar ou voltar pelo navegador mantém o lugar.
+   Favoritos e último lugar visitado ficam só neste navegador (localStorage). */
 (function () {
   'use strict';
   var C = window.COMUNIDADE, P = C.P, DADOS = C.DADOS;
@@ -11,13 +12,20 @@
     secao: q.get('secao') || 'inicio',
     menu: q.get('menu') || null,
     item: q.get('abrir') || '',
-    menuAberto: !(q.get('menu-fechado') === '1' || q.get('menu') === 'fechado'),
     listaAberta: true,
     tema: q.get('tema') === 'claro' ? 'claro' : 'escuro',
     acessos: {},
-    busca: '',
-    buscaGeral: ''
+    busca: q.get('busca') || '',
+    buscaGeral: '',
+    filtros: {}
   };
+  // filtros vindos do endereço valem para o menu aberto (o padrão da seção skills é "Todas as skills")
+  (function () {
+    var f = {}, tem = false;
+    ['categoria', 'selo', 'ordem'].forEach(function (k) { if (q.get(k)) { f[k] = q.get(k); tem = true; } });
+    if (tem) estado.filtros[estado.menu || (estado.secao === 'skills' ? 'sk' : 'ca')] = f;
+  })();
+  var ORDEM_PADRAO = { sk: 'mais' };
   // atalho de endereço: ?secao=painel&abrir=s2 acha o menu que contém o item
   function acharMenu(s, id) {
     for (var i = 0; i < s.menus.length; i++) for (var j = 0; j < s.menus[i].itens.length; j++) if (s.menus[i].itens[j].id === id) return s.menus[i].id;
@@ -64,21 +72,28 @@
 
   // A tela atual fica no endereço: recarregar (ou um puxão sem querer) volta para o mesmo lugar, não para o Início.
   function gravarEndereco(secao, menu, item) {
+    estado.atual = [secao, menu, item];
     var u = new URLSearchParams();
     if (secao.id !== 'inicio') u.set('secao', secao.id);
     if (secao.menus.length > 1 && menu.id !== secao.menus[0].id) u.set('menu', menu.id);
     if (item) u.set('abrir', item.id);
-    if (!estado.menuAberto) u.set('menu-fechado', '1');
+    var f = estado.filtros[menu.id] || {};
+    if (f.categoria) u.set('categoria', f.categoria);
+    if (f.selo) u.set('selo', f.selo);
+    if (f.ordem && f.ordem !== (ORDEM_PADRAO[menu.id] || 'categoria')) u.set('ordem', f.ordem);
+    if (estado.busca.trim() && secao.id !== 'inicio') u.set('busca', estado.busca);
     if (estado.tema === 'claro') u.set('tema', 'claro');
     var novo = location.pathname + (u.toString() ? '?' + u.toString() : '') + location.hash;
     try { if (novo !== location.pathname + location.search + location.hash) history.replaceState(null, '', novo); } catch (e) { /* prévia sem histórico */ }
   }
-  // posição de rolagem por tela, guardada só nesta aba
-  // memória local: trilha "Comece aqui", favoritos e onde a pessoa parou (nada sai do navegador)
+  // filtro ou busca mudou sem redesenhar a tela: só atualiza o endereço
+  function gravarAtual() { if (estado.atual) gravarEndereco(estado.atual[0], estado.atual[1], estado.atual[2]); }
+  // memória local: favoritos e onde a pessoa parou (nada sai do navegador)
   function lerLocal(k, padrao) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? padrao : v; } catch (e) { return padrao; } }
   function gravarLocal(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* sem armazenamento: segue sem lembrar */ } }
-  var TRILHA_K = 'encaixou-trilha', SALVOS_K = 'encaixou-salvos', ULTIMO_K = 'encaixou-ultimo';
-  function marcarPasso(id, feito) { var t = lerLocal(TRILHA_K, {}); if (feito === false) delete t[id]; else t[id] = 1; gravarLocal(TRILHA_K, t); }
+  var SALVOS_K = 'encaixou-salvos', ULTIMO_K = 'encaixou-ultimo';
+  // a trilha de passos saiu (17/12/2026): apaga o progresso antigo guardado neste aparelho
+  try { localStorage.removeItem('encaixou-trilha'); } catch (e) { /* sem armazenamento */ }
   function salvo(chave) { return lerLocal(SALVOS_K, []).indexOf(chave) >= 0; }
   function alternarSalvo(chave) {
     var l = lerLocal(SALVOS_K, []), i = l.indexOf(chave);
@@ -122,62 +137,42 @@
     var listaVisivel = item ? estado.listaAberta : true;
 
     raiz.textContent = '';
-    raiz.appendChild(trilho(secao));
-    if (estado.menuAberto) raiz.appendChild(colunaMenus(secao, menu));
+    gravarEndereco(secao, menu, item);
+    raiz.appendChild(colunaMenus(secao, menu));
     if (listaVisivel) raiz.appendChild(colunaLista(secao, menu, item));
     if (item) raiz.appendChild(colunaDetalhe(secao, menu, item));
-    gravarEndereco(secao, menu, item);
-    if (secao.id === 'skills') {
-      gravarLocal(ULTIMO_K, { secao: secao.id, menu: menu.id, nome: menu.nome });
-      var PASSO = { nv: 'novidade', sk: 'skill', fb: 'ferramenta' };
-      if (PASSO[menu.id]) marcarPasso(PASSO[menu.id]);
-    }
+    if (secao.id === 'skills') gravarLocal(ULTIMO_K, { secao: secao.id, menu: menu.id, nome: menu.nome });
     var lista = raiz.querySelector('.lista');
     if (lista) lista.id = 'lista';
     if (foco) { var f = raiz.querySelector('[data-foco="' + foco + '"]'); if (f) f.focus(); }
   }
 
-  function trilho(secao) {
-    var n = el('nav', 'rail'); n.setAttribute('aria-label', 'Seções');
-    var m = el('a', 'rail-marca'); m.href = '../'; m.setAttribute('aria-label', 'encaixou.ia, página inicial');
-    var im = el('img'); im.src = '../assets/img/encaixou-icone-128.png'; im.alt = ''; im.width = 40; im.height = 40; m.appendChild(im);
-    n.appendChild(m);
-    DADOS.forEach(function (s) {
-      var on = s.id === secao.id;
-      var b = botaoIcone(s.d, s.nome, on ? 'on' : '', function () {
-        if (on) set({ menuAberto: !estado.menuAberto });
-        else set({ secao: s.id, menu: null, item: '', menuAberto: true, listaAberta: true });
-      });
-      if (on) b.setAttribute('aria-current', 'true');
-      n.appendChild(b);
-    });
-    var fim = el('div', 'rail-fim');
-    fim.appendChild(botaoIcone(estado.tema === 'claro' ? P.moon : P.sun, 'Trocar tema', '', function () { set({ tema: estado.tema === 'claro' ? 'escuro' : 'claro' }); }));
-    fim.appendChild(el('span', 'eu', 'M'));
-    n.appendChild(fim);
-    return n;
+  // Um menu só: todos os destinos no mesmo nível, com nome (o ícone acompanha, nunca substitui).
+  var DESTINOS = [['inicio', 'ca'], ['skills', 'nv'], ['skills', 'sk'], ['skills', 'fb'], ['inicio', 'sv']];
+  function acharDestino(sid, mid) {
+    var sec = DADOS.filter(function (x) { return x.id === sid; })[0];
+    return { secao: sec, menu: sec.menus.filter(function (m) { return m.id === mid; })[0] };
   }
+  function irPara(sid, mid, busca) { set({ secao: sid, menu: mid, item: '', listaAberta: true, busca: busca || '' }); }
 
   function colunaMenus(secao, menu) {
-    var n = el('nav', 'menus'); n.setAttribute('aria-label', 'Menus de ' + secao.nome);
-    var cab = el('div', 'menus-cab');
-    cab.appendChild(el('span', '', secao.nome));
-    cab.appendChild(botaoIcone('M15 5l-7 7 7 7', 'Minimizar menu', 'p', function () { set({ menuAberto: false }); }));
-    n.appendChild(cab);
-    secao.menus.forEach(function (m) {
+    var n = el('nav', 'menus'); n.setAttribute('aria-label', 'Comunidade');
+    var m = el('a', 'menus-marca'); m.href = '../'; m.setAttribute('aria-label', 'encaixou.ia, página inicial');
+    var im = el('img'); im.src = '../assets/img/encaixou-icone-128.png'; im.alt = ''; im.width = 32; im.height = 32; m.appendChild(im);
+    var mt = el('span', 'menus-marca-tx'); mt.appendChild(el('strong', '', 'encaixou.ia')); mt.appendChild(el('small', '', 'Comunidade')); m.appendChild(mt);
+    n.appendChild(m);
+    var lista = el('div', 'menus-lista');
+    DESTINOS.forEach(function (d) {
+      var x = acharDestino(d[0], d[1]);
       var b = el('button', 'menu-b'); b.type = 'button';
-      if (m.id === menu.id) b.setAttribute('aria-current', 'true');
-      var i = el('span', 'menu-i'); i.appendChild(ico(m.d)); b.appendChild(i);
-      b.appendChild(el('span', 'menu-t', m.nome));
-      if (m.trancado) { var l = ico(P.lock); l.setAttribute('aria-hidden', 'false'); l.setAttribute('role', 'img'); l.setAttribute('aria-label', 'Sem acesso'); b.appendChild(l); }
-      if (m.qtd) b.appendChild(el('span', 'qtd', m.qtd));
-      b.addEventListener('click', function () { set({ secao: secao.id, menu: m.id, item: '', listaAberta: true, busca: '' }); });
-      n.appendChild(b);
+      if (x.secao.id === secao.id && x.menu.id === menu.id) b.setAttribute('aria-current', 'page');
+      var i = el('span', 'menu-i'); i.appendChild(ico(x.menu.d)); b.appendChild(i);
+      b.appendChild(el('span', 'menu-t', x.menu.nome));
+      if (x.menu.id === 'sv') { var ns = lerLocal(SALVOS_K, []).length; if (ns) { var qd = el('span', 'qtd', String(ns)); qd.setAttribute('aria-label', ns === 1 ? '1 salvo' : ns + ' salvos'); b.appendChild(qd); } }
+      b.addEventListener('click', function () { irPara(d[0], d[1]); });
+      lista.appendChild(b);
     });
-    var pv = el('a', 'porta-volta'); pv.href = '../';
-    pv.appendChild(el('small', '', 'Quer isso feito para o seu negócio?'));
-    pv.appendChild(el('strong', '', 'Para meu negócio →'));
-    n.appendChild(pv);
+    n.appendChild(lista);
     var pl = el('div', 'plano');
     pl.appendChild(el('strong', '', 'Me pague um café ☕'));
     pl.appendChild(el('small', '', 'Uma ajuda de custo para continuar produzindo conteúdo e manter a comunidade no ar.'));
@@ -185,28 +180,40 @@
     ap.addEventListener('click', abrirApoio);
     pl.appendChild(ap);
     n.appendChild(pl);
+    var pv = el('a', 'porta-volta'); pv.href = '../';
+    pv.appendChild(el('small', '', 'Quer isso feito para o seu negócio?'));
+    pv.appendChild(el('strong', '', 'Para meu negócio →'));
+    n.appendChild(pv);
+    var rod = el('div', 'menus-rod');
+    var claro = estado.tema === 'claro';
+    var tb = el('button', 'tema-b'); tb.type = 'button'; tb.setAttribute('data-foco', 'tema');
+    tb.appendChild(ico(claro ? P.moon : P.sun)); tb.appendChild(el('span', '', claro ? 'Tema escuro' : 'Tema claro'));
+    tb.setAttribute('aria-label', claro ? 'Trocar para o tema escuro' : 'Trocar para o tema claro');
+    tb.addEventListener('click', function () { set({ tema: claro ? 'escuro' : 'claro' }); });
+    rod.appendChild(tb);
+    n.appendChild(rod);
     return n;
   }
 
   function colunaLista(secao, menu, item) {
     var s = el('section', 'lista' + (item ? ' com-detalhe' : '')); s.setAttribute('aria-label', menu.nome);
     var cab = el('div', 'lista-cab');
-    if (!estado.menuAberto) cab.appendChild(botaoIcone('M4 6h16M4 12h16M4 18h16', 'Abrir menu', 'p', function () { set({ menuAberto: true }); }));
     var t = el('span', 'tipo'); t.style.color = 'var(--app-laranja-texto)'; t.appendChild(ico(menu.d)); cab.appendChild(t);
     var tit = el('div', 'lista-tit');
     tit.appendChild(el('h1', '', menu.nome));
     var nSalvos = lerLocal(SALVOS_K, []).length;
-    var sub = menu.id === 'ca' ? 'primeiros passos' : menu.id === 'sv' ? (nSalvos === 1 ? '1 salvo' : nSalvos + ' salvos') : menu.itens.length === 1 ? '1 item' : menu.itens.length + ' itens';
-    tit.appendChild(el('span', '', secao.nome + ' · ' + sub));
+    var NOME_QTD = { nv: ['novidade', 'novidades'], sk: ['skill', 'skills'], fb: ['ferramenta', 'ferramentas'] }[menu.id] || ['item', 'itens'];
+    var sub = menu.id === 'ca' ? 'escolha por onde quer ir' : menu.id === 'sv' ? (nSalvos === 1 ? '1 salvo' : nSalvos + ' salvos') : menu.itens.length === 1 ? '1 ' + NOME_QTD[0] : menu.itens.length + ' ' + NOME_QTD[1];
+    tit.appendChild(el('span', '', 'Comunidade · ' + sub));
     cab.appendChild(tit);
     if (item) cab.appendChild(botaoIcone('M15 5l-7 7 7 7', 'Minimizar lista', 'p', function () { set({ listaAberta: false }); }));
     s.appendChild(cab);
 
     var bl = el('label', 'busca'); bl.appendChild(ico('M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4-4'));
     var inp = el('input'); inp.type = 'search'; inp.value = estado.busca; inp.placeholder = 'Buscar em ' + menu.nome; inp.setAttribute('aria-label', 'Buscar nesta lista'); inp.setAttribute('data-foco', 'busca');
-    inp.addEventListener('input', function () { estado.busca = inp.value; if (cards) filtrar(); });
+    inp.addEventListener('input', function () { estado.busca = inp.value; gravarAtual(); if (cards) filtrar(); });
     bl.appendChild(inp);
-    if (secao.id === 'inicio') return menu.id === 'sv' ? paginaSalvos(s) : paginaComece(s);
+    if (secao.id === 'inicio') return menu.id === 'sv' ? paginaSalvos(s) : paginaExplorar(s);
     if (secao.id === 'skills') {
       if (menu.id === 'fb') {
         s.appendChild(el('p', 'breve-intro', 'Programas que você não usa em primeiro plano, mas fazem seu agente trabalhar melhor e o negócio rodar.'));
@@ -222,7 +229,7 @@
         s.appendChild(bl);
         return listaFiltrada(s, menu, inp, {
           filtros: [{ cls: 'filtro-tema', rotulo: 'Edição', campo: 'categoria', todos: 'Todas as edições' }],
-          cartao: cartaoNovidade, vazio: 'Nenhuma novidade com esse filtro.',
+          cartao: cartaoNovidade, vazio: 'Nenhuma novidade com esse filtro.', classe: 'nov-lista',
           aviso: el('p', 'ferr-aviso', 'Preços e condições conforme a fonte na data de cada card e podem mudar; confira no link antes de assinar.')
         });
       }
@@ -263,14 +270,14 @@
   // Lista com barra de filtros (usada nas skills e nas ferramentas de bastidores).
   // cfg.filtros: seletores por campo do item; cfg.ordem: ordenar por estrelas; cfg.cartao: monta o card.
   function listaFiltrada(s, menu, inp, cfg) {
-    estado.filtros = estado.filtros || {};
-    var f = estado.filtros[menu.id] = estado.filtros[menu.id] || { ordem: 'categoria' };
+    var f = estado.filtros[menu.id] = estado.filtros[menu.id] || {};
+    if (!f.ordem) f.ordem = 'categoria';
     var barra = el('div', 'filtros'); barra.setAttribute('role', 'group'); barra.setAttribute('aria-label', 'Filtros');
     function seletor(cls, rotulo, opcoes, chave) {
       var lb = el('label', 'filtro'); lb.appendChild(el('span', '', rotulo));
       var se = el('select', cls);
       opcoes.forEach(function (o) { var op = el('option', '', o[1]); op.value = o[0]; se.appendChild(op); });
-      se.value = f[chave] || opcoes[0][0]; se.addEventListener('change', function () { f[chave] = se.value; montar(); });
+      se.value = f[chave] || opcoes[0][0]; se.addEventListener('change', function () { f[chave] = se.value; gravarAtual(); montar(); });
       lb.appendChild(se); barra.appendChild(lb);
     }
     cfg.filtros.forEach(function (fi) {
@@ -282,7 +289,7 @@
     s.appendChild(barra);
     if (cfg.aviso) s.appendChild(cfg.aviso);
 
-    var grade = el('div', 'itens skills-lista'); s.appendChild(grade);
+    var grade = el('div', 'itens skills-lista' + (cfg.classe ? ' ' + cfg.classe : '')); s.appendChild(grade);
     var cards = menu.itens.map(function (i) { var k = cfg.cartao(i); k.i = i; return k; });
     var vazio = el('p', 'vazio', cfg.vazio); vazio.hidden = true; s.appendChild(vazio);
     function montar() {
@@ -313,7 +320,6 @@
   // Skills agrupadas por repositório: um card por repo (nome, estrelas, criador e botão do repo inteiro),
   // com as skills minimizadas, uma por linha. Clicar no nome abre um cartãozinho com o valor da skill e o botão Acessar.
   function listaRepos(s, menu, inp) {
-    estado.filtros = estado.filtros || {};
     var f = estado.filtros[menu.id] = estado.filtros[menu.id] || {};
     if (f.ordem !== 'menos') f.ordem = 'mais';
     estado.skillsAbertas = estado.skillsAbertas || {};
@@ -335,7 +341,7 @@
       var lb = el('label', 'filtro'); lb.appendChild(el('span', '', rotulo));
       var se = el('select', cls);
       opcoes.forEach(function (o) { var op = el('option', '', o[1]); op.value = o[0]; se.appendChild(op); });
-      se.value = f[chave] || opcoes[0][0]; se.addEventListener('change', function () { f[chave] = se.value; montar(); });
+      se.value = f[chave] || opcoes[0][0]; se.addEventListener('change', function () { f[chave] = se.value; gravarAtual(); montar(); });
       lb.appendChild(se); barra.appendChild(lb);
     }
     var temas = [];
@@ -447,22 +453,17 @@
   }
   var GRUPO = { nv: 'Novidades descomplicadas', sk: 'Skills', fb: 'Ferramentas de bastidores' };
 
-  var PASSOS = [
-    { id: 'novidade', tit: 'Leia a novidade do dia', txt: 'O que mudou em tecnologia e IA, traduzido para o dia a dia do pequeno negócio, com custo e como ter acesso.', ir: 'nv', botao: 'Abrir as novidades' },
-    { id: 'skill', tit: 'Escolha uma skill', txt: 'Um pacote de instruções que ensina o seu agente de IA a fazer uma tarefa do jeito certo. Comece pelo seu problema.', ir: 'sk', botao: 'Ver as skills' },
-    { id: 'ferramenta', tit: 'Conheça uma ferramenta de bastidores', txt: 'Programas que fazem o agente trabalhar melhor e o negócio rodar, cada um com selo de preço honesto.', ir: 'fb', botao: 'Ver as ferramentas' },
-    { id: 'projeto', tit: 'Mostre o que você criou', txt: 'Mande o seu projeto pelo WhatsApp: o que deu certo e onde travou. Os melhores aprendizados viram conteúdo aqui.', zap: 'Oi! Sou da comunidade encaixou.ia e quero mostrar o que eu criei:', botao: 'Mandar pelo WhatsApp' }
-  ];
-
-  function paginaComece(s) {
-    s.appendChild(el('p', 'breve-intro', 'A comunidade é aberta e gratuita, para estudar e compartilhar como usar IA e tecnologia no seu negócio. Quatro passos para começar; o progresso fica guardado neste aparelho.'));
+  // Explorar: mapa da comunidade. Cada destino é uma escolha, em qualquer ordem, com uma frase do que tem lá.
+  // Sem passos, sem progresso cobrado: a sugestão de começo é só um convite.
+  function paginaExplorar(s) {
+    s.appendChild(el('p', 'breve-intro', 'A comunidade é aberta e gratuita, para estudar e compartilhar como usar IA e tecnologia no seu negócio. Explore na ordem que quiser e volte quando der.'));
     // busca geral
     var bl = el('label', 'busca busca-g'); bl.appendChild(ico('M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4-4'));
     var inp = el('input', 'busca-geral'); inp.type = 'search'; inp.placeholder = 'Buscar em novidades, skills e ferramentas'; inp.setAttribute('aria-label', 'Buscar em toda a comunidade'); inp.setAttribute('data-foco', 'busca-geral');
     inp.value = estado.buscaGeral || '';
     bl.appendChild(inp); s.appendChild(bl);
     var res = el('div', 'busca-res-lista'); res.setAttribute('aria-live', 'polite'); s.appendChild(res);
-    var corpo = el('div', 'comece'); s.appendChild(corpo);
+    var corpo = el('div', 'explorar-corpo'); s.appendChild(corpo);
     var idx = null;
     function buscar() {
       var t = inp.value.trim().toLowerCase(); estado.buscaGeral = inp.value;
@@ -479,12 +480,12 @@
         g.slice(0, 5).forEach(function (x) {
           var b = el('button', 'busca-res'); b.type = 'button';
           b.appendChild(el('strong', '', x.tit)); b.appendChild(el('small', '', x.sub));
-          b.addEventListener('click', function () { set({ secao: 'skills', menu: mid, item: '', busca: inp.value.trim(), listaAberta: true }); });
+          b.addEventListener('click', function () { irPara('skills', mid, inp.value.trim()); });
           box.appendChild(b);
         });
         if (g.length > 5) {
           var mais = el('button', 'btn-mais', 'Ver os ' + g.length + ' resultados em ' + GRUPO[mid] + ' →'); mais.type = 'button';
-          mais.addEventListener('click', function () { set({ secao: 'skills', menu: mid, item: '', busca: inp.value.trim(), listaAberta: true }); });
+          mais.addEventListener('click', function () { irPara('skills', mid, inp.value.trim()); });
           box.appendChild(mais);
         }
         res.appendChild(box);
@@ -498,40 +499,52 @@
       var c = el('div', 'continuar');
       var tx = el('div'); tx.appendChild(el('small', '', 'Continuar de onde parou')); tx.appendChild(el('strong', '', ult.nome)); c.appendChild(tx);
       var vb = el('button', 'bt p', 'Voltar para lá'); vb.type = 'button';
-      vb.addEventListener('click', function () { set({ secao: ult.secao, menu: ult.menu, item: '', listaAberta: true, busca: '' }); });
+      vb.addEventListener('click', function () { irPara(ult.secao, ult.menu); });
       c.appendChild(vb); corpo.appendChild(c);
     }
 
-    // trilha
-    var feitos = lerLocal(TRILHA_K, {});
-    var n = PASSOS.filter(function (p) { return feitos[p.id]; }).length;
-    var prog = el('div', 'trilha-prog');
-    prog.appendChild(el('span', '', n + ' de ' + PASSOS.length + ' passos feitos'));
-    var barra = el('div', 'trilha-barra'); barra.setAttribute('role', 'progressbar'); barra.setAttribute('aria-valuemin', '0'); barra.setAttribute('aria-valuemax', String(PASSOS.length)); barra.setAttribute('aria-valuenow', String(n)); barra.setAttribute('aria-label', 'Progresso dos primeiros passos');
-    var fill = el('i'); fill.style.width = (100 * n / PASSOS.length) + '%'; barra.appendChild(fill); prog.appendChild(barra);
-    corpo.appendChild(prog);
-    var ol = el('ol', 'trilha');
-    PASSOS.forEach(function (p, k) {
-      var feito = !!feitos[p.id];
-      var li = el('li', 'trilha-passo'); li.setAttribute('data-feito', feito ? 'sim' : 'nao');
-      var mk = el('button', 'trilha-marca'); mk.type = 'button'; mk.setAttribute('aria-pressed', feito ? 'true' : 'false');
-      mk.setAttribute('aria-label', (feito ? 'Desmarcar: ' : 'Marcar como feito: ') + p.tit);
-      mk.appendChild(el('span', '', feito ? '✓' : String(k + 1)));
-      mk.addEventListener('click', function () { marcarPasso(p.id, !feito); desenhar(); });
-      li.appendChild(mk);
-      var tx2 = el('div', 'trilha-tx'); tx2.appendChild(el('h2', '', p.tit)); tx2.appendChild(el('p', '', p.txt));
-      var ir;
-      if (p.zap) { ir = novaAba(el('a', 'trilha-ir bt', p.botao + ' ↗')); ir.href = WHATS + '?text=' + encodeURIComponent(p.zap); ir.addEventListener('click', function () { marcarPasso(p.id); setTimeout(desenhar, 0); }); }
-      else { ir = el('button', 'trilha-ir bt', p.botao + ' →'); ir.type = 'button'; ir.addEventListener('click', function () { set({ secao: 'skills', menu: p.ir, item: '', listaAberta: true, busca: '' }); }); }
-      tx2.appendChild(ir); li.appendChild(tx2); ol.appendChild(li);
+    // convite (nunca obrigação): a novidade mais recente
+    var nv = acharDestino('skills', 'nv').menu, primeira = nv.itens[0];
+    if (primeira) {
+      var cv = el('div', 'convite-dia');
+      var ctx = el('div');
+      ctx.appendChild(el('small', '', 'Se quiser, comece pela novidade do dia'));
+      ctx.appendChild(el('strong', '', primeira.titulo));
+      cv.appendChild(ctx);
+      var lb = el('button', 'bt', 'Ler a novidade →'); lb.type = 'button';
+      lb.addEventListener('click', function () { irPara('skills', 'nv'); });
+      cv.appendChild(lb); corpo.appendChild(cv);
+    }
+
+    // mapa: os destinos como escolhas, com o que tem em cada um (números contados dos dados)
+    var nSk = acharDestino('skills', 'sk').menu.itens.length, nFb = acharDestino('skills', 'fb').menu.itens.length, nSv = lerLocal(SALVOS_K, []).length;
+    var mapa = el('div', 'explorar');
+    [
+      { ir: ['skills', 'nv'], tit: 'Novidades descomplicadas', tx: 'O que mudou em tecnologia e IA, traduzido para o dia a dia do pequeno negócio, com custo e como ter acesso já.', meta: nv.itens.length + ' novidades, as mais recentes no topo' },
+      { ir: ['skills', 'sk'], tit: 'Todas as skills', tx: 'Pacotes de instruções que ensinam o seu agente de IA a fazer uma tarefa do jeito certo. Procure pelo seu problema.', meta: nSk + ' skills, por repositório' },
+      { ir: ['skills', 'fb'], tit: 'Ferramentas de bastidores', tx: 'Programas que fazem o agente trabalhar melhor e o negócio rodar, cada um com selo de preço honesto.', meta: nFb + ' ferramentas, por categoria' },
+      { ir: ['inicio', 'sv'], tit: 'Salvos', tx: 'O que você marcou com a estrela para achar depois. Fica guardado neste aparelho.', meta: nSv === 1 ? '1 salvo' : nSv + ' salvos' },
+      { apoio: true, tit: 'Seja um apoiador', tx: 'A comunidade é gratuita. Se ela te ajuda, um café ajuda a continuar produzindo conteúdo e manter tudo no ar.', meta: 'Pix, valor que você escolher' }
+    ].forEach(function (x) {
+      var d = x.ir ? acharDestino(x.ir[0], x.ir[1]).menu : null;
+      var b = el('button', 'explorar-card' + (x.apoio ? ' apoio-card' : '')); b.type = 'button';
+      var ic = el('span', 'explorar-i'); ic.appendChild(ico(d ? d.d : P.star)); b.appendChild(ic);
+      var t = el('span', 'explorar-txt');
+      t.appendChild(el('span', 'explorar-tit', x.tit));
+      t.appendChild(el('span', 'explorar-tx', x.tx));
+      t.appendChild(el('span', 'explorar-meta', x.meta));
+      b.appendChild(t);
+      b.appendChild(el('span', 'explorar-seta', '→'));
+      b.addEventListener('click', x.apoio ? abrirApoio : function () { irPara(x.ir[0], x.ir[1]); });
+      mapa.appendChild(b);
     });
-    corpo.appendChild(ol);
+    corpo.appendChild(mapa);
 
     // convite discreto para contratar
-    var cv = el('p', 'comece-negocio');
-    cv.appendChild(document.createTextNode('Prefere que alguém construa para você? '));
-    var la = el('a', '', 'Conheça o sob medida da encaixou.ia →'); la.href = '../'; cv.appendChild(la);
-    corpo.appendChild(cv);
+    var cn = el('p', 'comece-negocio');
+    cn.appendChild(document.createTextNode('Prefere que alguém construa para você? '));
+    var la = el('a', '', 'Conheça o sob medida da encaixou.ia →'); la.href = '../'; cn.appendChild(la);
+    corpo.appendChild(cn);
     if (inp.value) buscar();
     return s;
   }
@@ -544,7 +557,7 @@
       v.appendChild(el('strong', '', 'Nada salvo ainda'));
       v.appendChild(el('p', '', 'Toque na estrela de qualquer novidade, skill ou ferramenta para guardar aqui e achar depois.'));
       var b = el('button', 'bt p', 'Ver as novidades →'); b.type = 'button';
-      b.addEventListener('click', function () { set({ secao: 'skills', menu: 'nv', item: '', listaAberta: true, busca: '' }); });
+      b.addEventListener('click', function () { irPara('skills', 'nv'); });
       v.appendChild(b); s.appendChild(v);
       return s;
     }
@@ -590,27 +603,106 @@
     return { b: c, texto: (i.nome + ' ' + i.descricao + ' ' + i.categoria + ' ' + i.selo + ' ' + i.preco).toLowerCase() };
   }
 
-  // Card de novidade: título, o que aconteceu, ganho real, custo, como ter acesso, data, fonte e link em nova aba
+  // Card de novidade em prévia: data, título, resumo de 1 a 2 linhas, selo de custo (quando o texto do custo
+  // começa por Pago, Grátis ou Freemium), fonte e salvar. Cada assunto é um mini-card que amplia sobre a tela.
+  var ASSUNTOS = [['aconteceu', 'O que aconteceu'], ['ganho', 'Ganho real no dia a dia'], ['custo', 'Custo previsto'], ['acesso', 'Como ter acesso já']];
+  // primeira frase do "o que aconteceu" vira o resumo; o mini-card mostra o resto (o texto inteiro fica no ampliado)
+  function partirResumo(t) {
+    var m = /^(.{30,}?[.!?])\s+(?=["'(A-ZÁÉÍÓÚÂÊÔÃÕÇ0-9])/.exec(t);
+    return m ? [m[1], t.slice(m[0].length)] : [t, t];
+  }
   function cartaoNovidade(i) {
     var c = el('article', 'item skill nov-card');
     var tx = el('div', 'item-txt');
     var p = i.data.split('-');
     var topo = el('div', 'skill-topo');
     var dt = el('time', 'nov-data', p[2] + '/' + p[1] + '/' + p[0]); dt.dateTime = i.data; topo.appendChild(dt);
+    var selo = /^(Pago|Grátis|Freemium)\b/.exec(i.custo);
+    if (selo) topo.appendChild(el('span', 'ferr-selo nov-selo ' + (SELO[selo[1]] || ''), selo[1]));
     var a = novaAba(el('a', 'ferr-link nov-link', 'Abrir fonte ↗')); a.href = i.link; a.setAttribute('aria-label', 'Abrir a fonte de: ' + i.titulo + ' (abre em nova aba)');
     topo.appendChild(botaoSalvar('nov:' + i.link, i.titulo, aoMudarSalvo));
     topo.appendChild(a);
     tx.appendChild(topo);
     tx.appendChild(el('h2', 'item-tit nov-tit', i.titulo));
-    function bloco(rot, txt, cls) { var d = el('div', 'nov-bloco' + (cls ? ' ' + cls : '')); d.appendChild(el('strong', '', rot)); d.appendChild(el('p', '', txt)); tx.appendChild(d); return d; }
-    bloco('O que aconteceu', i.aconteceu);
-    bloco('Ganho real no dia a dia', i.ganho, 'nov-ganho');
-    var cu = bloco('Custo previsto', i.custo);
-    if (/confirmar/i.test(i.custo)) cu.appendChild(el('span', 'nov-confirmar', 'ⓘ Parte do custo ainda a confirmar na página oficial.'));
-    bloco('Como ter acesso já', i.acesso);
+    var partes = partirResumo(i.aconteceu);
+    tx.appendChild(el('p', 'nov-resumo', partes[0]));
+    var grade = el('div', 'nov-minis');
+    ASSUNTOS.forEach(function (as) {
+      var b = el('button', 'nov-mini nov-mini-' + as[0]); b.type = 'button'; b.setAttribute('aria-haspopup', 'dialog');
+      b.appendChild(el('span', 'nov-mini-rot', as[1]));
+      b.appendChild(el('span', 'nov-mini-tx', as[0] === 'aconteceu' ? partes[1] : i[as[0]]));
+      if (as[0] === 'custo' && /confirmar/i.test(i.custo)) b.appendChild(el('span', 'nov-confirmar', 'ⓘ Parte do custo ainda a confirmar na página oficial.'));
+      var mais = el('span', 'nov-mini-mais'); mais.appendChild(ico('M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7')); mais.appendChild(el('span', '', 'Ampliar'));
+      b.appendChild(mais);
+      b.setAttribute('aria-label', as[1] + ': ampliar. ' + i.titulo);
+      b.addEventListener('click', function (e) { e.stopPropagation(); ampliar(b, i, as); });
+      grade.appendChild(b);
+    });
+    tx.appendChild(grade);
     tx.appendChild(el('p', 'nov-fonte', 'Fonte: ' + i.fonte));
     c.appendChild(tx);
     return { b: c, texto: (i.titulo + ' ' + i.aconteceu + ' ' + i.ganho + ' ' + i.custo + ' ' + i.acesso + ' ' + i.fonte).toLowerCase() };
+  }
+
+  // Mini-card ampliado: cresce a partir do lugar dele, com fundo escurecido. Fecha ao clicar fora, com Esc ou no X;
+  // a lista fica intacta por baixo (mesma rolagem, filtro e busca) e o foco volta para o mini-card.
+  var zoom = null;
+  function semMovimento() { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
+  function ampliar(origem, i, as) {
+    if (zoom) return;
+    var z = el('div', 'nov-zoom'); z.setAttribute('role', 'dialog'); z.setAttribute('aria-modal', 'true'); z.setAttribute('aria-labelledby', 'nov-zoom-t');
+    var fundo = el('div', 'nov-zoom-fundo'); z.appendChild(fundo);
+    var cx = el('div', 'nov-zoom-cx nov-zoom-' + as[0]);
+    var cab = el('div', 'nov-zoom-cab');
+    var h = el('h2', '', as[1]); h.id = 'nov-zoom-t'; cab.appendChild(h);
+    var fx = botaoIcone('M6 6l12 12M18 6L6 18', 'Fechar', 'p nov-zoom-fechar', function () { fechar(); }); cab.appendChild(fx);
+    cx.appendChild(cab);
+    cx.appendChild(el('p', 'nov-zoom-de', i.titulo));
+    cx.appendChild(el('p', 'nov-zoom-tx', i[as[0]]));
+    if (as[0] === 'custo' && /confirmar/i.test(i.custo)) cx.appendChild(el('p', 'nov-zoom-nota', 'ⓘ Parte do custo ainda a confirmar na página oficial. Preços e condições podem mudar; confira antes de assinar.'));
+    var rod = el('div', 'nov-zoom-rod');
+    var p = i.data.split('-');
+    rod.appendChild(el('span', 'nov-zoom-fonte', 'Fonte: ' + i.fonte + ' · ' + p[2] + '/' + p[1] + '/' + p[0]));
+    var a = novaAba(el('a', 'bt p nov-zoom-link', (as[0] === 'acesso' ? 'Ir para a página oficial' : 'Abrir fonte') + ' ↗')); a.href = i.link;
+    rod.appendChild(a);
+    cx.appendChild(rod);
+    z.appendChild(cx);
+    document.body.appendChild(z);
+    document.documentElement.classList.add('com-zoom');
+    zoom = z;
+    // cresce a partir do mini-card (FLIP); com movimento reduzido, só aparece
+    var r0 = origem.getBoundingClientRect(), r1 = cx.getBoundingClientRect();
+    if (!semMovimento() && cx.animate && r1.width) {
+      var dx = (r0.left + r0.width / 2) - (r1.left + r1.width / 2), dy = (r0.top + r0.height / 2) - (r1.top + r1.height / 2);
+      cx.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + Math.max(r0.width / r1.width, 0.2) + ',' + Math.max(r0.height / r1.height, 0.1) + ')', opacity: 0.4 }, { transform: 'none', opacity: 1 }], { duration: 280, easing: 'cubic-bezier(.2,.8,.2,1)' });
+      fundo.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' });
+    } else if (cx.animate) {
+      cx.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 120 });
+    }
+    fx.focus({ preventScroll: true });
+    fundo.addEventListener('click', function () { fechar(); });
+    z.addEventListener('click', function (e) { if (e.target === z) fechar(); });
+    function tecla(e) {
+      if (e.key === 'Escape') { e.preventDefault(); fechar(); return; }
+      if (e.key === 'Tab') { // foco preso no ampliado
+        var fs = cx.querySelectorAll('button, a[href]'), pr = fs[0], ul = fs[fs.length - 1];
+        if (e.shiftKey && document.activeElement === pr) { e.preventDefault(); ul.focus(); }
+        else if (!e.shiftKey && document.activeElement === ul) { e.preventDefault(); pr.focus(); }
+      }
+    }
+    document.addEventListener('keydown', tecla);
+    function fechar() {
+      if (zoom !== z) return;
+      zoom = null;
+      document.removeEventListener('keydown', tecla);
+      var fim = function () { z.remove(); document.documentElement.classList.remove('com-zoom'); if (origem.isConnected) origem.focus({ preventScroll: true }); };
+      if (!semMovimento() && cx.animate) {
+        var rA = origem.getBoundingClientRect(), rB = cx.getBoundingClientRect();
+        var dx2 = (rA.left + rA.width / 2) - (rB.left + rB.width / 2), dy2 = (rA.top + rA.height / 2) - (rB.top + rB.height / 2);
+        fundo.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, fill: 'forwards' });
+        cx.animate([{ transform: 'none', opacity: 1 }, { transform: 'translate(' + dx2 + 'px,' + dy2 + 'px) scale(' + Math.max(rA.width / rB.width, 0.2) + ',' + Math.max(rA.height / rB.height, 0.1) + ')', opacity: 0 }], { duration: 200, easing: 'ease-in', fill: 'forwards' }).onfinish = fim;
+      } else fim();
+    }
   }
 
   // ícone oficial do GitHub (Octicons mark-github, licença MIT)

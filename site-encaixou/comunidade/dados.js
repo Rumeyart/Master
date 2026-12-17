@@ -3,6 +3,7 @@
 window.COMUNIDADE = (function () {
     const P = {
       home: 'M4 11l8-7 8 7v9h-5v-6h-6v6H4z',
+      compass: 'M12 3a9 9 0 100 18 9 9 0 000-18zM15.5 8.5l-2 5-5 2 2-5z',
       users: 'M9 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.5a3.5 3.5 0 010 6.5M18 14c2.3.6 3.5 2.6 3.5 6',
       book: 'M12 6C10 4.5 7 4 4 4.5v14c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-14C17 4 14 4.5 12 6zM12 6v14',
       cal: 'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5',
@@ -80,7 +81,7 @@ window.COMUNIDADE = (function () {
     // com pessoas e números fictícios) saíram: estão listadas no HANDOFF.md e no histórico do Git.
     const DADOS = [
       { id: 'inicio', nome: 'Início', d: P.home, menus: [
-        { id: 'ca', nome: 'Comece aqui', d: P.spark, itens: [] },
+        { id: 'ca', nome: 'Explorar', d: P.compass, itens: [] },
         { id: 'sv', nome: 'Salvos', d: P.star, itens: [] }
       ] },
       // Skills: as 50 abertas (skills.js, lista vetada pelo Caio) agrupadas por categoria, e as feitas pela encaixou no fim.
