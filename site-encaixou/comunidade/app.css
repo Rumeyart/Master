@@ -364,26 +364,11 @@ html.com-zoom { overflow: hidden; }
 /* Comunidade Encaixada: entrada, apresentação do nome (mesma letra do título do início) e perfil */
 .app-carregando, .app-entrada { display: block; }
 .app-espera { padding: var(--space-xl); color: var(--app-suave); font-size: var(--text-sm); }
-.entrada { min-height: 100svh; max-width: 64rem; margin: 0 auto; display: flex; flex-direction: column; justify-content: center; gap: var(--space-lg); padding: var(--space-2xl, 3rem) var(--space-lg); }
-.entrada-marca { display: inline-flex; align-items: center; gap: 10px; align-self: flex-start; color: var(--app-suave-2); font-size: var(--text-sm); text-decoration: none; }
-.entrada-marca img { width: 28px; height: 28px; }
 .entrada-nome, .apresentacao-nome { font-family: var(--font-display); font-weight: var(--display-weight, 300); letter-spacing: var(--tracking-display); line-height: 1.02; max-width: none; }
-.entrada-nome { font-size: var(--text-display); }
-.entrada-linha { font-size: var(--text-lead, 1.25rem); line-height: 1.45; color: var(--app-suave-2); max-width: 40ch; }
-.entrada-lista { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(13.5rem, 1fr)); gap: var(--space-sm); }
-.entrada-lista li { display: flex; gap: 12px; align-items: flex-start; padding: 14px; border: var(--rule-hair) solid var(--app-linha); border-radius: var(--radius-control); background: var(--app-card); }
-.entrada-lista li > span:last-child { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.entrada-lista strong { font-size: var(--text-sm); font-weight: 500; }
-.entrada-lista small { font-size: var(--text-xs); line-height: 1.5; color: var(--app-suave); }
-.entrada-acao { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-sm); max-width: 36rem; }
-.entrada-google { min-height: 44px; display: flex; align-items: center; }
 .entrada-espera { font-size: var(--text-sm); color: var(--app-suave); }
 .entrada-msg { margin: 0; padding: 10px 14px; border: var(--rule-hair) solid var(--app-sel-borda); border-radius: var(--radius-control); font-size: var(--text-sm); color: var(--app-texto); }
 .entrada-msg.erro { border-color: var(--color-sinal); }
 .entrada-msg[hidden] { display: none; }
-.entrada-lgpd { font-size: var(--text-xs); line-height: 1.6; color: var(--app-suave); max-width: 52ch; }
-.entrada-lgpd a, .entrada-porta { color: var(--app-sel-borda); }
-.entrada-porta { align-self: flex-start; font-size: var(--text-sm); }
 .apresentacao { align-items: flex-start; padding-bottom: var(--space-sm); }
 .apresentacao .tipo { margin-top: 6px; }
 .lista-tit h1.apresentacao-nome { font-size: clamp(2rem, 2.4vw + 1rem, 3rem); line-height: 1.05; letter-spacing: var(--tracking-display); }
@@ -404,7 +389,6 @@ html.com-zoom { overflow: hidden; }
   .menus-rod { grid-column: 1 / -1; grid-row: auto; order: 9; }
   .menus .tema-b { position: absolute; top: var(--space-sm); right: 16px; }
   .menus { position: relative; }
-  .entrada { padding: var(--space-xl) var(--space-md); justify-content: flex-start; }
   .lista-tit h1.apresentacao-nome { font-size: 2.1rem; }
 }
 .entrada-nome .sinal, .apresentacao-nome .sinal { font-size: inherit; color: var(--color-sinal); letter-spacing: inherit; }
@@ -413,17 +397,6 @@ html.com-zoom { overflow: hidden; }
 .breve-ir { margin-top: 4px; display: inline-flex; align-items: center; text-decoration: none; }
 
 /* entrada com e-mail e senha ou Google (17/12/2026) */
-.entrada-acao { max-width: 56rem; width: 100%; align-items: stretch; }
-.entrada-opcoes { display: grid; grid-template-columns: 1fr auto 1.15fr; gap: var(--space-md); align-items: start; padding: var(--space-md); border: var(--rule-hair) solid var(--app-linha); border-radius: var(--radius-control); background: var(--app-card); }
-.entrada-modo-esqueci .entrada-opcoes, .entrada-modo-nova-senha .entrada-opcoes { grid-template-columns: minmax(0, 26rem); }
-.entrada-col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-.entrada-sub { font-size: var(--text-sm); font-weight: 500; color: var(--app-texto); margin: 0; }
-.entrada-nota, .entrada-regra { margin: 0; font-size: var(--text-xs); line-height: 1.5; color: var(--app-suave); }
-.entrada-ou { align-self: stretch; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: var(--app-suave); font-size: var(--text-xs); }
-.entrada-ou::before, .entrada-ou::after { content: ''; flex: 1; width: 1px; background: var(--app-linha); }
-.entrada-abas { display: inline-flex; gap: 4px; padding: 4px; border: var(--rule-hair) solid var(--app-linha); border-radius: var(--radius-pill); align-self: flex-start; }
-.entrada-aba { min-height: 36px; padding: 0 14px; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--app-suave-2); font: inherit; font-size: var(--text-sm); cursor: pointer; }
-.entrada-aba[aria-pressed="true"] { background: var(--color-sinal); color: var(--color-sinal-ink); font-weight: 500; }
 .campo { display: flex; flex-direction: column; gap: 6px; }
 .campo label { font-size: var(--text-xs); color: var(--app-suave-2); }
 .campo input { min-height: 44px; width: 100%; padding: 0 12px; border: var(--rule-hair) solid var(--app-linha); border-radius: var(--radius-control); background: transparent; color: var(--app-texto); font: inherit; font-size: 16px; }
@@ -432,20 +405,36 @@ html.com-zoom { overflow: hidden; }
 .campo-senha input { padding-right: 48px; }
 .entrada-olho { position: absolute; right: 2px; top: 50%; transform: translateY(-50%); display: flex; align-items: center; justify-content: center; width: 44px; height: 40px; border: 0; background: transparent; color: var(--app-suave-2); cursor: pointer; }
 .entrada-olho svg { width: 20px; height: 20px; }
-.entrada-enviar { min-height: 44px; align-self: stretch; }
-.entrada-enviar:disabled { opacity: .6; cursor: progress; }
-.entrada-links { display: flex; flex-wrap: wrap; gap: 4px 16px; }
-.entrada-link, .entrada-sem-conta { padding: 6px 0; border: 0; background: transparent; color: var(--app-sel-borda); font: inherit; font-size: var(--text-xs); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; text-align: left; }
-.entrada-sem-conta { align-self: flex-start; font-size: var(--text-sm); }
 .entrar-caixa { display: flex; flex-direction: column; gap: 6px; padding: 10px; border: var(--rule-hair) solid var(--app-linha); border-radius: var(--radius-control); }
 .entrar-caixa small { font-size: var(--text-xs); line-height: 1.5; color: var(--app-suave); }
 .entrar-b { min-height: 40px; }
 .perfil-apagar { padding: 0; border: 0; background: transparent; color: var(--app-suave); font: inherit; font-size: var(--text-xs); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .conta-recado { margin: 0 0 var(--space-sm); padding: 10px 14px; border: var(--rule-hair) solid var(--app-sel-borda); border-radius: var(--radius-control); font-size: var(--text-sm); }
-@media (max-width: 760px) {
-  .entrada-opcoes { grid-template-columns: minmax(0, 1fr); }
-  .entrada-ou { flex-direction: row; }
-  .entrada-ou::before, .entrada-ou::after { width: auto; height: 1px; }
+/* entrada em card único e centralizado (pedido do Caio, 17/12/2026): uma coluna, uma largura, um esquadro */
+.entrada { min-height: 100svh; display: grid; place-items: center; padding: var(--space-lg) 16px; }
+.entrada-cartao { width: 100%; max-width: 25rem; display: flex; flex-direction: column; gap: 20px; padding: 36px 32px 24px; border: var(--rule-hair) solid var(--app-linha); border-radius: var(--radius-card, 4px); background: var(--app-card); }
+.entrada-cartao .entrada-nome { margin: 0 0 4px; font-size: 1.875rem; line-height: 1.1; text-align: center; }
+.entrada-corpo, .entrada-form { display: flex; flex-direction: column; gap: 14px; }
+.entrada-corpo { gap: 16px; }
+.entrada-cartao .campo input { border-radius: 4px; } /* mesmo canto do botão do Google, que vem pronto com 4px */
+.campo label { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.entrada-regra { font-size: var(--text-xs); color: var(--app-suave); }
+.entrada-enviar, .entrada-google { width: 100%; }
+.entrada-enviar { min-height: 44px; margin-top: 6px; border-radius: 4px; font-size: var(--text-md); }
+.entrada-enviar:disabled { opacity: .6; cursor: progress; }
+.entrada-ou { display: flex; align-items: center; gap: 12px; color: var(--app-suave); font-size: var(--text-xs); }
+.entrada-ou::before, .entrada-ou::after { content: ''; flex: 1; height: 1px; background: var(--app-linha); }
+.entrada-google { min-height: 44px; display: flex; align-items: center; justify-content: center; }
+.entrada-google > div, .entrada-google iframe { margin: 0 auto !important; }
+.entrada-espera { font-size: var(--text-sm); color: var(--app-suave); text-align: center; }
+.entrada-links { display: flex; justify-content: space-between; gap: 8px; }
+.entrada-link { min-height: 40px; padding: 0; border: 0; background: transparent; color: var(--app-suave-2); font: inherit; font-size: var(--text-sm); cursor: pointer; text-decoration: underline; text-decoration-color: var(--app-linha); text-underline-offset: 4px; }
+.entrada-link:hover { color: var(--app-texto); }
+.entrada-sem-conta { align-self: center; }
+.entrada-privacidade { align-self: center; padding: 4px 8px; font-size: var(--text-xs); color: var(--app-suave); }
+.entrada-link:focus-visible, .entrada-privacidade:focus-visible, .entrada-enviar:focus-visible { outline: 2px solid var(--app-sel-borda); outline-offset: 2px; }
+@media (max-width: 30rem) {
+  .entrada-cartao { padding: 28px 20px 20px; }
 }
 /* o botão do Google vem num iframe claro: sem isto o navegador pinta um retângulo branco em volta dele no tema escuro */
 .entrada-google, .entrada-google iframe { color-scheme: light !important; } /* a folha do Google (gsi/style) troca isso se não for !important */

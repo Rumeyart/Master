@@ -1013,106 +1013,70 @@
   function esperaRestante() { return Math.max(0, Math.ceil((tentativas.ate - Date.now()) / 1000)); }
   function registrarFalha() { tentativas.falhas++; if (tentativas.falhas >= 3) tentativas.ate = Date.now() + Math.min(60, 5 * (tentativas.falhas - 2)) * 1000; }
 
-  var DENTRO = [
-    ['Novidades descomplicadas', 'O que mudou em tecnologia e IA, com custo e como ter acesso.', 'mega'],
-    ['Skills', 'Instruções prontas que ensinam o seu agente de IA a fazer uma tarefa.', 'tool'],
-    ['Ferramentas de bastidores', 'Programas que fazem o negócio rodar, com selo de preço honesto.', 'grid'],
-    ['Salvos na sua conta', 'O que você marcar com a estrela vai junto para qualquer aparelho.', 'star']
-  ];
   // o: { modo: 'entrar' | 'criar' | 'esqueci' | 'nova-senha', msg, erro, podeVoltar, email }
+  // pedido do Caio (17/12/2026): um card só, centralizado, sem texto de explicação, tudo no mesmo esquadro
   function telaEntrada(o) {
     o = o || {}; var modo = o.modo || 'entrar';
     document.documentElement.setAttribute('data-tema', estado.tema);
     raiz.className = 'app app-entrada'; raiz.textContent = '';
-    var sec = el('main', 'entrada'); sec.setAttribute('aria-labelledby', 'entrada-t'); sec.id = 'lista';
-    var marca = el('a', 'entrada-marca'); marca.href = '../';
-    var im = el('img'); im.src = '../assets/img/encaixou-icone-128.png'; im.alt = ''; im.width = 28; im.height = 28; marca.appendChild(im);
-    marca.appendChild(el('span', '', 'encaixou.ia')); sec.appendChild(marca);
+    var sec = el('main', 'entrada'); sec.id = 'lista';
+    var cartao = el('section', 'entrada-cartao entrada-modo-' + modo); cartao.setAttribute('aria-labelledby', 'entrada-t');
     var h = el('h1', 'entrada-nome'); h.id = 'entrada-t';
     h.appendChild(document.createTextNode('Comunidade ')); h.appendChild(el('span', 'sinal', 'Encaixada'));
-    sec.appendChild(h);
-    sec.appendChild(el('p', 'entrada-linha', LINHA));
-    var ul = el('ul', 'entrada-lista');
-    DENTRO.forEach(function (d) {
-      var li = el('li'); var ic = el('span', 'explorar-i'); ic.appendChild(ico(P[d[2]])); li.appendChild(ic);
-      var tx = el('span'); tx.appendChild(el('strong', '', d[0])); tx.appendChild(el('small', '', d[1])); li.appendChild(tx);
-      ul.appendChild(li);
-    });
-    sec.appendChild(ul);
-
-    var cartao = el('div', 'entrada-acao entrada-modo-' + modo);
+    cartao.appendChild(h);
     var aviso = el('p', 'entrada-msg' + (o.erro ? ' erro' : '')); aviso.setAttribute('role', o.erro ? 'alert' : 'status'); aviso.setAttribute('aria-live', 'polite');
     aviso.hidden = !o.msg; aviso.textContent = o.msg || '';
     cartao.appendChild(aviso);
     function dizer(t, erro) { aviso.hidden = !t; aviso.textContent = t || ''; aviso.classList.toggle('erro', !!erro); aviso.setAttribute('role', erro ? 'alert' : 'status'); }
-
-    var opcoes = el('div', 'entrada-opcoes');
-    if (modo === 'entrar' || modo === 'criar') {
-      var colG = el('div', 'entrada-col entrada-col-google');
-      colG.appendChild(el('h2', 'entrada-sub', 'Com a sua conta Google'));
-      var alvo = el('div', 'entrada-google'); colG.appendChild(alvo);
-      colG.appendChild(el('p', 'entrada-nota', 'Um toque, sem senha nova. Se já tiver conta aqui com o mesmo e-mail, é a mesma conta.'));
-      opcoes.appendChild(colG);
-      var ou = el('div', 'entrada-ou'); ou.appendChild(el('span', '', 'ou')); opcoes.appendChild(ou);
-      botaoGoogle(alvo, dizer);
-    }
-    opcoes.appendChild(formulario(modo, o, dizer));
-    cartao.appendChild(opcoes);
-
+    cartao.appendChild(formulario(modo, o, dizer));
     if (o.podeVoltar && modo !== 'nova-senha') {
-      var vt = el('button', 'entrada-sem-conta', 'Continuar sem conta'); vt.type = 'button';
+      var vt = el('button', 'entrada-link entrada-sem-conta', 'Continuar sem conta'); vt.type = 'button';
       vt.addEventListener('click', entrarNoApp); cartao.appendChild(vt);
     }
-    var lg = el('p', 'entrada-lgpd');
-    lg.appendChild(document.createTextNode('A sua conta guarda só nome, e-mail e os seus Salvos, num servidor no Brasil. A senha é guardada embaralhada (hash), nem nós conseguimos ler. Nada vai para anúncio, e você pode apagar a conta quando quiser, pelo seu perfil. '));
-    var la = el('a', '', 'Como cuidamos dos seus dados'); la.href = '../privacidade/#comunidade'; lg.appendChild(la);
-    cartao.appendChild(lg);
+    var pv = el('a', 'entrada-privacidade', 'Privacidade'); pv.href = '../privacidade/#comunidade';
+    cartao.appendChild(pv);
     sec.appendChild(cartao);
-    var pv = el('a', 'entrada-porta', 'Quer isso feito para o seu negócio? Para meu negócio →'); pv.href = '../';
-    sec.appendChild(pv);
     raiz.appendChild(sec);
-    var primeiro = sec.querySelector('.entrada-form input');
+    var primeiro = cartao.querySelector('.entrada-form input');
     if (primeiro && modo !== 'entrar') primeiro.focus({ preventScroll: true });
   }
 
   function formulario(modo, o, dizer) {
-    var f = el('form', 'entrada-col entrada-form'); f.noValidate = true;
-    if (modo === 'entrar' || modo === 'criar') {
-      f.appendChild(el('h2', 'entrada-sub', 'Com e-mail e senha'));
-      var abas = el('div', 'entrada-abas');
-      [['entrar', 'Entrar'], ['criar', 'Criar conta']].forEach(function (a) {
-        var b = el('button', 'entrada-aba', a[1]); b.type = 'button'; b.setAttribute('aria-pressed', modo === a[0] ? 'true' : 'false');
-        b.addEventListener('click', function () { if (modo !== a[0]) telaEntrada({ modo: a[0], podeVoltar: o.podeVoltar, email: emailAtual() }); });
-        abas.appendChild(b);
-      });
-      f.appendChild(abas);
-    } else f.appendChild(el('h2', 'entrada-sub', modo === 'esqueci' ? 'Esqueci minha senha' : 'Crie uma senha nova'));
-
+    var caixa = el('div', 'entrada-corpo');
+    var f = el('form', 'entrada-form'); f.noValidate = true;
     var nome = null, email = null, senha = null;
-    if (modo === 'criar') { nome = campo('ent-nome', 'Seu nome', 'text', 'name', false); nome.inp.maxLength = 80; f.appendChild(nome.w); }
+    if (modo === 'criar') { nome = campo('ent-nome', 'Nome', 'text', 'name', false); nome.inp.maxLength = 80; f.appendChild(nome.w); }
     if (modo !== 'nova-senha') { email = campo('ent-email', 'E-mail', 'email', 'email', true); email.inp.value = o.email || ''; f.appendChild(email.w); }
-    if (modo === 'esqueci') f.appendChild(el('p', 'entrada-regra', 'Mandamos um link para criar uma senha nova. Ele serve uma vez só e expira.'));
     if (modo !== 'esqueci') {
       senha = campoSenha('ent-senha', modo === 'nova-senha' ? 'Senha nova' : 'Senha', modo === 'entrar' ? 'current-password' : 'new-password');
       f.appendChild(senha.w);
-      if (modo !== 'entrar') { var rg = el('p', 'entrada-regra', 'Mínimo de 8 caracteres, com letras e números.'); rg.id = 'ent-regra'; senha.inp.setAttribute('aria-describedby', 'ent-regra'); f.appendChild(rg); }
+      // a regra da senha fica no próprio rótulo de quem cria, sem parágrafo à parte
+      if (modo !== 'entrar') { var rg = el('small', 'entrada-regra', 'mín. 8, com letras e números'); rg.id = 'ent-regra'; senha.w.querySelector('label').appendChild(rg); senha.inp.setAttribute('aria-describedby', 'ent-regra'); }
     }
-    var enviar = el('button', 'bt p entrada-enviar', { entrar: 'Entrar', criar: 'Criar minha conta', esqueci: 'Mandar o link', 'nova-senha': 'Salvar senha nova' }[modo]);
+    var enviar = el('button', 'bt p entrada-enviar', { entrar: 'Entrar', criar: 'Criar conta', esqueci: 'Mandar link', 'nova-senha': 'Salvar senha' }[modo]);
     enviar.type = 'submit'; f.appendChild(enviar);
+    caixa.appendChild(f);
+
+    if (modo === 'entrar' || modo === 'criar') {
+      var ou = el('div', 'entrada-ou'); ou.appendChild(el('span', '', 'ou')); caixa.appendChild(ou);
+      var alvo = el('div', 'entrada-google'); caixa.appendChild(alvo);
+      botaoGoogle(alvo, dizer);
+    }
 
     var links = el('div', 'entrada-links');
     function linkModo(rotulo, m) { var b = el('button', 'entrada-link', rotulo); b.type = 'button'; b.addEventListener('click', function () { telaEntrada({ modo: m, podeVoltar: o.podeVoltar, email: emailAtual() }); }); links.appendChild(b); }
-    if (modo === 'entrar') linkModo('Esqueci minha senha', 'esqueci');
+    if (modo === 'entrar') { linkModo('Criar conta', 'criar'); linkModo('Esqueci minha senha', 'esqueci'); }
     if (modo === 'esqueci') linkModo('Voltar para entrar', 'entrar');
     if (modo === 'criar') {
-      var rv = el('button', 'entrada-link', 'Não chegou o e-mail de confirmação? Mandar de novo'); rv.type = 'button';
+      linkModo('Já tenho conta', 'entrar');
+      var rv = el('button', 'entrada-link', 'Reenviar confirmação'); rv.type = 'button';
       rv.addEventListener('click', function () {
         if (!CONTA.emailBom(emailAtual())) { dizer('Escreva o e-mail do cadastro no campo acima.', true); email.inp.focus(); return; }
         CONTA.reenviar(emailAtual()).then(function (r) { dizer(r.msg, !r.ok); });
       });
       links.appendChild(rv);
     }
-    if (links.childNodes.length) f.appendChild(links);
+    if (links.childNodes.length) caixa.appendChild(links);
     function emailAtual() { return email ? email.inp.value.trim() : ''; }
 
     f.addEventListener('submit', function (e) {
@@ -1136,7 +1100,7 @@
         dizer(r.msg, false);
       });
     });
-    return f;
+    return caixa;
   }
 
   var gisPromessa = null;
@@ -1151,11 +1115,13 @@
     });
     return gisPromessa;
   }
+  // o Google aceita de 200 a 400 px: usa a largura exata da coluna para ficar no esquadro do Entrar
+  function larguraGoogle(alvo) { return Math.max(200, Math.min(400, Math.round(alvo.getBoundingClientRect().width) || 320)); }
   function botaoGoogle(alvo, dizer) {
-    alvo.appendChild(el('span', 'entrada-espera', 'Carregando o botão do Google…'));
+    alvo.appendChild(el('span', 'entrada-espera', 'Carregando…'));
     var ligado = AUTH.googleLigado === null ? CONTA.googleLigado().then(function (v) { AUTH.googleLigado = v; return v; }) : Promise.resolve(AUTH.googleLigado);
     ligado.then(function (sim) {
-      if (!sim) { var nt = alvo.parentNode && alvo.parentNode.querySelector('.entrada-nota'); if (nt) nt.hidden = true; alvo.textContent = ''; alvo.appendChild(el('p', 'entrada-espera', 'Entrar com Google está em configuração. Por enquanto, use e-mail e senha.')); return; }
+      if (!sim) { alvo.textContent = ''; alvo.appendChild(el('span', 'entrada-espera', 'Google em configuração. Use e-mail e senha.')); return; }
       // cada botão desenhado usa um nonce novo: o Google assina o hash, o Supabase confere com o original
       return Promise.all([carregarGIS(), CONTA.novoNonce()]).then(function (v) {
         var nonce = v[1];
@@ -1170,11 +1136,11 @@
             });
           }
         });
-        google.accounts.id.renderButton(alvo, { type: 'standard', theme: estado.tema === 'claro' ? 'outline' : 'filled_black', size: 'large', text: 'continue_with', shape: 'pill', logo_alignment: 'left', locale: 'pt-BR', width: 280 });
+        google.accounts.id.renderButton(alvo, { type: 'standard', theme: estado.tema === 'claro' ? 'outline' : 'filled_black', size: 'large', text: 'continue_with', shape: 'rectangular', logo_alignment: 'center', locale: 'pt-BR', width: larguraGoogle(alvo) });
       });
     }).catch(function () {
       alvo.textContent = '';
-      alvo.appendChild(el('p', 'entrada-espera', 'Não deu para carregar o botão do Google (conexão ou bloqueador de conteúdo). Use e-mail e senha ou recarregue a página.'));
+      alvo.appendChild(el('span', 'entrada-espera', 'O botão do Google não carregou. Use e-mail e senha ou recarregue.'));
     });
   }
 

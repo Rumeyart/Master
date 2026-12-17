@@ -136,36 +136,84 @@ describe('Comunidade Encaixada: entrada com e-mail e senha ou Google', () => {
     await ctx.close();
   });
 
-  it('login obrigatório: tela de entrada com Google e e-mail/senha lado a lado, nada de dentro à vista', async () => {
+  // mede um elemento: posição e largura arredondadas
+  const caixa = async (p, sel) => { const b = await p.locator(sel).first().boundingBox(); return { x: Math.round(b.x), w: Math.round(b.width), y: Math.round(b.y), h: Math.round(b.height) }; };
+  // pedido do Caio (17/12/2026): um card só, centralizado, sem texto de explicação, tudo no mesmo esquadro
+  async function conferirCard(p, vp) {
+    const card = await caixa(p, '.entrada-cartao');
+    assert.ok(Math.abs(card.x + card.w / 2 - vp.width / 2) <= 1, 'card centralizado na horizontal');
+    if (card.h < vp.height) assert.ok(Math.abs(card.y + card.h / 2 - vp.height / 2) <= 2, 'card centralizado na vertical');
+    const linhas = await Promise.all(['#ent-email', '#ent-senha', '.entrada-enviar', '.entrada-google'].map(s => caixa(p, s)));
+    for (const l of linhas) assert.deepEqual([l.x, l.w], [linhas[0].x, linhas[0].w], 'mesma largura e mesmo alinhamento: ' + JSON.stringify(linhas));
+    assert.ok(linhas[0].x >= card.x + 16 && linhas[0].x + linhas[0].w <= card.x + card.w - 16, 'nada encostado ou vazando do card');
+    const ys = linhas.map(l => l.y); assert.deepEqual([...ys].sort((a, b) => a - b), ys, 'ordem: e-mail, senha, Entrar, Google');
+    assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'sem rolagem lateral');
+    return linhas;
+  }
+
+  it('login obrigatório: um card centralizado, sem texto de explicação, Google no mesmo esquadro do Entrar', async () => {
     const sb = supabaseFalso({ google: true });
     const { ctx, p, erros, log } = await abrir(APP + '?secao=skills&menu=nv', sb, { exigir: true });
-    const h1 = p.locator('.entrada h1'); await h1.waitFor();
+    const h1 = p.locator('.entrada-cartao h1'); await h1.waitFor();
     assert.equal((await h1.innerText()).replace(/\s+/g, ' ').trim(), 'Comunidade Encaixada');
-    const est = await h1.evaluate(e => { const s = getComputedStyle(e); return [s.fontFamily, s.fontWeight, parseFloat(s.fontSize)]; });
-    assert.match(est[0], /Geologica/); assert.equal(est[1], '300'); assert.ok(est[2] >= 44, 'título grande: ' + est[2]);
+    assert.match(await h1.evaluate(e => getComputedStyle(e).fontFamily), /Geologica/);
     assert.equal(await p.locator('.lista, nav.menus').count(), 0, 'nada da área de dentro antes de entrar');
     await p.locator('.gis-falso').waitFor();
-    // lado a lado: Google à esquerda, formulário à direita, na mesma linha
-    const [g, f] = await Promise.all([p.locator('.entrada-col-google').boundingBox(), p.locator('.entrada-form').boundingBox()]);
-    assert.ok(g.x + g.width <= f.x && Math.abs(g.y - f.y) < 4, 'Google e formulário lado a lado');
-    assert.deepEqual(await p.locator('.entrada-aba').allInnerTexts(), ['Entrar', 'Criar conta']);
-    assert.equal(await p.locator('.entrada-aba[aria-pressed="true"]').innerText(), 'Entrar');
-    assert.equal(await p.locator('.entrada-link', { hasText: 'Esqueci minha senha' }).count(), 1);
+    // só o card na tela: nada solto fora dele
+    assert.equal(await p.evaluate(() => [...document.querySelector('.entrada').children].filter(e => !e.classList.contains('entrada-cartao')).length), 0);
+    const texto = await p.locator('.entrada-cartao').innerText();
+    assert.doesNotMatch(texto, /toque|sem senha nova|Salvos|hash|embaralhad|anúncio|Aprenda|Novidades|Skills|Para meu negócio/i, 'sem descrição nem texto de venda');
+    assert.equal(await p.locator('.entrada-cartao p:not(.entrada-msg)').count(), 0, 'nenhum parágrafo de explicação');
+    assert.equal(await p.locator('.entrada-cartao h2').count(), 0, 'sem subtítulo');
+    assert.equal(await p.locator('.entrada-msg').isVisible(), false);
+    const linhas = await conferirCard(p, { width: 1180, height: 820 });
+    const ou = await caixa(p, '.entrada-ou');
+    assert.ok(ou.y > linhas[2].y && ou.y < linhas[3].y, '"ou" entre Entrar e Google');
+    assert.equal(await p.locator('.entrada-ou').innerText(), 'ou');
+    assert.equal(await p.locator('.entrada-enviar').innerText(), 'Entrar');
+    assert.deepEqual(await p.locator('.entrada-links .entrada-link').allInnerTexts(), ['Criar conta', 'Esqueci minha senha']);
+    const pv = p.locator('.entrada-cartao a.entrada-privacidade');
+    assert.equal(await pv.innerText(), 'Privacidade');
+    assert.equal(await pv.getAttribute('href'), '../privacidade/#comunidade');
     assert.equal(await p.locator('.entrada-sem-conta').count(), 0, 'com login obrigatório não há "continuar sem conta"');
     const gis = await p.evaluate(() => window.__gis);
     assert.equal(gis.init[0].client_id, '138976604361-lnk0gjt3r30p3ir7spju5061sk7pd1q5.apps.googleusercontent.com');
     assert.match(gis.init[0].nonce, /^[0-9a-f]{64}$/, 'o Google recebe o hash do nonce');
     assert.equal(gis.botoes[0].locale, 'pt-BR');
+    assert.equal(gis.botoes[0].width, linhas[2].w, 'o Google desenha o botão na largura do Entrar');
+    assert.equal(gis.botoes[0].shape, 'rectangular');
     assert.equal(log.gis, 1);
-    assert.match(await p.locator('.entrada-lgpd').innerText(), /hash/);
     assert.deepEqual(erros, []);
+    await ctx.close();
+  });
+
+  it('criar conta e esqueci a senha trocam o conteúdo do mesmo card, no mesmo esquadro', async () => {
+    const sb = supabaseFalso({ google: true });
+    const { ctx, p } = await abrir(APP, sb, { exigir: true });
+    await p.locator('.gis-falso').waitFor();
+    const antes = await caixa(p, '.entrada-cartao');
+    await p.locator('.entrada-link', { hasText: 'Criar conta' }).click();
+    await p.locator('#ent-nome').waitFor();
+    assert.equal(await p.locator('.entrada-enviar').innerText(), 'Criar conta');
+    const nome = await caixa(p, '#ent-nome'), email = await caixa(p, '#ent-email'), depois = await caixa(p, '.entrada-cartao');
+    assert.deepEqual([nome.x, nome.w], [email.x, email.w]);
+    assert.deepEqual([depois.x, depois.w], [antes.x, antes.w], 'o card não muda de largura');
+    assert.deepEqual(await p.locator('.entrada-links .entrada-link').allInnerTexts(), ['Já tenho conta', 'Reenviar confirmação']);
+    await p.locator('.entrada-link', { hasText: 'Já tenho conta' }).click();
+    await p.locator('.entrada-link', { hasText: 'Esqueci minha senha' }).click();
+    await p.locator('.entrada-modo-esqueci').waitFor();
+    assert.equal(await p.locator('#ent-senha, .entrada-google').count(), 0);
+    assert.equal(await p.locator('.entrada-enviar').innerText(), 'Mandar link');
+    assert.equal(await p.locator('.entrada-cartao p:not(.entrada-msg)').count(), 0);
+    const e2 = await caixa(p, '#ent-email'), b2 = await caixa(p, '.entrada-enviar');
+    assert.deepEqual([e2.x, e2.w], [b2.x, b2.w]);
     await ctx.close();
   });
 
   it('olho mostra e oculta a senha; a regra de senha aparece ao criar conta e é conferida antes de enviar', async () => {
     const sb = supabaseFalso();
     const { ctx, p } = await abrir(APP, sb, { exigir: true });
-    await p.locator('.entrada-aba', { hasText: 'Criar conta' }).click();
+    await p.locator('.entrada-link', { hasText: 'Criar conta' }).click();
     await p.locator('#ent-nome').waitFor();
     const senha = p.locator('#ent-senha'), olho = p.locator('.entrada-olho');
     assert.equal(await senha.getAttribute('type'), 'password');
@@ -175,7 +223,7 @@ describe('Comunidade Encaixada: entrada com e-mail e senha ou Google', () => {
     assert.equal(await olho.getAttribute('aria-pressed'), 'true');
     await olho.click();
     assert.equal(await senha.getAttribute('type'), 'password');
-    assert.match(await p.locator('.entrada-regra').innerText(), /8 caracteres, com letras e números/);
+    assert.match(await p.locator('.entrada-regra').innerText(), /8, com letras e números/);
     for (const fraca of ['curta1', 'semnumeroaqui', '1234567890']) {
       await p.locator('#ent-email').fill('nova@exemplo.com.br'); await senha.fill(fraca);
       await p.locator('.entrada-enviar').click();
@@ -190,8 +238,8 @@ describe('Comunidade Encaixada: entrada com e-mail e senha ou Google', () => {
     sb.criar('ja@exemplo.com.br', 'Antiga123', true);
     const { ctx, p } = await abrir(APP + '?secao=skills&menu=fb', sb, { exigir: true });
     const textos = [];
+    await p.locator('.entrada-link', { hasText: 'Criar conta' }).click();
     for (const email of ['nova@exemplo.com.br', 'ja@exemplo.com.br']) {
-      await p.locator('.entrada-aba', { hasText: 'Criar conta' }).click();
       await p.locator('#ent-nome').fill('Pessoa Nova');
       const antes = sb.pedidos.filter(x => x.cam === '/auth/v1/signup').length;
       await entrarPeloForm(p, email, 'Senha1234');
@@ -209,7 +257,7 @@ describe('Comunidade Encaixada: entrada com e-mail e senha ou Google', () => {
     assert.equal(sb.emails[0].volta, server.url + '/comunidade/app.html', 'o link volta para a página liberada no Supabase');
     assert.equal(await p.evaluate(() => localStorage.getItem('encaixou-voltar')), '?secao=skills&menu=fb');
     // sem confirmar, entrar avisa que falta confirmar
-    await p.locator('.entrada-aba', { hasText: 'Entrar' }).click();
+    await p.locator('.entrada-link', { hasText: 'Já tenho conta' }).click();
     await entrarPeloForm(p, 'nova@exemplo.com.br', 'Senha1234');
     await p.locator('.entrada-msg.erro', { hasText: 'Falta confirmar' }).waitFor();
     await ctx.close();
@@ -338,7 +386,7 @@ describe('Comunidade Encaixada: entrada com e-mail e senha ou Google', () => {
   it('cadastro por e-mail travado no Supabase (limite ou endereço fora da equipe): manda usar o Google, sem fingir que o e-mail saiu', async () => {
     const sb = supabaseFalso({ google: true, limite: true });
     const { ctx, p } = await abrir(APP, sb, { exigir: true });
-    await p.locator('.entrada-aba', { hasText: 'Criar conta' }).click();
+    await p.locator('.entrada-link', { hasText: 'Criar conta' }).click();
     await p.locator('#ent-nome').fill('Pessoa Nova');
     await entrarPeloForm(p, 'nova@exemplo.com.br', 'Senha1234');
     const m = p.locator('.entrada-msg.erro'); await m.waitFor();
@@ -352,7 +400,6 @@ describe('Comunidade Encaixada: entrada com e-mail e senha ou Google', () => {
     const { ctx, p, log } = await abrir(APP, sb, { exigir: true });
     await p.locator('.entrada-google', { hasText: 'em configuração' }).waitFor();
     assert.equal(log.gis, 0, 'não carrega o script do Google à toa');
-    assert.equal(await p.locator('.entrada-nota').isVisible(), false, 'sem prometer "um toque" enquanto o Google está desligado');
     assert.equal(await p.locator('.entrada-enviar').isEnabled(), true);
     await ctx.close();
   });
@@ -390,14 +437,15 @@ describe('Comunidade Encaixada: entrada com e-mail e senha ou Google', () => {
     await ctx.close();
   });
 
-  it('celular: entrada empilhada, sem rolagem lateral, campos com 16px (sem zoom no iPhone)', async () => {
-    const sb = supabaseFalso({ google: true });
-    const { ctx, p } = await abrir(APP, sb, { exigir: true, ctx: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } });
-    await p.locator('.gis-falso').waitFor();
-    assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-    const [g, f] = await Promise.all([p.locator('.entrada-col-google').boundingBox(), p.locator('.entrada-form').boundingBox()]);
-    assert.ok(f.y > g.y + g.height - 1, 'formulário abaixo do Google');
-    assert.equal(await p.locator('#ent-email').evaluate(e => getComputedStyle(e).fontSize), '16px');
-    await ctx.close();
+  it('celular e tablet em pé: o mesmo card, centralizado, no mesmo esquadro, campos com 16px (sem zoom no iPhone)', async () => {
+    for (const vp of [{ width: 390, height: 844 }, { width: 360, height: 640 }, { width: 820, height: 1180 }]) {
+      const sb = supabaseFalso({ google: true });
+      const { ctx, p } = await abrir(APP, sb, { exigir: true, ctx: { viewport: vp, isMobile: true, hasTouch: true } });
+      await p.locator('.gis-falso').waitFor();
+      await conferirCard(p, vp);
+      assert.equal(await p.locator('#ent-email').evaluate(e => getComputedStyle(e).fontSize), '16px');
+      for (const s of ['#ent-email', '.entrada-enviar', '.entrada-link']) assert.ok((await caixa(p, s)).h >= 40, 'alvo de toque confortável: ' + s);
+      await ctx.close();
+    }
   });
 });
