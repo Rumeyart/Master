@@ -137,3 +137,21 @@ Brief completo em `docs/brief-reestruturacao-2026-12-16.md`: leia antes de qualq
 ### Decisões que a Fase 1 precisa tomar (sugestões, não feitas)
 - Onde mora a trilha comercial: na `/` (recomendado, com a porta para a comunidade em destaque secundário) e se `/gestao/` vira redirecionamento ou some (listar antes de apagar: tem uso real via links antigos).
 - O que fazer com as seções de exemplo do espaço de membros (Início, Comunidade, Cursos, Painel): esconder até ter conteúdo real é o caminho mais curto e honesto.
+
+### Bloco A concluído (17/12/2026): inicial comercial
+
+O que mudou em `/` (testes em `tests/site-encaixou/comercial.test.js`):
+- **Porta entre ambientes** no cabeçalho: [Para meu negócio] [Comunidade], mais "Como funciona", "Perguntas" e o botão "Contar minha ideia".
+- **Topo (teste dos 5 segundos):** rótulo com o público, título mantido ("Conectamos a peça que falta no seu negócio"), subtítulo com o mecanismo, um CTA primário ("Contar minha ideia", vai ao diagnóstico), microcopy "Conversa pelo WhatsApp, sem compromisso. Primeiro eu entendo a sua rotina, depois mando a proposta." e a comunidade como segundo caminho, em texto.
+- **Trilha nova:** faixa de confiança (4 afirmações verdadeiras) → 01 ofertas (4, por resultado, cada uma marca a área no diagnóstico) → 02 comparativo pronto × sob medida (tabela que vira cards no celular) → 03 projetos próprios e demonstrações (os 4 apps, rotulados como projetos, não clientes) → 04 cenários (3, "não são clientes") → 05 como funciona (5 passos com Você faz / Eu faço / Você recebe e linha que se desenha) → 06 como você paga → 07 perguntas (10, com dados estruturados FAQPage gerados do próprio texto) → 08 diagnóstico → porta da comunidade → rodapé completo.
+- **Diagnóstico "Onde a sua rotina trava?"** (`comunidade/publica.js`): 3 perguntas em botões, recomendação de módulo na hora, nome e detalhe opcional, abre o WhatsApp com tudo escrito e a origem. Link de reserva se o WhatsApp não abrir. Validação com mensagem e foco.
+- **Origem do contato:** `?origem=`, `?utm_source=` ou `?ref=` ficam na sessão e vão no fim da mensagem como "(origem: ...)". Para o QR da rua em janeiro, use por exemplo `https://encaixou.ia.br/?origem=qr-rua`.
+- **Medição:** eventos em `window.dataLayer` (cta_clique, porta_comunidade, portfolio_abrir, diagnostico_resposta, diagnostico_concluido, whatsapp_clique), sem nome, telefone ou texto. Nenhum analytics conectado: nada sai do navegador. Ligar um serviço exige atualizar `/privacidade/` antes.
+- **Arquivos novos:** `privacidade/index.html`, `robots.txt`, `sitemap.xml`, `llms.txt` (raiz do site), dados estruturados ProfessionalService e FAQPage, canonical e og próprios.
+
+Decisões tomadas sozinho (revisar com o Caio):
+- Textos novos são meus, escritos a partir do brief e das perguntas já aprovadas na `/gestao/` (custo, dados, celular, aprender sistema novo foram copiados de lá).
+- Removi da inicial "Feed da comunidade" e "Encontro aberto mensal": ainda não existem, então eram promessa sem data. O card da comunidade agora cita só o que existe (Novidades, 50 skills, 54 ferramentas, apoio).
+- A página de privacidade diz que a pessoa pode pedir para apagar as mensagens pelo WhatsApp (direito da LGPD); o Caio precisa confirmar que vai atender.
+- O fundo de quadradinhos que reage ao cursor ficou: foi pedido pelo Caio antes (não é "fundo solto").
+- O "Painel" de exemplo do espaço de membros continua público até o bloco B.

@@ -1,0 +1,26 @@
+# encaixou.ia
+
+> Sistemas e apps sob medida, com a marca do cliente, para microempreendedores, autônomos e pequenas empresas no Brasil. Feitos por Caio Oliveira Rosa, em Vargem Grande Paulista, SP. Também mantém uma comunidade gratuita para quem quer aprender a criar com IA.
+
+## Para contratar
+
+- [Inicial](https://encaixou.ia.br/): o que é construído (gestão por módulos, apps e portais, automações e integrações, documentos automatizados), comparação com sistema pronto, como funciona em 5 passos, modelo de pagamento e perguntas frequentes.
+- Modelo comercial: implantação paga uma vez + mensalidade. Começa pelo módulo que resolve e cresce por etapas. Não há preço fixo no site: a proposta, com escopo, etapas, prazo e valores, vem depois de um diagnóstico gratuito.
+- Propriedade do código, das contas e o suporte são combinados em contrato antes de começar.
+- Contato: WhatsApp +55 11 99023-4473 (https://wa.me/5511990234473). O diagnóstico da inicial monta a mensagem.
+- [Sistemas de gestão](https://encaixou.ia.br/gestao/): página dedicada a sistemas de gestão sob medida.
+
+## Projetos próprios e demonstrações
+
+Acervo dos Rezos (app de cifras e letras), Grana a Dois (finanças do casal), Simbiosys (catálogo e propostas) e Sandevistan (gestão para implementadores rodoviários). São projetos construídos pela encaixou.ia, não depoimentos de clientes.
+
+## Comunidade (gratuita)
+
+- [Espaço da comunidade](https://encaixou.ia.br/comunidade/app.html)
+- [Novidades descomplicadas](https://encaixou.ia.br/comunidade/app.html?secao=skills&menu=nv): novidades de tecnologia e IA traduzidas para o pequeno negócio (o que aconteceu, ganho real, custo, como acessar, fonte).
+- [Skills](https://encaixou.ia.br/comunidade/app.html?secao=skills): 50 skills abertas para agentes de IA, agrupadas por repositório do GitHub.
+- [Ferramentas de bastidores](https://encaixou.ia.br/comunidade/app.html?secao=skills&menu=fb): 54 ferramentas com selo de preço (Grátis, Freemium ou Pago).
+
+## Privacidade
+
+- [Privacidade](https://encaixou.ia.br/privacidade/): o diagnóstico não salva dados no site; o contato acontece pelo WhatsApp.

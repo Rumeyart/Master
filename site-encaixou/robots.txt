@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://encaixou.ia.br/sitemap.xml
