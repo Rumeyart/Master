@@ -32,9 +32,9 @@ main:focus { outline: none; }
 .marca { display: inline-flex; align-items: center; gap: var(--space-sm); min-height: 44px; text-decoration: none; }
 .marca-e { display: block; width: 64px; height: 64px; flex: none; }
 /* a marca completa (símbolo + "encaixou.ia" que o Caio montou), recortada da arte sem redesenho */
-.marca-comp { display: block; height: 60px; width: auto; flex: none; }
-.marca-p .marca-comp { height: 52px; }
-@media (max-width: 40rem) { .marca-comp { height: 46px; } }
+.marca-comp { display: block; height: 68px; width: auto; flex: none; }
+.marca-p .marca-comp { height: 56px; }
+@media (max-width: 40rem) { .marca-comp { height: 50px; } }
 .hero-marca { display: block; width: min(100%, 12rem); height: auto; margin: 0 0 var(--space-2xs) -0.25rem; }
 @media (max-width: 40rem) { .hero-marca { display: none; } } /* no celular a marca já está no topo, logo acima */
 /* botões de contorno e a escolha de ambiente com a borda no degradê do símbolo */

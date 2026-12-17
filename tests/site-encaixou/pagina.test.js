@@ -77,10 +77,10 @@ describe('página no computador (1280x800)', () => {
     assert.match(r.icone, /encaixou-marca-640\.webp(\?v=\w+)?$/, 'o logo é a marca completa que o Caio montou');
   });
 
-  it('a marca do topo carrega inteira, sem deformar (a proporção da arte, 1200 x 496)', async () => {
+  it('a marca do topo carrega inteira, sem deformar (a proporção da arte, 1200 x 493)', async () => {
     const r = await s.page.$eval('.topo .marca-comp', i => ({ ok: i.complete && i.naturalWidth > 0, w: i.getBoundingClientRect().width, h: i.getBoundingClientRect().height }));
     assert.ok(r.ok, 'a imagem carregou');
-    assert.ok(Math.abs(r.w / r.h - 1200 / 496) < 0.05, `proporção ${r.w}x${r.h}`);
+    assert.ok(Math.abs(r.w / r.h - 1200 / 493) < 0.05, `proporção ${r.w}x${r.h}`);
   });
 
   it('todos os links de WhatsApp usam o mesmo número e falam da encaixou.ia', async () => {

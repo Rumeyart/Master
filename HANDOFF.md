@@ -501,3 +501,10 @@ Passo a passo para o Muse: `manuais/comunidade-encaixada-login.md`, seção "Sup
 - Onde a composição está: topo e rodapé de todas as páginas (`.marca-comp`), hero da inicial (`.hero-marca`, some no celular), entrada da Comunidade (`.entrada-logo`), imagem de compartilhamento. Onde é quadrado (favicon, ícone do app, menu da Comunidade) segue o símbolo + E de `gerar-marca.py`.
 - Cores: `--grad-fita` agora ciano, azul, violeta (o degradê do símbolo); bordas dos botões de contorno e da escolha de ambiente nesse degradê; dois focos apagados no fundo da página (violeta no alto à esquerda, ciano embaixo à direita). Laranja só como sinal.
 - Cache: `?v=20261217f` nas imagens da marca, CSS das páginas, app.css e app.js.
+
+## Marca transparente do Caio e cenas novas dos cards (17/12/2026, noite)
+
+- O recorte do fundo branco deixava manchas brancas em volta das letras. O Caio mandou a composição já sem fundo: `docs/superpowers/assets/marca-composicao-transparente.png` (3840x2160). `gerar-composicao.py` agora só corta a área vazia (folga de 24px) e reduz; não mexe em cor nem desenho. Proporção nova 1200 x 493.
+- Logo do topo maior para o nome ler melhor: 68px de altura (rodapé 56px, celular 50px).
+- Cenas dos cards de oferta trocadas pelos desenhos e animações do HTML que o Caio mandou: `maquina` (peças se juntam, travam e a máquina liga), `app` (cartão flutuando e notificação), `ia` (fluxos passando pelo núcleo), `documentos` (leitura, linhas e visto). `cenas.js` só desenha e marca `data-visivel`; as animações são CSS no fim de `comunidade/comunidade.css` e pausam fora da tela. Com movimento reduzido ficam paradas, máquina montada e visto feito. As cenas antigas (mouse escolhendo quem fala etc.) saíram.
+- Cache: `?v=20261217g` (marca, CSS das páginas, import do encaixou.css, cenas.js, app.css/app.js).

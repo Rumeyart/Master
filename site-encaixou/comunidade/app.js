@@ -157,7 +157,7 @@
   function colunaMenus(secao, menu) {
     var n = el('nav', 'menus'); n.setAttribute('aria-label', 'Comunidade');
     var m = el('a', 'menus-marca'); m.href = '../'; m.setAttribute('aria-label', 'encaixou.ia, página inicial');
-    var im = el('img'); im.src = '../assets/img/encaixou-icone-128.png?v=20261217f'; im.alt = ''; im.width = 32; im.height = 32; m.appendChild(im);
+    var im = el('img'); im.src = '../assets/img/encaixou-icone-128.png?v=20261217g'; im.alt = ''; im.width = 32; im.height = 32; m.appendChild(im);
     var mt = el('span', 'menus-marca-tx'); mt.appendChild(el('strong', '', NOME)); mt.appendChild(el('small', '', 'encaixou.ia')); m.appendChild(mt);
     n.appendChild(m);
     var lista = el('div', 'menus-lista');
@@ -1010,7 +1010,7 @@
     raiz.className = 'app app-entrada'; raiz.textContent = '';
     var sec = el('main', 'entrada'); sec.id = 'lista';
     var cartao = el('section', 'entrada-cartao entrada-modo-' + modo); cartao.setAttribute('aria-labelledby', 'entrada-t');
-    var logo = el('img', 'entrada-logo'); logo.src = '../assets/img/encaixou-marca-640.webp?v=20261217f'; logo.alt = 'encaixou.ia'; logo.width = 240; logo.height = 99; logo.decoding = 'async';
+    var logo = el('img', 'entrada-logo'); logo.src = '../assets/img/encaixou-marca-640.webp?v=20261217g'; logo.alt = 'encaixou.ia'; logo.width = 240; logo.height = 99; logo.decoding = 'async';
     cartao.appendChild(logo);
     var h = el('h1', 'entrada-nome'); h.id = 'entrada-t';
     h.appendChild(document.createTextNode('Comunidade ')); h.appendChild(el('span', 'sinal', 'Encaixada'));

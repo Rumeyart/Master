@@ -1,14 +1,20 @@
 'use strict';
-// As cenas animadas no topo dos 4 cards de oferta (pedido do Caio, 17/12/2026):
-// peças que se encaixam, duas pessoas conversando, um robozinho trabalhando e dois documentos
-// passando informação de um para o outro. Interativas pelo card e paradas com movimento reduzido.
+// As cenas animadas no topo dos 4 cards de oferta. Versão de 17/12/2026: os desenhos e as animações
+// do HTML que o Caio mandou (máquina modular, app com cartão flutuando, núcleo de IA com fluxos,
+// documento sendo lido e conferido). Andam só enquanto estão na tela e ficam paradas com movimento reduzido.
 const { describe, it } = require('node:test');
 const assert = require('node:assert/strict');
 const { openPage, errosDaPagina } = require('./_harness');
 
-const ORDEM = ['montagem', 'conversa', 'robo', 'documentos'];
+const ORDEM = ['maquina', 'app', 'ia', 'documentos'];
+const PECAS = {
+  maquina: ['.mech-left', '.mech-top', '.mech-right', '.mech-core-piece', '.gear-big', '.mech-led'],
+  app: ['.app-card-float', '.app-ping', '.app-bar'],
+  ia: ['.flow-line', '.ai-core', '.ai-orbit'],
+  documentos: ['.doc-scan', '.doc-line', '.doc-check']
+};
 const abrir = async opts => { const s = await openPage(opts); await s.page.goto(s.server.url + '/', { waitUntil: 'load' }); return s; };
-const estado = (page, c) => page.$eval(`[data-cena="${c}"]`, el => el.dataset.estado || '');
+const estadoAnim = (page, sel) => page.$eval(sel, el => { const c = getComputedStyle(el); return { nome: c.animationName, estado: c.animationPlayState }; });
 
 describe('cenas dos cards de oferta', () => {
   it('cada card de oferta tem a sua cena, decorativa, no topo', async () => {
@@ -27,60 +33,52 @@ describe('cenas dos cards de oferta', () => {
     } finally { await s.close(); }
   });
 
-  it('as peças se encaixam com o mouse no card e se soltam quando ele sai', async () => {
+  it('os desenhos são os do HTML do Caio, com todas as peças de cada um', async () => {
     const s = await abrir();
     try {
-      const p = s.page;
-      await p.$eval('[data-cena="montagem"]', el => el.scrollIntoView({ block: 'center' }));
-      await p.mouse.move(2, 2);
-      await p.waitForFunction(() => document.querySelector('[data-cena="montagem"]').dataset.estado === 'solto', null, { timeout: 6000 });
-      const b = await p.$eval('#ofertas .oferta', el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
-      await p.mouse.move(b[0], b[1]);
-      await p.waitForFunction(() => document.querySelector('[data-cena="montagem"]').dataset.estado === 'montado', null, { timeout: 4000 });
-      await p.mouse.move(2, 2);
-      await p.waitForFunction(() => document.querySelector('[data-cena="montagem"]').dataset.estado === 'solto', null, { timeout: 4000 });
+      for (const c of ORDEM) {
+        for (const sel of PECAS[c]) {
+          const n = await s.page.$$eval(`[data-cena="${c}"] ${sel}`, l => l.length);
+          assert.ok(n > 0, `${c} tem ${sel}`);
+        }
+      }
+      // os degradês de cada desenho não se confundem entre si: ids únicos na página
+      const ids = await s.page.$$eval('[data-cena] [id]', l => l.map(e => e.id));
+      assert.equal(new Set(ids).size, ids.length, 'ids repetidos: ' + ids);
     } finally { await s.close(); }
   });
 
-  it('na conversa, o lado do mouse escolhe quem fala', async () => {
+  it('as cenas andam enquanto estão na tela e param quando saem dela', async () => {
     const s = await abrir();
     try {
       const p = s.page;
-      await p.$eval('[data-cena="conversa"]', el => el.scrollIntoView({ block: 'center' }));
-      const r = await p.$eval('[data-cena="conversa"]', el => { const b = el.getBoundingClientRect(); return [b.left, b.top, b.width, b.height]; });
-      await p.mouse.move(r[0] + r[2] * 0.1, r[1] + r[3] / 2);
-      await p.waitForFunction(() => document.querySelector('[data-cena="conversa"]').dataset.estado.startsWith('esquerda'), null, { timeout: 4000 });
-      await p.mouse.move(r[0] + r[2] * 0.9, r[1] + r[3] / 2);
-      await p.waitForFunction(() => document.querySelector('[data-cena="conversa"]').dataset.estado.startsWith('direita'), null, { timeout: 4000 });
-    } finally { await s.close(); }
-  });
-
-  it('o robô e os documentos trabalham enquanto estão na tela', async () => {
-    const s = await abrir();
-    try {
-      const p = s.page;
-      for (const c of ['robo', 'documentos']) {
-        await p.$eval(`[data-cena="${c}"]`, el => el.scrollIntoView({ block: 'center' }));
-        const vistos = new Set();
-        for (let i = 0; i < 14; i++) { vistos.add(await estado(p, c)); await p.waitForTimeout(400); }
-        const esperado = c === 'robo' ? ['levando', 'voltando'] : ['passando', 'pronto'];
-        for (const e of esperado) assert.ok(vistos.has(e), `${c} passou por ${e} (viu ${[...vistos]})`);
+      await p.evaluate(() => window.scrollTo(0, 0));
+      await p.waitForTimeout(400);
+      assert.equal((await estadoAnim(p, '[data-cena="maquina"] .mech-left')).estado, 'paused', 'parada fora da tela');
+      await p.$eval('#ofertas', el => el.scrollIntoView({ block: 'center' }));
+      await p.waitForFunction(() => document.querySelector('[data-cena="maquina"]').dataset.visivel === 'sim', null, { timeout: 4000 });
+      for (const c of ORDEM) {
+        const a = await estadoAnim(p, `[data-cena="${c}"] ${PECAS[c][0]}`);
+        assert.notEqual(a.nome, 'none', c + ' tem animação');
+        assert.equal(a.estado, 'running', c + ' anda na tela');
       }
     } finally { await s.close(); }
   });
 
-  it('com movimento reduzido, cada cena fica parada num quadro que conta a história', async () => {
+  it('com movimento reduzido, cada cena fica parada com a máquina montada', async () => {
     const s = await abrir({ reducedMotion: 'reduce' });
     try {
       const p = s.page;
       await p.$eval('#ofertas', el => el.scrollIntoView());
       await p.waitForTimeout(300);
-      const antes = await Promise.all(ORDEM.map(c => estado(p, c)));
-      const desenho = () => p.$$eval('[data-cena] svg', ss => ss.map(s => s.innerHTML));
-      const d1 = await desenho();
-      await p.waitForTimeout(900);
-      assert.deepEqual(await desenho(), d1, 'nada se mexe');
-      assert.deepEqual(antes, ['montado', 'esquerda-falando', 'levando', 'passando']);
+      for (const c of ORDEM) {
+        for (const sel of PECAS[c]) {
+          const a = await estadoAnim(p, `[data-cena="${c}"] ${sel}`);
+          assert.equal(a.nome, 'none', `${c} ${sel} parado`);
+        }
+      }
+      const t = await p.$eval('[data-cena="maquina"] .mech-left', el => getComputedStyle(el).transform);
+      assert.ok(t === 'none' || t === 'matrix(1, 0, 0, 1, 0, 0)', 'peça encaixada: ' + t);
       assert.deepEqual(errosDaPagina(s.consoleErrors), []);
     } finally { await s.close(); }
   });

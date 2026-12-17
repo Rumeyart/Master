@@ -1,5 +1,5 @@
 /* encaixou.ia: página pública da comunidade. Reaproveita o topo, os botões, a figura do encaixe e o fundo do site. */
-@import url("../assets/css/encaixou.css");
+@import url("../assets/css/encaixou.css?v=20261217g");
 
 .nav-links { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-md); }
 .nav-entrar { color: var(--color-ink); }
@@ -253,53 +253,73 @@
 .sol-outra:hover { border-color: var(--color-accent); }
 .sol-outra span[aria-hidden] { color: var(--color-accent); }
 
-/* cenas animadas no topo de cada card de oferta (cenas.js): montagem, conversa, robô e documentos.
-   Traço fino como as figuras do site; a peça, a fala e a antena acesa em laranja sinal; o que já está pronto em turquesa. */
-.oferta-cab { margin: calc(-1 * var(--space-lg)) calc(-1 * var(--space-lg)) var(--space-2xs); border-bottom: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-card) var(--radius-card) 0 0; background: radial-gradient(closest-side at 50% 60%, color-mix(in oklab, var(--color-azul) 16%, transparent), transparent), var(--color-cartao); overflow: hidden; }
+/* cenas animadas no topo de cada card de oferta (cenas.js desenha; aqui ficam as animações).
+   Desenhos e tempos do HTML que o Caio mandou em 17/12/2026. Cada cena só anda enquanto está na tela
+   (data-visivel="sim"); com movimento reduzido fica parada, com a máquina montada e o visto feito. */
+.oferta-cab { display: flex; align-items: center; justify-content: center; height: 9.5rem; margin: calc(-1 * var(--space-lg)) calc(-1 * var(--space-lg)) var(--space-2xs); border-bottom: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-card) var(--radius-card) 0 0; background: radial-gradient(closest-side at 50% 60%, color-mix(in oklab, var(--color-azul) 18%, transparent), transparent), var(--color-cartao); overflow: hidden; }
 html:not(.js) .oferta-cab { display: none; }
-.cena-svg { display: block; width: 100%; height: auto; aspect-ratio: 320 / 150; }
-.cena-svg * { vector-effect: non-scaling-stroke; }
-.cena-traco { fill: none; stroke: var(--color-ink-2); stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
-.cena-corpo { fill: var(--color-paper-3); }
-.cena-chao { fill: color-mix(in oklab, var(--color-azul) 10%, transparent); stroke: var(--color-rule-2); stroke-width: 1; stroke-dasharray: 3 4; }
-.cena-peca polygon { stroke: var(--color-ink-2); stroke-width: 1.2; stroke-linejoin: round; }
-.cena-face-topo { fill: var(--color-paper-3); }
-.cena-face-esq { fill: var(--color-paper-2); }
-.cena-face-dir { fill: var(--color-cartao); }
-.cena-hi polygon { stroke: var(--color-sinal); }
-.cena-hi .cena-face-topo { fill: color-mix(in oklab, var(--color-sinal) 34%, var(--color-paper-2)); }
-[data-estado="montado"] .cena-peca:not(.cena-hi) polygon { stroke: var(--color-turquesa); }
-.cena-olho { fill: var(--color-ink-2); }
-.cena-boca, .cena-som { fill: none; stroke: var(--color-ink-2); stroke-width: 1.3; stroke-linecap: round; }
-.cena-som { opacity: 0; stroke: var(--color-sinal); transition: opacity var(--dur-short) var(--ease-out); }
-.cena-falando .cena-som { opacity: 1; }
-.cena-falando .cena-traco { stroke: var(--color-ink); }
-.cena-balao { opacity: 0; transition: opacity var(--dur-short) var(--ease-out); }
-.cena-balao[data-fase="digitando"], .cena-balao[data-fase="falando"] { opacity: 1; }
-.cena-balao-fundo { fill: var(--color-paper-3); stroke: var(--color-rule-2); stroke-width: 1.2; stroke-linejoin: round; }
-.cena-balao-a .cena-balao-fundo { stroke: var(--color-sinal); }
-.cena-balao-b .cena-balao-fundo { stroke: var(--color-turquesa); }
-.cena-pontos circle { fill: var(--color-muted); animation: cena-ponto 0.9s ease-in-out infinite; }
-.cena-pontos circle:nth-child(2) { animation-delay: 0.15s; }
-.cena-pontos circle:nth-child(3) { animation-delay: 0.3s; }
-@keyframes cena-ponto { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
-.cena-linhas path { fill: none; stroke: var(--color-ink-2); stroke-width: 2.2; stroke-linecap: round; }
-.cena-balao:not([data-fase="digitando"]) .cena-pontos, .cena-balao[data-fase="digitando"] .cena-linhas { display: none; }
-.cena-mesa { stroke: var(--color-rule-2); }
-.cena-ficha rect { fill: var(--color-paper-3); stroke: var(--color-ink-2); stroke-width: 1.1; }
-.cena-ficha path { fill: none; stroke: var(--color-muted); stroke-width: 1.2; stroke-linecap: round; }
-.cena-feita rect { stroke: var(--color-turquesa); }
-.cena-carregando rect { stroke: var(--color-sinal); }
-.cena-luz { fill: none; stroke: var(--color-turquesa); stroke-width: 2; stroke-linecap: round; }
-.cena-antena { fill: var(--color-muted); transition: fill var(--dur-short) var(--ease-out); }
-.cena-antena.cena-acesa { fill: var(--color-sinal); }
-.cena-olho-robo { fill: var(--color-accent); }
-.cena-braco { stroke-width: 2; }
-.cena-linha-doc { fill: none; stroke: var(--color-rule-2); stroke-width: 2.4; stroke-linecap: round; transition: stroke var(--dur-short) var(--ease-out); }
-.cena-doc-a .cena-linha-doc { stroke: var(--color-ink-2); }
-.cena-doc-a .cena-enviando { stroke: var(--color-sinal); }
-.cena-doc-b .cena-cheia { stroke: var(--color-ink-2); }
-.cena-pronto .cena-traco { stroke: var(--color-turquesa); }
-.cena-trilha { fill: none; stroke: var(--color-rule-2); stroke-width: 1; stroke-dasharray: 2 5; }
-.cena-gota { fill: var(--color-sinal); }
-@media (prefers-reduced-motion: reduce) { .cena-pontos circle { animation: none; opacity: 0.8; } }
+.cena-svg { display: block; height: 7.5rem; width: auto; overflow: visible; transition: filter var(--dur-short) var(--ease-out); }
+.oferta:hover .cena-svg, .oferta:focus-within .cena-svg { filter: drop-shadow(0 0 10px color-mix(in oklab, var(--color-accent) 30%, transparent)); }
+.oferta-cab:not([data-visivel="sim"]) * { animation-play-state: paused !important; }
+.cena-svg g, .cena-svg rect, .cena-svg circle, .cena-svg path { transform-box: view-box; }
+
+/* 1. máquina modular: encaixa (0 a 28%), trava (30 a 38%), funciona (38 a 88%) e solta para recomeçar */
+.mech-left { animation: mech-esq 5.5s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+.mech-top { animation: mech-cima 5.5s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+.mech-right { animation: mech-dir 5.5s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+.mech-core-piece { animation: mech-nucleo 5.5s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+@keyframes mech-esq { 0%, 10% { transform: translateX(-18px); opacity: 0.55; } 28%, 88% { transform: translateX(0); opacity: 1; } 98%, 100% { transform: translateX(-18px); opacity: 0.55; } }
+@keyframes mech-cima { 0%, 12% { transform: translateY(-16px); opacity: 0.55; } 30%, 88% { transform: translateY(0); opacity: 1; } 98%, 100% { transform: translateY(-16px); opacity: 0.55; } }
+@keyframes mech-dir { 0%, 14% { transform: translateX(18px); opacity: 0.55; } 32%, 88% { transform: translateX(0); opacity: 1; } 98%, 100% { transform: translateX(18px); opacity: 0.55; } }
+@keyframes mech-nucleo { 0%, 10% { transform: translateY(14px) scale(0.92); opacity: 0.5; } 30%, 88% { transform: translateY(0) scale(1); opacity: 1; } 98%, 100% { transform: translateY(14px) scale(0.92); opacity: 0.5; } }
+.mech-lock-ring { transform-origin: 64px 54px; animation: mech-trava 5.5s ease-out infinite; }
+@keyframes mech-trava { 0%, 30% { opacity: 0; transform: scale(0.8); } 36% { opacity: 0.9; transform: scale(1.08); } 48%, 100% { opacity: 0; transform: scale(1.38); } }
+.gear-big { transform-origin: 42px 58px; animation: mech-engrenagem 5.5s linear infinite; }
+.gear-small { transform-origin: 88px 66px; animation: mech-engrenagem-p 5.5s linear infinite; }
+@keyframes mech-engrenagem { 0%, 36% { transform: rotate(0deg); } 88%, 100% { transform: rotate(180deg); } }
+@keyframes mech-engrenagem-p { 0%, 36% { transform: rotate(0deg); } 88%, 100% { transform: rotate(-270deg); } }
+.mech-piston { animation: mech-pistao 5.5s ease-in-out infinite; }
+@keyframes mech-pistao { 0%, 38% { transform: translateY(0); } 46% { transform: translateY(4px); } 54% { transform: translateY(-2px); } 62% { transform: translateY(4px); } 70% { transform: translateY(-2px); } 78% { transform: translateY(4px); } 86%, 100% { transform: translateY(0); } }
+.mech-led { animation: mech-led 5.5s ease-in-out infinite; }
+.mech-led.d2 { animation-delay: 0.15s; }
+.mech-led.d3 { animation-delay: 0.3s; }
+@keyframes mech-led { 0%, 34% { fill: rgba(234, 246, 255, 0.2); } 42%, 82% { fill: #2FF5D2; filter: drop-shadow(0 0 4px #2FF5D2); } 92%, 100% { fill: rgba(234, 246, 255, 0.2); } }
+.mech-flow { stroke-dasharray: 8 28; animation: mech-energia 5.5s linear infinite; }
+@keyframes mech-energia { 0%, 34% { opacity: 0; stroke-dashoffset: 0; } 40%, 84% { opacity: 1; stroke-dashoffset: -108; } 92%, 100% { opacity: 0; stroke-dashoffset: -108; } }
+.mech-core-glow { transform-origin: 64px 54px; animation: mech-pulso 5.5s ease-in-out infinite; }
+@keyframes mech-pulso { 0%, 35% { opacity: 0.2; transform: scale(0.85); } 48%, 68% { opacity: 1; transform: scale(1.1); } 58%, 78% { opacity: 0.7; transform: scale(0.95); } 90%, 100% { opacity: 0.2; transform: scale(0.85); } }
+
+/* 2. app e portal */
+.app-card-float { animation: app-flutua 4s ease-in-out infinite; }
+.app-ping { transform-origin: 96px 42px; animation: app-ping 2.4s ease-out infinite; }
+.app-bar { transform-origin: 30px 34px; animation: app-barra 3.2s ease-in-out infinite; }
+@keyframes app-flutua { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@keyframes app-ping { 0% { transform: scale(0.9); opacity: 0.9; } 100% { transform: scale(2.1); opacity: 0; } }
+@keyframes app-barra { 0%, 100% { transform: scaleX(0.55); } 50% { transform: scaleX(1); } }
+
+/* 3. automações e IA */
+.flow-line { stroke-dasharray: 14 140; animation: ia-fluxo 2.8s linear infinite; }
+.flow-line.delay { animation-delay: -1.4s; }
+.ai-core { transform-origin: 64px 52px; animation: ia-respira 2.6s ease-in-out infinite; }
+.ai-orbit { transform-origin: 64px 52px; animation: ia-orbita 10s linear infinite; }
+@keyframes ia-fluxo { to { stroke-dashoffset: -154; } }
+@keyframes ia-respira { 0%, 100% { transform: scale(1); opacity: 0.85; } 50% { transform: scale(1.12); opacity: 1; } }
+@keyframes ia-orbita { to { transform: rotate(360deg); } }
+
+/* 4. documentos e rotina */
+.doc-scan { animation: doc-leitura 3.4s ease-in-out infinite; }
+.doc-line { transform-origin: 32px 0; animation: doc-escreve 3.4s ease-in-out infinite; }
+.doc-line.l2 { animation-delay: 0.2s; }
+.doc-line.l3 { animation-delay: 0.4s; }
+.doc-check { stroke-dasharray: 24; stroke-dashoffset: 24; animation: doc-visto 3.4s ease-in-out infinite; }
+@keyframes doc-leitura { 0%, 10% { transform: translateY(0); opacity: 0; } 20% { opacity: 0.9; } 70% { transform: translateY(62px); opacity: 0.9; } 82%, 100% { transform: translateY(62px); opacity: 0; } }
+@keyframes doc-escreve { 0%, 10% { transform: scaleX(0.2); opacity: 0.35; } 45%, 80% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(0.2); opacity: 0.35; } }
+@keyframes doc-visto { 0%, 48% { stroke-dashoffset: 24; opacity: 0.2; } 68%, 88% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 24; opacity: 0.2; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .oferta-cab * { animation: none !important; }
+  .mech-lock-ring, .doc-scan, .app-ping { opacity: 0; }
+  .mech-led { fill: #2FF5D2; }
+  .mech-core-glow { opacity: 1; }
+  .doc-check { stroke-dashoffset: 0; }
+}
