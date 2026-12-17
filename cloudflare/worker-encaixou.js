@@ -2,9 +2,10 @@
 // Busca os arquivos direto do GitHub (cache de 5 minutos), sem jsDelivr e sem precisar limpar cache.
 // Também cuida do login com Google da Comunidade Encaixada (rotas /api/auth/*), sem banco:
 //   - Configurações no Cloudflare (Worker > Settings > Variables and Secrets):
-//       GOOGLE_CLIENT_ID  variável de texto (público, é o ID do cliente OAuth do tipo "Aplicativo da Web")
-//       SESSION_SECRET    segredo (Secret), texto aleatório com 32+ caracteres, só para assinar o cookie de sessão
-//     Nenhum valor fica neste arquivo. Sem as duas, /api/auth/config responde { configurado: false }.
+//       SESSION_SECRET    segredo (Secret), texto aleatório com 32+ caracteres, só para assinar o cookie de sessão.
+//                         Obrigatório. Nunca vai para este arquivo nem para o chat. Sem ele: { configurado: false }.
+//       GOOGLE_CLIENT_ID  opcional (texto). Se existir, substitui o client ID público abaixo.
+//   - O client ID é público (aparece no navegador de qualquer jeito); o client secret do Google NÃO é usado.
 //   - O ID token do Google é conferido aqui: assinatura (chaves públicas do Google), emissor, audiência,
 //     validade, e-mail verificado e nonce. A pessoa é identificada pelo "sub".
 //   - A sessão é um cookie assinado (HMAC), HttpOnly, Secure, SameSite=Lax, 30 dias. Sair exige o token CSRF.
@@ -23,6 +24,8 @@ const JWKS_URL = 'https://www.googleapis.com/oauth2/v3/certs';
 const EMISSORES = ['accounts.google.com', 'https://accounts.google.com'];
 const SESSAO = '__Host-enc_sessao', NONCE = '__Host-enc_nonce';
 const DURACAO = 30 * 24 * 3600; // 30 dias
+// ID do cliente OAuth "Aplicativo da Web" do projeto Encaixou (encaixou-518013), configurado pelo Muse em 17/12/2026.
+const CLIENT_ID_PUBLICO = '138976604361-lnk0gjt3r30p3ir7spju5061sk7pd1q5.apps.googleusercontent.com';
 const enc = new TextEncoder();
 
 function b64u(bytes) { let s = ''; bytes = new Uint8Array(bytes); for (let i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
@@ -102,13 +105,14 @@ async function lerSessao(request, segredo) {
 function publico(s) { return { nome: s.nome, email: s.email, foto: s.foto }; }
 
 async function auth(request, env, url) {
-  const configurado = !!(env && env.GOOGLE_CLIENT_ID && env.SESSION_SECRET && env.SESSION_SECRET.length >= 32);
+  const clientId = (env && env.GOOGLE_CLIENT_ID) || CLIENT_ID_PUBLICO;
+  const configurado = !!(env && env.SESSION_SECRET && env.SESSION_SECRET.length >= 32);
   const rota = url.pathname.slice('/api/auth/'.length);
 
   if (rota === 'config' && request.method === 'GET') {
     if (!configurado) return json({ configurado: false });
     const nonce = aleatorio();
-    return json({ configurado: true, clientId: env.GOOGLE_CLIENT_ID, nonce }, 200, [cookie(NONCE, nonce, 600)]);
+    return json({ configurado: true, clientId, nonce }, 200, [cookie(NONCE, nonce, 600)]);
   }
   if (!configurado) return json({ erro: 'Login ainda não configurado.' }, 503);
 
@@ -123,7 +127,7 @@ async function auth(request, env, url) {
     if (!/^application\/json\b/i.test(request.headers.get('content-type') || '')) return json({ erro: 'Formato inválido.' }, 415);
     let corpo; try { corpo = await request.json(); } catch (e) { return json({ erro: 'Formato inválido.' }, 400); }
     const nonce = lerCookie(request, NONCE);
-    const c = await conferirToken(corpo && corpo.credential, env.GOOGLE_CLIENT_ID, nonce);
+    const c = await conferirToken(corpo && corpo.credential, clientId, nonce);
     if (!c) return json({ erro: 'Não foi possível confirmar a sua conta Google. Tente de novo.' }, 401, [cookie(NONCE, '', 0)]);
     const s = { sub: c.sub, nome: String(c.name || c.given_name || c.email || '').slice(0, 120), email: String(c.email || '').slice(0, 200), foto: /^https:\/\//.test(c.picture || '') ? String(c.picture).slice(0, 500) : '', csrf: aleatorio(), exp: agora() + DURACAO };
     const valor = await assinarSessao(s, env.SESSION_SECRET);

@@ -164,13 +164,27 @@ describe('Worker: login com Google', () => {
     assert.ok(pedidos.some(u => u.endsWith('/site-encaixou/comunidade/app.html')));
   });
 
+  it('o client ID público do projeto Encaixou já vem no Worker; falta só o segredo da sessão', async () => {
+    const PUBLICO = '138976604361-lnk0gjt3r30p3ir7spju5061sk7pd1q5.apps.googleusercontent.com';
+    const sem = await worker.fetch(req('/api/auth/config'), {});
+    assert.deepEqual(await sem.json(), { configurado: false }, 'sem SESSION_SECRET não finge que funciona');
+    const r = await worker.fetch(req('/api/auth/config'), { SESSION_SECRET: ENV.SESSION_SECRET });
+    const j = await r.json();
+    assert.equal(j.configurado, true); assert.equal(j.clientId, PUBLICO);
+    // a variável do Cloudflare, se existir, manda
+    assert.equal((await (await worker.fetch(req('/api/auth/config'), ENV)).json()).clientId, CLIENT);
+  });
+
   it('nenhum segredo no repositório: só o nome das configurações', () => {
     const w = fs.readFileSync(path.join(RAIZ, 'cloudflare', 'worker-encaixou.js'), 'utf8');
     assert.ok(w.includes('env.GOOGLE_CLIENT_ID') && w.includes('env.SESSION_SECRET'));
     for (const f of ['cloudflare/worker-encaixou.js', 'site-encaixou/comunidade/app.js', 'site-encaixou/comunidade/app.html', 'HANDOFF.md']) {
       const s = fs.readFileSync(path.join(RAIZ, f), 'utf8');
       assert.ok(!/GOCSPX-/.test(s), f + ': client secret do Google');
-      assert.ok(!/\d{6,}-[a-z0-9]{20,}\.apps\.googleusercontent\.com/.test(s), f + ': client ID fixo no código');
+      // o client ID é público e só pode aparecer no Worker, e só o do projeto Encaixou
+      const ids = s.match(/\d{6,}-[a-z0-9]{20,}\.apps\.googleusercontent\.com/g) || [];
+      if (f === 'cloudflare/worker-encaixou.js') assert.deepEqual([...new Set(ids)], ['138976604361-lnk0gjt3r30p3ir7spju5061sk7pd1q5.apps.googleusercontent.com']);
+      else if (f !== 'HANDOFF.md') assert.deepEqual(ids, [], f + ': client ID fora do Worker');
     }
   });
 });

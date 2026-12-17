@@ -28,14 +28,19 @@ Substitui o caminho antigo pelo Supabase (`login-google.html`), que não é mais
    - URIs de redirecionamento autorizados: **nenhum** (o fluxo é popup com ID token)
 3. Copie só o **ID do cliente** (termina em `.apps.googleusercontent.com`). Ele é público. O "chave secreta do cliente" não é usado: não copie para lugar nenhum.
 
-## 2. Cloudflare (dash.cloudflare.com > Workers e Pages > o Worker do encaixou.ia.br)
+## 2. Cloudflare (dash.cloudflare.com, conta rumeyacriacao@gmail.com > Workers e Pages > o Worker do encaixou.ia.br)
 
-1. **Editar código:** substituir pelo conteúdo de `cloudflare/worker-encaixou.js` desta branch e clicar em Implantar.
-2. **Settings > Variables and Secrets:**
-   - `GOOGLE_CLIENT_ID`: tipo **Text**, valor = o ID do cliente do passo 1.3.
-   - `SESSION_SECRET`: tipo **Secret**, valor = texto aleatório com 32 caracteres ou mais
-     (por exemplo, o resultado de `openssl rand -base64 48`, ou um gerador de senha longa). Não mandar no chat.
-3. Implantar de novo depois de salvar as variáveis.
+O Google Cloud já foi feito pelo Muse em 17/12/2026 (projeto Encaixou, `encaixou-518013`). O client ID público
+já está dentro do código do Worker, então no Cloudflare só faltam 2 coisas:
+
+1. **Editar código:** substituir todo o código pelo conteúdo de `cloudflare/worker-encaixou.js` desta branch e clicar em **Implantar**.
+2. **Settings > Variables and Secrets > Add:** tipo **Secret**, nome `SESSION_SECRET`, valor = texto aleatório com 32 caracteres ou mais.
+   Gere num gerador de senha (por exemplo o do gerenciador de senhas, 48 caracteres) ou com `openssl rand -base64 48`
+   num computador. Cole direto no Cloudflare: não mande no chat, não salve em arquivo. Ninguém precisa saber o valor.
+3. Implantar de novo depois de salvar o segredo.
+
+`GOOGLE_CLIENT_ID` como variável é opcional: só serve para trocar o client ID sem mexer no código.
+Não há URL de redirecionamento e o client secret do Google não é usado em lugar nenhum.
 
 ## 3. Conferir
 

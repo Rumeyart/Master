@@ -251,3 +251,12 @@ Pedido do Caio depois da verificação ao vivo do Muse (a seção não aparecia 
   3. Raio-X da rotina: **Primeira versão no ar**. É o diagnóstico "Onde a sua rotina trava?" da página inicial (link `../#contato`).
 - A palavra "em breve" não aparece (o teste de conteúdo real continua proibindo). A tela de entrada do login segue listando 4 destinos, como pedido.
 - Teste novo em `comunidade.test.js`; a lista de destinos e o mapa da Explorar nos testes passaram a incluir o item. Suíte: 211/211.
+
+### Login: client ID ligado (17/12/2026, depois da configuração do Muse no Google Cloud)
+
+- Google Cloud feito pelo Muse: projeto Encaixou (`encaixou-518013`), consentimento Externo "Comunidade Encaixada" em produção, escopos openid/e-mail/perfil, origens `https://encaixou.ia.br` e `https://www.encaixou.ia.br`, **sem** URI de redirecionamento. O client secret ficou só no console do Google: não é usado, não pedir.
+- Client ID público ligado como padrão no Worker (`CLIENT_ID_PUBLICO` em `cloudflare/worker-encaixou.js`; a variável `GOOGLE_CLIENT_ID`, se existir, substitui). O teste só aceita esse ID, e só no Worker.
+- **Bloqueio (fora do alcance desta sessão):** o Worker do encaixou.ia.br não está publicado com o código novo. O conector Cloudflare desta sessão enxerga outra conta (só o Worker `sagrado-aroma`), e não há credencial da conta rumeyacriacao no ambiente. Falta o Muse/Caio: (1) colar `cloudflare/worker-encaixou.js` no Worker e implantar; (2) criar o **Secret `SESSION_SECRET`** (32+ caracteres aleatórios) em Settings > Variables and Secrets. Passo a passo em `manuais/comunidade-encaixada-login.md`.
+- Enquanto isso, `https://encaixou.ia.br/api/auth/config` responde 404 e a comunidade fica aberta com o aviso "login ainda não configurado" (conferido ao vivo). Assim que os dois passos forem feitos, a entrada aparece sozinha: o frontend não precisa de mudança.
+- Conferido: as chaves públicas reais do Google (JWKS) importam com o mesmo código do Worker; o emissor real é `https://accounts.google.com`.
+- Teste de ponta a ponta com conta Google real: **pendente**, só depois dos dois passos acima. Roteiro: aba anônima em `/comunidade/app.html?secao=skills&menu=nv` → entrada → Fazer login com o Google → volta para Novidades com nome e foto → recarregar mantém → Sair da conta volta para a entrada.
