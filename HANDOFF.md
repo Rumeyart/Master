@@ -260,3 +260,14 @@ Pedido do Caio depois da verificação ao vivo do Muse (a seção não aparecia 
 - Enquanto isso, `https://encaixou.ia.br/api/auth/config` responde 404 e a comunidade fica aberta com o aviso "login ainda não configurado" (conferido ao vivo). Assim que os dois passos forem feitos, a entrada aparece sozinha: o frontend não precisa de mudança.
 - Conferido: as chaves públicas reais do Google (JWKS) importam com o mesmo código do Worker; o emissor real é `https://accounts.google.com`.
 - Teste de ponta a ponta com conta Google real: **pendente**, só depois dos dois passos acima. Roteiro: aba anônima em `/comunidade/app.html?secao=skills&menu=nv` → entrada → Fazer login com o Google → volta para Novidades com nome e foto → recarregar mantém → Sair da conta volta para a entrada.
+
+### Pedido: entrada com e-mail/senha ou Google (17/12/2026), DECISÃO PENDENTE do Caio
+
+Pedido (arquivo `comunidade-encaixada-login-email-senha-2026-12-17.md`): tela de login obrigatória com Google e e-mail/senha lado a lado; conteúdo atrás do login; senha com hash forte no servidor (Argon2id ou bcrypt), confirmação de e-mail, "esqueci minha senha" com link de uso único, limite de tentativas, erro genérico, cookie HttpOnly e CSRF; mesma pessoa uma conta só (Google e senha com o mesmo e-mail verificado se encontram).
+
+**Por que parou para perguntar:** o site hoje não tem banco nem envio de e-mail. O login Google atual (Worker) não guarda nada. Conta com senha exige as duas coisas, e cada caminho mexe em algo que precisa do Caio:
+- **A. Supabase novo, só da comunidade (recomendado):** o Supabase Auth já faz bcrypt, confirmação de e-mail, recuperação com link de uso único e limite de tentativas, no plano grátis. O Worker troca a sessão do Supabase por um cookie HttpOnly próprio e liga contas Google e senha pelo e-mail verificado. Precisa: Muse criar um projeto novo no Supabase (separado do CRM) e passar a URL e a chave pública (anon). Envio de e-mail: o do Supabase serve para começar (limite baixo, poucas mensagens por hora); para valer, ligar um SMTP próprio depois.
+- **B. Supabase do CRM (`uotxnchfvrgpxwimmefd`):** mesmo recurso, sem projeto novo, mas mexe nas configurações de autenticação do projeto do CRM. Regra: o CRM não se toca sem permissão explícita do Caio no chat.
+- **C. Tudo no Cloudflare (D1 + Worker):** banco D1 grátis, mas hash forte (Argon2id/bcrypt) estoura o limite de CPU do plano grátis dos Workers; precisaria do plano pago (US$ 5/mês) e de um serviço de e-mail com chave (ex.: Resend). Gasto precisa de autorização.
+
+Enquanto não houver decisão: nada mudou no site. Lembrete: o login Google também só liga depois de colar o Worker novo e criar o Secret `SESSION_SECRET` (seção anterior).
