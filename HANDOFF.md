@@ -415,3 +415,21 @@ Passo a passo para o Muse: `manuais/comunidade-encaixada-login.md`, seção "Sup
   - As duas coisas estão em `comunidade-supabase/limpeza-final.sql`, que tem proteções: só apaga a tabela se estiver vazia, e o usuário só se nunca confirmou o e-mail.
   - Ordem para o Muse: 1) `corrigir-salvos.sql`; 2) `limpeza-final.sql`. O resultado esperado da conferência é `tabela_antiga = 0`, `usuario_teste = 0`.
   - Às 17/12 (depois do "sim"), a correção ainda NÃO tinha sido rodada: `select=chave` continuava dando 42703.
+
+### Salvos corrigidos e limpeza feita (17/12/2026, conferido de fora)
+- O Muse rodou `corrigir-salvos.sql` e depois `limpeza-final.sql`, os dois com Success. O schema `arquivo` não existe mais, e o usuário de teste foi apagado.
+- O que eu conferi com a chave publishable:
+  - `select=chave` e `select=user_id,chave,criado_em` → **42501** (a tabela está no formato certo e fechada para visitante);
+  - `select=usuario_id` → 42703 (o formato antigo sumiu);
+  - um visitante tentando gravar → 42501;
+  - a função `apagar_minha_conta` → 42501 para visitante;
+  - nas configurações do login, Google e e-mail estão ligados.
+- O aviso "API DISABLED" continua na tela de Policies e está correto: ele mostra que o visitante não tem permissão. Não mexer.
+- **Falta só o teste do Caio logado:**
+  1. entrar com Google;
+  2. estrelar um item;
+  3. abrir em outro aparelho e ver a estrela;
+  4. criar conta por e-mail e confirmar pelo link;
+  5. usar "esqueci minha senha";
+  6. (opcional) "Apagar minha conta" com uma conta de teste.
+- Se o teste falhar: pedir print da tela e o horário. Os logs ficam no painel do Supabase, em Logs → Auth / API. A chave secreta não é necessária para isso.
