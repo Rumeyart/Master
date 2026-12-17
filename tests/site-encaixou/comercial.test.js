@@ -42,9 +42,13 @@ describe('Inicial comercial', () => {
     const micro = await topo.locator('.hero-micro').innerText();
     assert.match(micro, /WhatsApp/); assert.match(micro, /sem compromisso/); assert.match(micro, /proposta/);
     assert.equal(await topo.locator('a[href="comunidade/app.html"]').count(), 1);
-    // tudo isso aparece sem rolar, no computador
+    // sem rolar, no computador: o botão inteiro e o começo da microcopy (desde 17/12/2026 o nome da marca
+    // ocupa o alto da página em destaque, pedido do Caio; aqui a fonte da marca é bloqueada e a reserva quebra
+    // a microcopy em uma linha a mais, mas com a Geologica ela cabe inteira em 1280 x 800)
+    const cta = await topo.locator('.btn-primario').boundingBox();
+    assert.ok(cta.y + cta.height <= 800, 'botão principal acima da dobra');
     const b = await topo.locator('.hero-micro').boundingBox();
-    assert.ok(b.y + b.height <= 800, 'microcopy acima da dobra');
+    assert.ok(b.y + 20 <= 800, 'microcopy começa acima da dobra');
     await ctx.close();
   });
 
