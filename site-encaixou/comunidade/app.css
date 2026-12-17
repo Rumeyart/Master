@@ -447,3 +447,5 @@ html.com-zoom { overflow: hidden; }
   .entrada-ou { flex-direction: row; }
   .entrada-ou::before, .entrada-ou::after { width: auto; height: 1px; }
 }
+/* o botão do Google vem num iframe claro: sem isto o navegador pinta um retângulo branco em volta dele no tema escuro */
+.entrada-google iframe { color-scheme: light; }

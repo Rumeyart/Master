@@ -331,3 +331,6 @@ Passo a passo para o Muse: `manuais/comunidade-encaixada-login.md`, seção "Sup
 - Motivo: o e-mail de teste do Supabase só entrega para membros da equipe no Supabase e manda poucos por hora (documentação conferida em duas páginas). Por isso, cadastro por e-mail e senha não funciona para o público sem um SMTP próprio. O Google não depende de e-mail.
 - Testes: `_harness.js` impede o navegador de teste de achar o Supabase real (assim, ligar o Google no painel não muda os testes). 198/198.
 - Para o Google funcionar, falta só o passo 2 do manual (ligar o provedor no painel do Supabase com o client ID).
+- **Ao vivo, mesmo dia:** o Muse ligou o Google no Supabase (`/auth/v1/settings` diz `google: true`). O login virou obrigatório sozinho. Visitante novo vê só a tela de entrada, com o botão oficial "Continuar com o Google" (tablet e celular, sem rolagem lateral). Ajuste feito: retângulo branco em volta do botão no tema escuro (`color-scheme: light` no iframe).
+- O login real com uma conta Google não foi feito por mim (não tenho conta Google na sessão). Fica para o Caio testar.
+- Continuam pendentes: rodar o `schema.sql` (Salvos na conta e apagar conta), os modelos de e-mail, o SMTP próprio (para e-mail e senha valerem para o público) e apagar o usuário de teste.
