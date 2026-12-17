@@ -312,6 +312,7 @@ describe('Comunidade Encaixada: entrada com e-mail e senha ou Google', () => {
     const { ctx, p, log } = await abrir(APP, sb, { exigir: true });
     await p.locator('.entrada-google', { hasText: 'em configuração' }).waitFor();
     assert.equal(log.gis, 0, 'não carrega o script do Google à toa');
+    assert.equal(await p.locator('.entrada-nota').isVisible(), false, 'sem prometer "um toque" enquanto o Google está desligado');
     assert.equal(await p.locator('.entrada-enviar').isEnabled(), true);
     await ctx.close();
   });

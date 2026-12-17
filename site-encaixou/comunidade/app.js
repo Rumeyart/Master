@@ -1155,7 +1155,7 @@
     alvo.appendChild(el('span', 'entrada-espera', 'Carregando o botão do Google…'));
     var ligado = AUTH.googleLigado === null ? CONTA.googleLigado().then(function (v) { AUTH.googleLigado = v; return v; }) : Promise.resolve(AUTH.googleLigado);
     ligado.then(function (sim) {
-      if (!sim) { alvo.textContent = ''; alvo.appendChild(el('p', 'entrada-espera', 'Entrar com Google está em configuração. Por enquanto, use e-mail e senha.')); return; }
+      if (!sim) { var nt = alvo.parentNode && alvo.parentNode.querySelector('.entrada-nota'); if (nt) nt.hidden = true; alvo.textContent = ''; alvo.appendChild(el('p', 'entrada-espera', 'Entrar com Google está em configuração. Por enquanto, use e-mail e senha.')); return; }
       // cada botão desenhado usa um nonce novo: o Google assina o hash, o Supabase confere com o original
       return Promise.all([carregarGIS(), CONTA.novoNonce()]).then(function (v) {
         var nonce = v[1];

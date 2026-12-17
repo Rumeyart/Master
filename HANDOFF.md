@@ -282,3 +282,46 @@ Enquanto não houver decisão: nada mudou no site. Lembrete: o login Google tamb
 5. E-mail: começar com o envio padrão do Supabase (limite baixo, poucas mensagens por hora, só para testar) e deixar registrado; para valer, SMTP próprio. Não fingir envio.
 6. Testes com Supabase simulado (rotas mockadas) e Worker com fetch falso; depois teste real com conta de teste criada pelo Caio.
 Passo a passo para o Muse: `manuais/comunidade-encaixada-login.md`, seção "Supabase".
+
+## Login com e-mail e senha ou Google: NO AR (17/12/2026, commit 0f3ac37 e seguinte)
+
+**Como ficou**
+- Contas no Supabase **Comunidade Encaixada** (`sizpkvkmihgcwdjkkhsd`, org Rumeyart Criação, Free, sa-east-1). O CRM não foi tocado.
+- `site-encaixou/comunidade/conta.js` tem a configuração pública: URL do projeto, chave publishable `sb_publishable_Qc0J...` e client ID do Google. Tem também a chave `exigirLogin`.
+- A biblioteca `vendor/supabase-2.120.1.js` está guardada no repositório (licença MIT ao lado).
+- `app.js` desenha a tela de entrada:
+  - Google à esquerda e e-mail/senha à direita (empilhados no celular);
+  - abas Entrar e Criar conta, olho na senha, regra de 8 caracteres com letra e número;
+  - "Esqueci minha senha", "mandar confirmação de novo" e "Continuar sem conta" (só com o login opcional);
+  - limite de tentativas na tela (espera depois de 3 erros) e mensagens que não revelam se um e-mail tem conta;
+  - volta para a seção de onde a pessoa saiu (guardada em `encaixou-voltar` quando ela vai para o e-mail).
+- Google entra por ID token (GIS + `signInWithIdToken`, nonce com hash), sem client secret. O botão aparece sozinho quando `/auth/v1/settings` disser `google: true`.
+- Salvos: a lista do aparelho se junta à da conta ao entrar e depois acompanha cada estrela. Sem a tabela no banco, continua só no aparelho, sem quebrar nada. Sair apaga a sessão e os Salvos deste aparelho.
+- O perfil tem "Sair da conta", "Apagar minha conta" (função `apagar_minha_conta`) e "Meus dados".
+- `app.html` ganhou CSP (scripts só do próprio site, do Google GIS e do Cloudflare Insights; conexões só com o Supabase da comunidade e com o Google).
+- Worker: voltou à versão no ar (c007dee). A rota `/api/auth`, o `SESSION_SECRET` e `worker-auth.test.js` saíram. **Não é preciso colar Worker.**
+- Privacidade (`#comunidade`) reescrita para as contas novas.
+- Manual: `manuais/comunidade-encaixada-login.md` (reescrito). SQL: `comunidade-supabase/schema.sql`. E-mails: `comunidade-supabase/emails/`.
+- Testes: `tests/site-encaixou/entrada.test.js` (13, com Supabase e Google simulados). A suíte inteira passa: 197/197.
+
+**Decisões (rulings)**
+- A sessão fica no armazenamento do navegador (supabase-js), não em cookie HttpOnly. CSRF não se aplica, porque o token vai no cabeçalho e não em cookie.
+  - Por quê: o site é estático e o caminho do cookie dependia do Worker, que ninguém conseguiu colar.
+  - Proteção no lugar: CSP restrita e nenhuma senha guardada.
+  - Custo se der errado: um XSS poderia ler o token. Para ter cookie HttpOnly, seria preciso voltar a um Worker proxy.
+- "Conteúdo atrás do login" é só na tela. Os arquivos de conteúdo (skills.js etc.) continuam públicos por endereço direto, porque o site é estático.
+- `exigirLogin` ficou **false**, por decisão do Caio ("fica aberta até funcionar"). Teste ao vivo: o envio padrão do Supabase já devolveu 429 (limite de e-mail por hora) no segundo cadastro. Sem SMTP próprio, cadastro novo trava.
+
+**Teste ao vivo (encaixou.ia.br, como visitante, tablet e celular)**
+- A comunidade abre com "Entrar ou criar conta" e sem rolagem lateral. A entrada aparece lado a lado no tablet e empilhada no celular.
+- Login com senha errada: mensagem genérica vinda do Supabase real. Esqueci a senha: mensagem neutra.
+- Criar conta: "Muitas tentativas..." (429 do limite de e-mail). Antes disso, via API, um cadastro de teste foi aceito com `confirmation_sent_at`.
+- Não deu para testar entrar e sair com uma conta confirmada: não há caixa de e-mail de teste e a sessão não tem chave de administrador. Fica para o Caio (passo 7 do manual).
+
+**Pendências (em ordem)**
+1. Muse rodar `comunidade-supabase/schema.sql` no SQL Editor do projeto da comunidade (sem isso, os Salvos ficam só no aparelho e "Apagar minha conta" cai no WhatsApp).
+2. Muse ligar o Google no Supabase com o client ID (secret em branco se o painel aceitar; se não aceitar, o segredo vai direto do console do Google para o painel, nunca pelo chat).
+3. SMTP próprio (Resend, Brevo, SES...): pode ter custo e precisa de DNS (SPF/DKIM). Depende de autorização do Caio. Depois, subir os limites de e-mail.
+4. Colar os 3 modelos de e-mail em português no painel e ajustar as regras de senha (manual, passos 4 e 5).
+5. Apagar o usuário de teste `teste.claude.1797522590@encaixou.ia.br` em Authentication > Users.
+6. Caio testar criar conta, confirmar, entrar, salvar, sair e "esqueci" com o e-mail dele. Depois trocar `exigirLogin` para true.
