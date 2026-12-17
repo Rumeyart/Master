@@ -433,3 +433,26 @@ Passo a passo para o Muse: `manuais/comunidade-encaixada-login.md`, seção "Sup
   5. usar "esqueci minha senha";
   6. (opcional) "Apagar minha conta" com uma conta de teste.
 - Se o teste falhar: pedir print da tela e o horário. Os logs ficam no painel do Supabase, em Logs → Auth / API. A chave secreta não é necessária para isso.
+
+### Entrada da comunidade em card único (17/12/2026, pedido do Caio pelo Muse)
+- A tela de entrada (`telaEntrada`/`formulario` em `comunidade/app.js`, bloco no fim de `app.css`) agora é **um card só, centralizado**. Ordem dentro do card:
+  1. título "Comunidade Encaixada";
+  2. e-mail;
+  3. senha (com o olho para mostrar e ocultar);
+  4. botão **Entrar**;
+  5. "ou";
+  6. botão **Continuar com o Google**;
+  7. links "Criar conta" e "Esqueci minha senha";
+  8. link "Privacidade".
+- Saíram: o subtítulo, a lista do que tem dentro, as abas, "um toque, sem senha nova", o texto longo da LGPD e "Para meu negócio".
+- "Criar conta" e "Esqueci minha senha" trocam o conteúdo do mesmo card.
+- **Botão do Google no esquadro:**
+  - o Google recebe a largura exata da coluna (`larguraGoogle`, de 200 a 400 px) e usa o formato `rectangular`;
+  - o iframe dele vem 20px mais largo, com margem de -10px de cada lado;
+  - por isso `.entrada-google` é `display: block`, e o grid da `.entrada` usa `minmax(0, 1fr)`, para o card não crescer.
+  - Campos e Entrar usam canto de 4px, igual ao do botão do Google.
+- **Conferido ao vivo** (commit 799a92d):
+  - tablet deitado 1180×820: campos, Entrar e Google com x=423 e largura 334;
+  - celular 390: x=37 e largura 316, sem rolagem lateral;
+  - o clique no Google abre accounts.google.com com o client_id certo, `openid email profile`, `id_token` e nonce de 64 caracteres.
+- Testes: `entrada.test.js` confere o card centralizado, o esquadro (incluindo o botão visível do Google simulado com a moldura de ±10px), a ausência de texto de explicação, e celular 390/360 e tablet em pé. Suíte completa 201/201.
