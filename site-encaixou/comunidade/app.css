@@ -250,3 +250,59 @@ html, body { overscroll-behavior-y: none; }
 .repo-card .repo-nome { overflow-wrap: break-word; word-break: normal; }
 @media (max-width: 40rem) { .repo-card .repo-gh { margin-left: 0; } }
 .repo-card .skill-esq { flex: 1 1 16rem; }
+
+/* ===== Início: Comece aqui, Salvos, busca geral (17/12/2026) ===== */
+.porta-volta { display: flex; flex-direction: column; gap: 2px; margin-top: auto; padding: 12px 14px; border: var(--rule-hair) solid var(--app-sel-borda); border-radius: var(--radius-control); color: var(--app-texto); text-decoration: none; transition: background-color var(--dur-micro) var(--ease-out); }
+.porta-volta small { font-size: var(--text-xs); color: var(--app-suave); }
+.porta-volta strong { font-size: var(--text-sm); font-weight: 500; color: var(--app-sel-borda); }
+.porta-volta:hover { background: color-mix(in oklab, var(--app-sel-borda) 10%, transparent); }
+.porta-volta + .plano { margin-top: 0; }
+
+.busca-g { max-width: 52rem; }
+.busca-res-lista { display: flex; flex-direction: column; gap: var(--space-md); max-width: 52rem; }
+.busca-grupo { display: flex; flex-direction: column; gap: 6px; }
+.busca-grupo h2 { margin: 0 0 4px; font-size: var(--text-sm); font-weight: 500; color: var(--app-suave-2); }
+.busca-res { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; padding: 10px 14px; border: var(--rule-hair) solid var(--app-linha); border-radius: 12px; background: var(--app-card); color: var(--app-texto); text-align: left; cursor: pointer; font: inherit; }
+.busca-res strong { font-size: var(--text-sm); font-weight: 500; }
+.busca-res small { font-size: var(--text-xs); color: var(--app-suave); }
+.busca-res:hover, .busca-res:focus-visible { border-color: var(--app-sel-borda); }
+.btn-mais { align-self: flex-start; min-height: 40px; padding: 0 4px; border: 0; background: transparent; color: var(--app-sel-borda); font: inherit; font-size: var(--text-sm); cursor: pointer; }
+.btn-mais:hover { text-decoration: underline; }
+
+.comece { display: flex; flex-direction: column; gap: var(--space-md); max-width: 52rem; }
+.comece[hidden] { display: none; }
+.continuar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); flex-wrap: wrap; padding: var(--space-md); border: var(--rule-hair) solid var(--app-sel-borda); border-radius: var(--radius-card); background: color-mix(in oklab, var(--app-sel-borda) 8%, var(--app-card)); }
+.continuar div { display: flex; flex-direction: column; gap: 2px; }
+.continuar small { font-size: var(--text-xs); color: var(--app-suave); }
+.continuar strong { font-size: var(--text-md); font-weight: 500; }
+.trilha-prog { display: flex; align-items: center; gap: var(--space-sm); font-size: var(--text-sm); color: var(--app-suave-2); }
+.trilha-barra { flex: 1; height: 6px; border-radius: 3px; background: var(--app-linha); overflow: hidden; }
+.trilha-barra i { display: block; height: 100%; background: linear-gradient(90deg, var(--color-sinal), var(--app-sel-borda)); border-radius: 3px; transition: width var(--dur-short) var(--ease-out); }
+.trilha { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-sm); }
+.trilha-passo { display: flex; gap: var(--space-md); align-items: flex-start; padding: var(--space-md); border: var(--rule-hair) solid var(--app-linha); border-radius: var(--radius-card); background: var(--app-card); transition: border-color var(--dur-micro) var(--ease-out); }
+.trilha-passo[data-feito="sim"] { border-color: color-mix(in oklab, var(--color-sinal) 45%, var(--app-linha)); }
+.trilha-marca { flex: none; width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center; border: var(--rule-hair) solid var(--app-linha); border-radius: 50%; background: transparent; color: var(--app-texto); font: inherit; font-size: var(--text-md); cursor: pointer; }
+.trilha-marca:hover { border-color: var(--app-sel-borda); }
+.trilha-marca[aria-pressed="true"] { border-color: var(--color-sinal); background: var(--color-sinal); color: var(--color-sinal-ink); }
+.trilha-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.trilha-tx h2 { margin: 0; font-size: var(--text-md); font-weight: 500; max-width: none; }
+.trilha-tx p { margin: 0; font-size: var(--text-sm); color: var(--app-suave-2); max-width: none; }
+.trilha-ir { margin-top: 4px; display: inline-flex; align-items: center; min-height: 40px; text-decoration: none; }
+.comece-negocio { margin: 0; font-size: var(--text-sm); color: var(--app-suave); max-width: none; }
+.comece-negocio a { color: var(--app-sel-borda); }
+
+.vazio-caixa { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-xs); max-width: 36rem; padding: var(--space-lg); border: var(--rule-hair) dashed var(--app-linha); border-radius: var(--radius-card); }
+.vazio-caixa strong { font-size: var(--text-md); font-weight: 500; }
+.vazio-caixa p { margin: 0 0 var(--space-xs); color: var(--app-suave-2); font-size: var(--text-sm); max-width: none; }
+
+/* estrela de salvar nos cards */
+.salvar { flex: none; width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center; padding: 0; border: var(--rule-hair) solid var(--app-linha); border-radius: 50%; background: transparent; color: var(--app-suave); cursor: pointer; transition: color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out); }
+.salvar .ico { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; }
+.salvar:hover { color: var(--app-texto); border-color: var(--app-sel-borda); }
+.salvar[aria-pressed="true"] { color: var(--app-laranja-texto); border-color: var(--app-laranja-texto); }
+.salvar[aria-pressed="true"] .ico { fill: currentColor; }
+.ferr-link, .skill-topo > .salvar { margin-left: 0; }
+.item.ferr .skill-topo > .salvar, .nov-card .skill-topo > .salvar, .salvo-skill .skill-topo > .salvar { margin-left: auto; }
+.repo-det-rod .salvar { margin-left: auto; }
+.skill-link.pedir { color: var(--app-sel-borda); text-decoration: none; }
+.skill-link.pedir:hover { text-decoration: underline; }

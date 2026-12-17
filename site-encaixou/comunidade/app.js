@@ -1,5 +1,6 @@
-/* encaixou.ia: espaço de membros. Primeira entrega: dados de exemplo (dados.js), sem login nem banco.
-   Endereço aceita: ?secao=cursos&menu=ci&abrir=a3&menu-fechado=1&tema=claro */
+/* encaixou.ia: espaço da comunidade. Só conteúdo real (dados.js), sem login nem banco.
+   Endereço aceita: ?secao=skills&menu=nv&menu-fechado=1&tema=claro (sem secao: Início).
+   Progresso da trilha, favoritos e último lugar visitado ficam só neste navegador (localStorage). */
 (function () {
   'use strict';
   var C = window.COMUNIDADE, P = C.P, DADOS = C.DADOS;
@@ -14,7 +15,8 @@
     listaAberta: true,
     tema: q.get('tema') === 'claro' ? 'claro' : 'escuro',
     acessos: {},
-    busca: ''
+    busca: '',
+    buscaGeral: ''
   };
   // atalho de endereço: ?secao=painel&abrir=s2 acha o menu que contém o item
   function acharMenu(s, id) {
@@ -72,6 +74,26 @@
     try { if (novo !== location.pathname + location.search + location.hash) history.replaceState(null, '', novo); } catch (e) { /* prévia sem histórico */ }
   }
   // posição de rolagem por tela, guardada só nesta aba
+  // memória local: trilha "Comece aqui", favoritos e onde a pessoa parou (nada sai do navegador)
+  function lerLocal(k, padrao) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? padrao : v; } catch (e) { return padrao; } }
+  function gravarLocal(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* sem armazenamento: segue sem lembrar */ } }
+  var TRILHA_K = 'encaixou-trilha', SALVOS_K = 'encaixou-salvos', ULTIMO_K = 'encaixou-ultimo';
+  function marcarPasso(id, feito) { var t = lerLocal(TRILHA_K, {}); if (feito === false) delete t[id]; else t[id] = 1; gravarLocal(TRILHA_K, t); }
+  function salvo(chave) { return lerLocal(SALVOS_K, []).indexOf(chave) >= 0; }
+  function alternarSalvo(chave) {
+    var l = lerLocal(SALVOS_K, []), i = l.indexOf(chave);
+    if (i >= 0) l.splice(i, 1); else l.unshift(chave);
+    gravarLocal(SALVOS_K, l); return i < 0;
+  }
+  // botão de estrela dos cards: a chave usa o link oficial, que não muda quando entram cards novos
+  function botaoSalvar(chave, nome, aoMudar) {
+    var b = el('button', 'salvar'); b.type = 'button';
+    function pintar() { var on = salvo(chave); b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.setAttribute('aria-label', (on ? 'Tirar dos salvos: ' : 'Salvar: ') + nome); b.title = on ? 'Tirar dos salvos' : 'Salvar para depois'; }
+    b.appendChild(ico(P.star)); pintar();
+    b.addEventListener('click', function (e) { e.stopPropagation(); alternarSalvo(chave); pintar(); if (aoMudar) aoMudar(); });
+    return b;
+  }
+
   var CHAVE_ROLAGEM = 'encaixou-rolagem';
   function lerRolagens() { try { return JSON.parse(sessionStorage.getItem(CHAVE_ROLAGEM) || '{}'); } catch (e) { return {}; } }
   function guardarRolagem() {
@@ -105,6 +127,11 @@
     if (listaVisivel) raiz.appendChild(colunaLista(secao, menu, item));
     if (item) raiz.appendChild(colunaDetalhe(secao, menu, item));
     gravarEndereco(secao, menu, item);
+    if (secao.id === 'skills') {
+      gravarLocal(ULTIMO_K, { secao: secao.id, menu: menu.id, nome: menu.nome });
+      var PASSO = { nv: 'novidade', sk: 'skill', fb: 'ferramenta' };
+      if (PASSO[menu.id]) marcarPasso(PASSO[menu.id]);
+    }
     var lista = raiz.querySelector('.lista');
     if (lista) lista.id = 'lista';
     if (foco) { var f = raiz.querySelector('[data-foco="' + foco + '"]'); if (f) f.focus(); }
@@ -112,7 +139,7 @@
 
   function trilho(secao) {
     var n = el('nav', 'rail'); n.setAttribute('aria-label', 'Seções');
-    var m = el('a', 'rail-marca'); m.href = '../'; m.setAttribute('aria-label', 'encaixou.ia, página da comunidade');
+    var m = el('a', 'rail-marca'); m.href = '../'; m.setAttribute('aria-label', 'encaixou.ia, página inicial');
     var im = el('img'); im.src = '../assets/img/encaixou-icone.png'; im.alt = ''; im.width = 40; im.height = 40; m.appendChild(im);
     n.appendChild(m);
     DADOS.forEach(function (s) {
@@ -147,6 +174,10 @@
       b.addEventListener('click', function () { set({ secao: secao.id, menu: m.id, item: '', listaAberta: true, busca: '' }); });
       n.appendChild(b);
     });
+    var pv = el('a', 'porta-volta'); pv.href = '../';
+    pv.appendChild(el('small', '', 'Quer isso feito para o seu negócio?'));
+    pv.appendChild(el('strong', '', 'Para meu negócio →'));
+    n.appendChild(pv);
     var pl = el('div', 'plano');
     pl.appendChild(el('strong', '', 'Me pague um café ☕'));
     pl.appendChild(el('small', '', 'Uma ajuda de custo para continuar produzindo conteúdo e manter a comunidade no ar.'));
@@ -164,7 +195,9 @@
     var t = el('span', 'tipo'); t.style.color = 'var(--app-laranja-texto)'; t.appendChild(ico(menu.d)); cab.appendChild(t);
     var tit = el('div', 'lista-tit');
     tit.appendChild(el('h1', '', menu.nome));
-    tit.appendChild(el('span', '', secao.nome + ' · ' + (menu.id === 'gm' ? 'em breve' : menu.itens.length === 1 ? '1 item' : menu.itens.length + ' itens')));
+    var nSalvos = lerLocal(SALVOS_K, []).length;
+    var sub = menu.id === 'ca' ? 'primeiros passos' : menu.id === 'sv' ? (nSalvos === 1 ? '1 salvo' : nSalvos + ' salvos') : menu.itens.length === 1 ? '1 item' : menu.itens.length + ' itens';
+    tit.appendChild(el('span', '', secao.nome + ' · ' + sub));
     cab.appendChild(tit);
     if (item) cab.appendChild(botaoIcone('M15 5l-7 7 7 7', 'Minimizar lista', 'p', function () { set({ listaAberta: false }); }));
     s.appendChild(cab);
@@ -173,8 +206,8 @@
     var inp = el('input'); inp.type = 'search'; inp.value = estado.busca; inp.placeholder = 'Buscar em ' + menu.nome; inp.setAttribute('aria-label', 'Buscar nesta lista'); inp.setAttribute('data-foco', 'busca');
     inp.addEventListener('input', function () { estado.busca = inp.value; if (cards) filtrar(); });
     bl.appendChild(inp);
+    if (secao.id === 'inicio') return menu.id === 'sv' ? paginaSalvos(s) : paginaComece(s);
     if (secao.id === 'skills') {
-      if (menu.id === 'gm') return paginaEmBreve(s);
       if (menu.id === 'fb') {
         s.appendChild(el('p', 'breve-intro', 'Programas que você não usa em primeiro plano, mas fazem seu agente trabalhar melhor e o negócio rodar.'));
         s.appendChild(bl);
@@ -374,12 +407,15 @@
         lin.appendChild(el('span', 'skill-chip', i.categoria));
         var ac = novaAba(el('a', 'skill-gh')); ac.href = i.link;
         ac.title = 'Abrir ' + i.nome + ' no GitHub'; ac.setAttribute('aria-label', 'Acessar a skill ' + i.nome + ' no GitHub');
-        ac.appendChild(iconeGitHub()); ac.appendChild(el('span', '', 'Acessar')); lin.appendChild(ac);
+        ac.appendChild(iconeGitHub()); ac.appendChild(el('span', '', 'Acessar'));
+        lin.appendChild(botaoSalvar('skill:' + i.link, i.nome, aoMudarSalvo)); lin.appendChild(ac);
         det.appendChild(lin);
       } else {
         det.appendChild(el('code', 'skill-real', i.meta));
         det.appendChild(el('p', '', i.resumo));
-        det.appendChild(el('span', 'skill-link breve', 'Link em breve'));
+        var pe = novaAba(el('a', 'skill-link pedir', 'Pedir esta skill pelo WhatsApp ↗'));
+        pe.href = WHATS + '?text=' + encodeURIComponent('Oi! Sou da comunidade encaixou.ia e quero a skill "' + i.titulo + '" (' + i.meta + ').');
+        det.appendChild(pe);
       }
       function aplicar() { var ab = !!estado.skillsAbertas[i.id]; bt.setAttribute('aria-expanded', ab ? 'true' : 'false'); det.hidden = !ab; }
       bt.addEventListener('click', function () { estado.skillsAbertas[i.id] = !estado.skillsAbertas[i.id]; aplicar(); });
@@ -393,6 +429,147 @@
     return { b: c, linhas: linhas, texto: (gr.casa ? 'feitas pela encaixou' : gr.chave + ' ' + prim.criador).toLowerCase() };
   }
 
+  // Na página Salvos, tirar um item redesenha a lista; nas outras, só o botão muda
+  function aoMudarSalvo() { if (estado.secao === 'inicio' && estado.menu === 'sv') desenhar(); }
+
+  // índice único para a busca geral e para Salvos
+  function indice() {
+    var sec = DADOS.filter(function (x) { return x.id === 'skills'; })[0];
+    var out = [];
+    sec.menus.forEach(function (m) {
+      m.itens.forEach(function (i) {
+        if (m.id === 'nv') out.push({ menu: m, i: i, chave: 'nov:' + i.link, tit: i.titulo, sub: i.categoria, texto: (i.titulo + ' ' + i.aconteceu + ' ' + i.ganho + ' ' + i.fonte).toLowerCase() });
+        else if (m.id === 'fb') out.push({ menu: m, i: i, chave: 'ferr:' + i.link, tit: i.nome, sub: i.categoria + ' · ' + i.selo, texto: (i.nome + ' ' + i.descricao + ' ' + i.categoria).toLowerCase() });
+        else if (i.aberta) out.push({ menu: m, i: i, chave: 'skill:' + i.link, tit: i.nome, sub: (/github\.com\/([^/]+\/[^/#?]+)/.exec(i.link) || [, ''])[1], texto: (i.nome + ' ' + i.descricao + ' ' + i.categoria + ' ' + i.criador).toLowerCase() });
+      });
+    });
+    return out;
+  }
+  var GRUPO = { nv: 'Novidades descomplicadas', sk: 'Skills', fb: 'Ferramentas de bastidores' };
+
+  var PASSOS = [
+    { id: 'novidade', tit: 'Leia a novidade do dia', txt: 'O que mudou em tecnologia e IA, traduzido para o dia a dia do pequeno negócio, com custo e como ter acesso.', ir: 'nv', botao: 'Abrir as novidades' },
+    { id: 'skill', tit: 'Escolha uma skill', txt: 'Um pacote de instruções que ensina o seu agente de IA a fazer uma tarefa do jeito certo. Comece pelo seu problema.', ir: 'sk', botao: 'Ver as skills' },
+    { id: 'ferramenta', tit: 'Conheça uma ferramenta de bastidores', txt: 'Programas que fazem o agente trabalhar melhor e o negócio rodar, cada um com selo de preço honesto.', ir: 'fb', botao: 'Ver as ferramentas' },
+    { id: 'projeto', tit: 'Mostre o que você criou', txt: 'Mande o seu projeto pelo WhatsApp: o que deu certo e onde travou. Os melhores aprendizados viram conteúdo aqui.', zap: 'Oi! Sou da comunidade encaixou.ia e quero mostrar o que eu criei:', botao: 'Mandar pelo WhatsApp' }
+  ];
+
+  function paginaComece(s) {
+    s.appendChild(el('p', 'breve-intro', 'A comunidade é aberta e gratuita, para estudar e compartilhar como usar IA e tecnologia no seu negócio. Quatro passos para começar; o progresso fica guardado neste aparelho.'));
+    // busca geral
+    var bl = el('label', 'busca busca-g'); bl.appendChild(ico('M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4-4'));
+    var inp = el('input', 'busca-geral'); inp.type = 'search'; inp.placeholder = 'Buscar em novidades, skills e ferramentas'; inp.setAttribute('aria-label', 'Buscar em toda a comunidade'); inp.setAttribute('data-foco', 'busca-geral');
+    inp.value = estado.buscaGeral || '';
+    bl.appendChild(inp); s.appendChild(bl);
+    var res = el('div', 'busca-res-lista'); res.setAttribute('aria-live', 'polite'); s.appendChild(res);
+    var corpo = el('div', 'comece'); s.appendChild(corpo);
+    var idx = null;
+    function buscar() {
+      var t = inp.value.trim().toLowerCase(); estado.buscaGeral = inp.value;
+      res.textContent = ''; corpo.hidden = !!t;
+      if (!t) return;
+      idx = idx || indice();
+      var achados = idx.filter(function (x) { return x.texto.indexOf(t) >= 0 || x.tit.toLowerCase().indexOf(t) >= 0; });
+      if (!achados.length) { res.appendChild(el('p', 'vazio', 'Nada encontrado para "' + inp.value.trim() + '". Tente outra palavra, como "vídeo", "planilha" ou "WhatsApp".')); return; }
+      ['nv', 'sk', 'fb'].forEach(function (mid) {
+        var g = achados.filter(function (x) { return x.menu.id === mid; });
+        if (!g.length) return;
+        var box = el('section', 'busca-grupo');
+        box.appendChild(el('h2', '', GRUPO[mid] + ' · ' + g.length));
+        g.slice(0, 5).forEach(function (x) {
+          var b = el('button', 'busca-res'); b.type = 'button';
+          b.appendChild(el('strong', '', x.tit)); b.appendChild(el('small', '', x.sub));
+          b.addEventListener('click', function () { set({ secao: 'skills', menu: mid, item: '', busca: inp.value.trim(), listaAberta: true }); });
+          box.appendChild(b);
+        });
+        if (g.length > 5) {
+          var mais = el('button', 'btn-mais', 'Ver os ' + g.length + ' resultados em ' + GRUPO[mid] + ' →'); mais.type = 'button';
+          mais.addEventListener('click', function () { set({ secao: 'skills', menu: mid, item: '', busca: inp.value.trim(), listaAberta: true }); });
+          box.appendChild(mais);
+        }
+        res.appendChild(box);
+      });
+    }
+    inp.addEventListener('input', buscar);
+
+    // continuar de onde parou
+    var ult = lerLocal(ULTIMO_K, null);
+    if (ult && ult.menu) {
+      var c = el('div', 'continuar');
+      var tx = el('div'); tx.appendChild(el('small', '', 'Continuar de onde parou')); tx.appendChild(el('strong', '', ult.nome)); c.appendChild(tx);
+      var vb = el('button', 'bt p', 'Voltar para lá'); vb.type = 'button';
+      vb.addEventListener('click', function () { set({ secao: ult.secao, menu: ult.menu, item: '', listaAberta: true, busca: '' }); });
+      c.appendChild(vb); corpo.appendChild(c);
+    }
+
+    // trilha
+    var feitos = lerLocal(TRILHA_K, {});
+    var n = PASSOS.filter(function (p) { return feitos[p.id]; }).length;
+    var prog = el('div', 'trilha-prog');
+    prog.appendChild(el('span', '', n + ' de ' + PASSOS.length + ' passos feitos'));
+    var barra = el('div', 'trilha-barra'); barra.setAttribute('role', 'progressbar'); barra.setAttribute('aria-valuemin', '0'); barra.setAttribute('aria-valuemax', String(PASSOS.length)); barra.setAttribute('aria-valuenow', String(n)); barra.setAttribute('aria-label', 'Progresso dos primeiros passos');
+    var fill = el('i'); fill.style.width = (100 * n / PASSOS.length) + '%'; barra.appendChild(fill); prog.appendChild(barra);
+    corpo.appendChild(prog);
+    var ol = el('ol', 'trilha');
+    PASSOS.forEach(function (p, k) {
+      var feito = !!feitos[p.id];
+      var li = el('li', 'trilha-passo'); li.setAttribute('data-feito', feito ? 'sim' : 'nao');
+      var mk = el('button', 'trilha-marca'); mk.type = 'button'; mk.setAttribute('aria-pressed', feito ? 'true' : 'false');
+      mk.setAttribute('aria-label', (feito ? 'Desmarcar: ' : 'Marcar como feito: ') + p.tit);
+      mk.appendChild(el('span', '', feito ? '✓' : String(k + 1)));
+      mk.addEventListener('click', function () { marcarPasso(p.id, !feito); desenhar(); });
+      li.appendChild(mk);
+      var tx2 = el('div', 'trilha-tx'); tx2.appendChild(el('h2', '', p.tit)); tx2.appendChild(el('p', '', p.txt));
+      var ir;
+      if (p.zap) { ir = novaAba(el('a', 'trilha-ir bt', p.botao + ' ↗')); ir.href = WHATS + '?text=' + encodeURIComponent(p.zap); ir.addEventListener('click', function () { marcarPasso(p.id); setTimeout(desenhar, 0); }); }
+      else { ir = el('button', 'trilha-ir bt', p.botao + ' →'); ir.type = 'button'; ir.addEventListener('click', function () { set({ secao: 'skills', menu: p.ir, item: '', listaAberta: true, busca: '' }); }); }
+      tx2.appendChild(ir); li.appendChild(tx2); ol.appendChild(li);
+    });
+    corpo.appendChild(ol);
+
+    // convite discreto para contratar
+    var cv = el('p', 'comece-negocio');
+    cv.appendChild(document.createTextNode('Prefere que alguém construa para você? '));
+    var la = el('a', '', 'Conheça o sob medida da encaixou.ia →'); la.href = '../'; cv.appendChild(la);
+    corpo.appendChild(cv);
+    if (inp.value) buscar();
+    return s;
+  }
+
+  function paginaSalvos(s) {
+    var chaves = lerLocal(SALVOS_K, []);
+    s.appendChild(el('p', 'breve-intro', 'Novidades, skills e ferramentas que você marcou com a estrela. Ficam guardadas neste aparelho.'));
+    if (!chaves.length) {
+      var v = el('div', 'vazio-caixa');
+      v.appendChild(el('strong', '', 'Nada salvo ainda'));
+      v.appendChild(el('p', '', 'Toque na estrela de qualquer novidade, skill ou ferramenta para guardar aqui e achar depois.'));
+      var b = el('button', 'bt p', 'Ver as novidades →'); b.type = 'button';
+      b.addEventListener('click', function () { set({ secao: 'skills', menu: 'nv', item: '', listaAberta: true, busca: '' }); });
+      v.appendChild(b); s.appendChild(v);
+      return s;
+    }
+    var mapa = {}; indice().forEach(function (x) { mapa[x.chave] = x; });
+    var grade = el('div', 'itens skills-lista'); s.appendChild(grade);
+    var sumiram = 0;
+    chaves.forEach(function (k) {
+      var x = mapa[k];
+      if (!x) { sumiram++; return; }
+      if (x.menu.id === 'nv') grade.appendChild(cartaoNovidade(x.i).b);
+      else if (x.menu.id === 'fb') grade.appendChild(cartaoFerramenta(x.i).b);
+      else {
+        var c = el('div', 'item skill salvo-skill');
+        var tx = el('div', 'item-txt');
+        var topo = el('div', 'skill-topo');
+        var esq = el('div', 'skill-esq'); esq.appendChild(el('code', 'item-tit skill-nome', x.i.nome)); esq.appendChild(el('span', 'skill-chip', x.sub)); topo.appendChild(esq);
+        topo.appendChild(botaoSalvar(k, x.i.nome, aoMudarSalvo));
+        var ac = novaAba(el('a', 'skill-gh')); ac.href = x.i.link; ac.setAttribute('aria-label', 'Acessar a skill ' + x.i.nome + ' no GitHub'); ac.appendChild(iconeGitHub()); ac.appendChild(el('span', '', 'Acessar')); topo.appendChild(ac);
+        tx.appendChild(topo); tx.appendChild(el('span', 'item-res', x.i.descricao)); c.appendChild(tx); grade.appendChild(c);
+      }
+    });
+    if (sumiram) s.appendChild(el('p', 'ferr-aviso', sumiram === 1 ? '1 item salvo saiu da comunidade e não aparece mais.' : sumiram + ' itens salvos saíram da comunidade e não aparecem mais.'));
+    return s;
+  }
+
   // Card de ferramenta de bastidores: nome, selo de preço, descrição, categoria, nota de preço e site oficial
   var SELO = { 'Grátis': 'gratis', 'Freemium': 'freemium', 'Pago': 'pago' };
   function cartaoFerramenta(i) {
@@ -403,6 +580,7 @@
     esq.appendChild(el('span', 'item-tit ferr-nome', i.nome));
     esq.appendChild(el('span', 'ferr-selo ' + (SELO[i.selo] || ''), i.selo));
     var a = novaAba(el('a', 'ferr-link', 'Site oficial ↗')); a.href = i.link; a.setAttribute('aria-label', 'Site oficial de ' + i.nome + ' (abre em nova aba)');
+    topo.appendChild(botaoSalvar('ferr:' + i.link, i.nome, aoMudarSalvo));
     topo.appendChild(a);
     tx.appendChild(topo);
     tx.appendChild(el('span', 'item-res', i.descricao));
@@ -420,6 +598,7 @@
     var topo = el('div', 'skill-topo');
     var dt = el('time', 'nov-data', p[2] + '/' + p[1] + '/' + p[0]); dt.dateTime = i.data; topo.appendChild(dt);
     var a = novaAba(el('a', 'ferr-link nov-link', 'Abrir fonte ↗')); a.href = i.link; a.setAttribute('aria-label', 'Abrir a fonte de: ' + i.titulo + ' (abre em nova aba)');
+    topo.appendChild(botaoSalvar('nov:' + i.link, i.titulo, aoMudarSalvo));
     topo.appendChild(a);
     tx.appendChild(topo);
     tx.appendChild(el('h2', 'item-tit nov-tit', i.titulo));
@@ -432,21 +611,6 @@
     tx.appendChild(el('p', 'nov-fonte', 'Fonte: ' + i.fonte));
     c.appendChild(tx);
     return { b: c, texto: (i.titulo + ' ' + i.aconteceu + ' ' + i.ganho + ' ' + i.custo + ' ' + i.acesso + ' ' + i.fonte).toLowerCase() };
-  }
-
-  // "Gratuito para membros · em breve": três ideias, sem data
-  function paginaEmBreve(s) {
-    s.appendChild(el('p', 'breve-intro', 'Ideias que estão sendo preparadas para quem faz parte da comunidade, sem custo. Ainda sem data: quando cada uma abrir, ela aparece aqui.'));
-    var g = el('div', 'breve-lista'); s.appendChild(g);
-    window.COMUNIDADE.EM_BREVE.forEach(function (b) {
-      var c = el('article', 'breve-card');
-      c.appendChild(el('span', 'breve-selo', 'Em breve'));
-      c.appendChild(el('h2', '', b.titulo));
-      b.paragrafos.forEach(function (t) { c.appendChild(el('p', '', t)); });
-      if (b.passos) { var ol = el('ol'); b.passos.forEach(function (t) { ol.appendChild(el('li', '', t)); }); c.appendChild(ol); }
-      g.appendChild(c);
-    });
-    return s;
   }
 
   // ícone oficial do GitHub (Octicons mark-github, licença MIT)

@@ -1,4 +1,4 @@
-/* Dados de exemplo da comunidade (primeira entrega: sem login nem banco). Texto e estrutura vêm do desenho aprovado.
+/* Dados da comunidade: só conteúdo real (skills.js, ferramentas.js, novidades.js). Sem login nem banco.
    P guarda os traços dos ícones; DADOS guarda seções, menus e itens. */
 window.COMUNIDADE = (function () {
     const P = {
@@ -74,78 +74,22 @@ window.COMUNIDADE = (function () {
       return saida;
     }
 
+    // Só seções com conteúdo real (reestruturação de 17/12/2026). As telas de exemplo (posts, cursos, painel
+    // com pessoas e números fictícios) saíram: estão listadas no HANDOFF.md e no histórico do Git.
     const DADOS = [
       { id: 'inicio', nome: 'Início', d: P.home, menus: [
-        { id: 'pv', nome: 'Para você', d: P.spark, itens: [
-          { id: 'p1', tipo: 'post', d: P.mega, meta: 'Avisos · há 2 h', titulo: 'Encontro de quinta: vamos montar um CRM ao vivo', resumo: 'Traga o problema do seu negócio. Desenhamos juntos telas e tabelas.', autor: 'Caio', inicial: 'C', papel: 'Anfitrião', texto: 'Traga o problema do seu negócio. Vamos desenhar juntos as telas e as tabelas antes de escrever qualquer linha, e no fim cada um sai com o esqueleto do seu CRM.', comentarios: [{ i: 'R', nome: 'Rafael Lima', texto: 'Vou levar o caso do salão da minha irmã.' }, { i: 'L', nome: 'Lia Mendes', texto: 'Vai ficar gravado para quem não puder ir?' }] },
-          { id: 'p2', tipo: 'post', d: P.pen, meta: 'Mostre seu projeto · ontem', titulo: 'Meu primeiro app de agenda saiu do papel', resumo: 'Segui o módulo 1 e coloquei no ar uma agenda para o salão.', autor: 'Rafael Lima', inicial: 'R', papel: 'Apoiador', texto: 'Segui o módulo 1 e coloquei no ar uma agenda para o salão da minha irmã. Ainda falta o lembrete por WhatsApp, alguém já fez?', comentarios: [{ i: 'C', nome: 'Caio', texto: 'Ficou lindo. O lembrete entra no módulo 4.' }] },
-          { id: 'e1', tipo: 'evento', d: P.cal, meta: 'Agenda · quinta, 18 dez', titulo: 'Montando um CRM ao vivo', resumo: 'Encontro dos apoiadores, com gravação depois.', texto: 'Uma hora e meia mão na massa. O link aparece aqui 10 minutos antes de começar.', info: [{ d: P.cal, rotulo: 'Data', valor: 'Quinta, 18 dez' }, { d: P.clock, rotulo: 'Horário', valor: '19h às 20h30' }, { d: P.pin, rotulo: 'Onde', valor: 'Google Meet' }, { d: P.ticket, rotulo: 'Acesso', valor: 'Apoiador' }], botao1: 'Confirmar presença', botao2: 'Pôr na agenda' }
-        ] },
-        { id: 'sv', nome: 'Salvos', d: P.star, itens: [
-          { id: 'a3s', tipo: 'aula', d: P.play, meta: 'Módulo 2 · aula 3', titulo: 'Desenhando as tabelas antes das telas', resumo: 'Cliente, proposta, pagamento: cada um vira uma tabela.', video: true, duracao: '18:40', texto: 'Antes de abrir qualquer editor, escrevemos o que o sistema precisa lembrar. Cada coisa vira uma tabela, e as ligações entre elas viram o caminho das telas.', materiais: [{ nome: 'Modelo de tabelas do CRM', tipo: 'Planilha' }, { nome: 'Roteiro da aula', tipo: 'PDF' }], botao1: 'Marcar como concluída', botao2: 'Próxima aula' }
-        ] }
-      ] },
-      { id: 'comunidade', nome: 'Comunidade', d: P.users, menus: [
-        { id: 'cv', nome: 'Conversas', d: P.chat, qtd: '5', itens: [
-          { id: 'c1', tipo: 'post', d: P.chat, meta: 'Conversas · ontem', titulo: 'Supabase ou planilha para começar?', resumo: 'Tenho uns 40 clientes e controlo tudo no Excel.', autor: 'Juliana Prado', inicial: 'J', papel: 'Roda aberta', texto: 'Tenho uns 40 clientes e controlo tudo no Excel. Vale migrar agora ou espero crescer?', comentarios: [{ i: 'C', nome: 'Caio', texto: 'Com 40 já vale. A aula 2.3 mostra como montar as tabelas.' }] },
-          { id: 'c2', tipo: 'post', d: P.chat, meta: 'Conversas · há 3 dias', titulo: 'Qual IA vocês usam para escrever os textos do app?', resumo: 'Botões, avisos e mensagens de erro.', autor: 'Lia Mendes', inicial: 'L', papel: 'Apoiador', texto: 'Estou travando nos textos pequenos: botões, avisos e mensagens de erro. Como vocês fazem?', comentarios: [{ i: 'T', nome: 'Tiago Alves', texto: 'Peço três versões e escolho a mais curta.' }] }
-        ] },
-        { id: 'mp', nome: 'Mostre seu projeto', d: P.pen, itens: [
-          { id: 'm1', tipo: 'post', d: P.pen, meta: 'Mostre seu projeto · ontem', titulo: 'Meu primeiro app de agenda saiu do papel', resumo: 'Segui o módulo 1 e coloquei no ar uma agenda para o salão.', autor: 'Rafael Lima', inicial: 'R', papel: 'Apoiador', texto: 'Segui o módulo 1 e coloquei no ar uma agenda para o salão da minha irmã.', comentarios: [{ i: 'C', nome: 'Caio', texto: 'Ficou lindo. O lembrete entra no módulo 4.' }] }
-        ] },
-        { id: 'av', nome: 'Avisos', d: P.mega, qtd: '2', itens: [
-          { id: 'v1', tipo: 'post', d: P.mega, meta: 'Avisos · há 2 h', titulo: 'Encontro de quinta: vamos montar um CRM ao vivo', resumo: 'Traga o problema do seu negócio.', autor: 'Caio', inicial: 'C', papel: 'Anfitrião', texto: 'Traga o problema do seu negócio. Vamos desenhar juntos as telas e as tabelas.' }
-        ] }
-      ] },
-      { id: 'cursos', nome: 'Cursos', d: P.book, menus: [
-        { id: 'ci', nome: 'Criando com IA', d: P.book, itens: [
-          { id: 'a2', tipo: 'aula', d: P.play, meta: 'Módulo 2 · aula 2 · concluída', titulo: 'As telas essenciais', resumo: 'O mínimo de telas para o sistema funcionar.', video: true, duracao: '16:05', texto: 'Quais telas o seu sistema precisa no primeiro dia, e quais podem esperar.', botao1: 'Rever aula' },
-          { id: 'a3', tipo: 'aula', d: P.play, meta: 'Módulo 2 · aula 3', titulo: 'Desenhando as tabelas antes das telas', resumo: 'Cliente, proposta, pagamento: cada um vira uma tabela.', video: true, duracao: '18:40', texto: 'Antes de abrir qualquer editor, escrevemos o que o sistema precisa lembrar. Cada coisa vira uma tabela, e as ligações entre elas viram o caminho das telas.', materiais: [{ nome: 'Modelo de tabelas do CRM', tipo: 'Planilha' }, { nome: 'Roteiro da aula', tipo: 'PDF' }], botao1: 'Marcar como concluída', botao2: 'Próxima aula' },
-          { id: 'a4', tipo: 'aula', d: P.play, meta: 'Módulo 2 · aula 4', titulo: 'Login e permissões', resumo: 'Quem vê o quê dentro do seu sistema.', video: true, duracao: '22:10', texto: 'Como separar o que cada pessoa pode ver e fazer.', botao1: 'Assistir' },
-          { id: 'a5', tipo: 'aula', d: P.play, meta: 'Módulo 3 · aula 1', titulo: 'Publicando no seu domínio', resumo: 'Do computador para o endereço da sua marca.', video: true, duracao: '17:30', texto: 'Colocando o sistema no ar com o seu próprio endereço.', botao1: 'Assistir' }
-        ] },
-        { id: 'bm', nome: 'Biblioteca de modelos', d: P.grid, itens: [
-          { id: 'b1', tipo: 'aula', d: P.grid, meta: 'Modelo', titulo: 'CRM para pequenos negócios', resumo: 'Clientes, propostas e funil em um só lugar.', texto: 'Um ponto de partida pronto para você adaptar ao seu negócio.', materiais: [{ nome: 'Estrutura das tabelas', tipo: 'Planilha' }, { nome: 'Prompt de criação', tipo: 'Texto' }], botao1: 'Usar este modelo' }
-        ] },
-        { id: 'mt', nome: 'Mentoria', d: P.lock, trancado: true, itens: [
-          { id: 'x1', tipo: 'bloq', d: P.lock, meta: 'Por convite', titulo: 'Mentoria é por convite', resumo: 'Grupo pequeno com acompanhamento no seu projeto real.', texto: 'Este espaço é para um grupo pequeno, com acompanhamento de perto no seu projeto real. Peça um convite e o Caio responde por aqui.', botao1: 'Pedir convite' }
-        ] }
+        { id: 'ca', nome: 'Comece aqui', d: P.spark, itens: [] },
+        { id: 'sv', nome: 'Salvos', d: P.star, itens: [] }
       ] },
       // Skills: as 50 abertas (skills.js, lista vetada pelo Caio) agrupadas por categoria, e as feitas pela encaixou no fim.
       { id: 'skills', nome: 'Ferramentas', d: P.tool, menus: [
         { id: 'sk', nome: 'Todas as skills', d: P.tool, itens: skillsAgrupadas() },
         { id: 'fb', nome: 'Ferramentas de bastidores', d: P.grid, itens: ferramentasAgrupadas() },
-        { id: 'nv', nome: 'Novidades descomplicadas', d: P.mega, itens: novidadesPorEdicao() },
-        { id: 'gm', nome: 'Gratuito para membros', d: P.spark, itens: [] }
-      ] },
-      { id: 'painel', nome: 'Painel', d: P.sliders, menus: [
-        { id: 'ea', nome: 'Espaços e acessos', d: P.key, itens: [
-          { id: 's1', tipo: 'espaco', d: P.chat, meta: 'Discussão · 312 membros', titulo: 'Conversas', resumo: 'Acesso: aberto para todos.', acesso: 'aberto', texto: 'Defina quem vê e quem participa deste espaço. A mudança vale na hora.', info: [{ d: P.users, rotulo: 'Membros', valor: '312' }, { d: P.chart, rotulo: 'Ativos na semana', valor: '141' }] },
-          { id: 's2', tipo: 'espaco', d: P.book, meta: 'Curso · 86 membros', titulo: 'Curso Criando com IA', resumo: 'Acesso: só apoiadores.', acesso: 'membros', texto: 'Defina quem vê e quem participa deste espaço. A mudança vale na hora.', info: [{ d: P.users, rotulo: 'Membros', valor: '86' }, { d: P.chart, rotulo: 'Concluíram', valor: '12' }] },
-          { id: 's3', tipo: 'espaco', d: P.lock, meta: 'Discussão · 9 membros', titulo: 'Grupo da mentoria', resumo: 'Acesso: só por convite.', acesso: 'convite', texto: 'Defina quem vê e quem participa deste espaço. A mudança vale na hora.', info: [{ d: P.users, rotulo: 'Membros', valor: '9' }, { d: P.inbox, rotulo: 'Pedidos', valor: '1' }] },
-          { id: 's4', tipo: 'espaco', d: P.eye, meta: 'Discussão · só você', titulo: 'Bastidores', resumo: 'Acesso: oculto.', acesso: 'oculto', texto: 'Defina quem vê e quem participa deste espaço. A mudança vale na hora.', info: [{ d: P.users, rotulo: 'Membros', valor: '1' }, { d: P.chart, rotulo: 'Posts', valor: '7' }] }
-        ] },
-        { id: 'pd', nome: 'Pedidos de acesso', d: P.inbox, qtd: '2', itens: [
-          { id: 'q1', tipo: 'pessoa', d: P.inbox, meta: 'Quer ser apoiador', titulo: 'Ana Ribeiro', resumo: 'Pediu acesso há 1 hora.', autor: 'Ana Ribeiro', inicial: 'A', papel: 'Roda aberta desde nov', texto: 'Quero aprender a montar um sistema de pedidos para a minha confeitaria.', info: [{ d: P.ticket, rotulo: 'Pede', valor: 'Apoiador' }, { d: P.chart, rotulo: 'Posts', valor: '6' }], botao1: 'Liberar acesso', botao2: 'Recusar' },
-          { id: 'q2', tipo: 'pessoa', d: P.inbox, meta: 'Quer entrar na Mentoria', titulo: 'Bruno Sato', resumo: 'Pediu acesso ontem.', autor: 'Bruno Sato', inicial: 'B', papel: 'Apoiador desde out', texto: 'Estou com um CRM quase pronto e queria revisão antes de vender.', info: [{ d: P.ticket, rotulo: 'Pede', valor: 'Mentoria' }, { d: P.book, rotulo: 'Curso', valor: '83%' }], botao1: 'Liberar acesso', botao2: 'Recusar' }
-        ] },
-        { id: 'mb', nome: 'Membros', d: P.users, itens: [
-          { id: 'u1', tipo: 'pessoa', d: P.users, meta: 'Apoiador · hoje', titulo: 'Marina Costa', resumo: 'Curso em 39%.', autor: 'Marina Costa', inicial: 'M', papel: 'Apoiador desde set', texto: 'Ativa nas Conversas, entrou pelo encontro aberto.', info: [{ d: P.ticket, rotulo: 'Plano', valor: 'Apoiador' }, { d: P.book, rotulo: 'Curso', valor: '39%' }], botao1: 'Mudar plano', botao2: 'Mandar mensagem' }
-        ] }
+        { id: 'nv', nome: 'Novidades descomplicadas', d: P.mega, itens: novidadesPorEdicao() }
       ] }
     ];
 
 
 
-    // Gratuito para membros, em breve: três ideias do Caio, sem data prometida
-    var EM_BREVE = [
-      { titulo: 'Biblioteca viva "Peças prontas": skills + ferramentas de bastidores + receitas de gestão',
-        paragrafos: ['O catálogo que já está nascendo no site (50 skills vetadas + 54 ferramentas de bastidores) vira uma biblioteca pública e viva: cada item com descrição em português, para quem serve, selo de preço honesto e um mini-caso de uso de pequeno negócio ("como uma clínica usa isso", "como um autônomo usa isso").', 'Uma vez por mês entram 5-10 itens novos e sai um resumo do que mudou.'] },
-      { titulo: 'Desafio de 7 dias "Primeira peça no lugar"',
-        paragrafos: ['Desafio gratuito de 7 dias, uma tarefa curta por dia (20-30 min), para o participante terminar a semana com UMA automação/assistente funcionando no negócio dele:'],
-        passos: ['Dia 1: mapear a tarefa repetitiva.', 'Dia 2: escolher a peça (skill/ferramenta da biblioteca).', 'Dias 3 a 5: montar com roteiro guiado.', 'Dia 6: testar com caso real.', 'Dia 7: mostrar o resultado numa live/hotseat de encerramento.'] },
-      { titulo: 'Raio-X da rotina: diagnóstico gratuito que vira proposta',
-        paragrafos: ['Um formulário/quiz curto no site (10-12 perguntas sobre a rotina do negócio: atendimento, pedidos, financeiro, agenda, estoque) que devolve na hora um diagnóstico simples: os 3 gargalos mais prováveis, quais peças da biblioteca ajudam em cada um e o que um sistema sob medida resolveria.', 'Quem quiser, deixa o contato para receber o plano detalhado.'] }
-    ];
-  return { P: P, DADOS: DADOS, EM_BREVE: EM_BREVE };
+  return { P: P, DADOS: DADOS };
 })();

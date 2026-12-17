@@ -155,3 +155,20 @@ Decisões tomadas sozinho (revisar com o Caio):
 - A página de privacidade diz que a pessoa pode pedir para apagar as mensagens pelo WhatsApp (direito da LGPD); o Caio precisa confirmar que vai atender.
 - O fundo de quadradinhos que reage ao cursor ficou: foi pedido pelo Caio antes (não é "fundo solto").
 - O "Painel" de exemplo do espaço de membros continua público até o bloco B.
+
+### Bloco B concluído (17/12/2026): espaço da comunidade (`comunidade/app.html`)
+
+O que mudou (testes em `tests/site-encaixou/comunidade.test.js`, 9 testes):
+- **Trilho só com o que é real:** Início e Ferramentas. Saíram as seções com dados de exemplo (nomes e números inventados): Início/Para você e posts de demonstração, Comunidade (Conversas, Mostre seu projeto, Avisos), Cursos (Criando com IA, Biblioteca, Mentoria) e Painel (Espaços, Pedidos, Membros). Endereços antigos (`?secao=painel` etc.) caem no Início sem erro.
+- **Comece aqui:** busca geral (novidades, skills e ferramentas, resultados agrupados), cartão "Continuar de onde parou", trilha de 4 passos com progresso (ler novidade, escolher skill, conhecer ferramenta, mostrar o que criou pelo WhatsApp). Os passos 1 a 3 se marcam sozinhos ao abrir a tela; tudo fica no aparelho (localStorage `encaixou-trilha`, `encaixou-ultimo`).
+- **Salvos:** estrela em cada novidade, skill e ferramenta (`encaixou-salvos`, chave pelo link para não trocar quando entra novidade nova). Estado vazio honesto.
+- **Porta de volta:** caixa "Quer isso feito para o seu negócio? Para meu negócio →" acima do café.
+- **Skills próprias** (as 7 sem link público): botão "Pedir esta skill pelo WhatsApp ↗" com a mensagem pronta.
+- "Gratuito para membros" saiu de Ferramentas: o Raio-X virou o diagnóstico da inicial; a Biblioteca viva são as próprias páginas; o Desafio de 7 dias fica como ideia futura.
+
+Decisões tomadas sozinho (revisar com o Caio):
+- **Coleções por objetivo NÃO foram feitas:** exigiriam classificar cada skill/ferramenta por objetivo, e essa classificação não está nos arquivos que o Caio mandou. Não inventei. Se o Caio mandar a lista (objetivo → itens), entra em uma tarde.
+- A descrição da página (meta) agora diz "comece aqui, novidades descomplicadas, skills e ferramentas".
+- O código antigo de detalhe dos itens de exemplo (`colunaDetalhe`) ficou no `app.js` sem uso; pode sair numa limpeza.
+
+Próximo (bloco C): páginas por serviço/dor (gestão, automação, app/portal, documentos), desempenho, QA final de todas as rotas. Painel de controle segue esperando a permissão do Caio no chat (CRM).

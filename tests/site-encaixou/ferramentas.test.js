@@ -89,16 +89,6 @@ describe('Ferramentas de bastidores', () => {
     assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   }, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }));
 
-  it('Gratuito para membros: as 3 ideias, sem data prometida', () => abrir(async (p, ctx, server) => {
-    await p.goto(server.url + '/comunidade/app.html?secao=skills&menu=gm');
-    const tit = await p.locator('.breve-card h2').allInnerTexts();
-    assert.equal(tit.length, 3);
-    assert.match(tit[0], /Biblioteca viva/); assert.match(tit[1], /Desafio de 7 dias/); assert.match(tit[2], /Raio-X da rotina/);
-    const txt = await p.locator('.lista').innerText();
-    assert.match(txt, /em breve/i);
-    assert.ok(!/\b(janeiro|fevereiro|março|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro|20\d\d)\b/i.test(txt), 'sem data');
-  }));
-
   it('nenhum travessão nos arquivos da página', () => {
     for (const f of ['comunidade/ferramentas.js', 'comunidade/app.js', 'comunidade/dados.js'])
       assert.ok(!/[\u2013\u2014]/.test(fs.readFileSync(path.join(ROOT_DIR, f), 'utf8')), f);
