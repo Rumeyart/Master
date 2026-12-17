@@ -484,3 +484,4 @@ Passo a passo para o Muse: `manuais/comunidade-encaixada-login.md`, seção "Sup
 - `.hero-outro` numa linha só de 360px para cima; abaixo disso quebra.
 - Comentários abertos no artefato esperando o Caio: textos das fases, card "Mapa e protótipo", "Visitar o app".
 - Push: deu 403 até o Caio reconectar o GitHub; se voltar a acontecer, pedir reconexão em https://claude.ai/connect-github.
+- Cenas animadas no topo dos 4 cards de oferta (`assets/js/cenas.js`, estilos `.oferta-cab`/`.cena-*` no fim de `comunidade/comunidade.css`, testes em `tests/site-encaixou/cenas.test.js`): montagem (peças encaixam com o mouse no card), conversa (o lado do mouse escolhe quem fala), robô (leva fichas; mouse acelera e ele olha o cursor), documentos (linhas passam de um para o outro). Andam só na tela; com movimento reduzido ficam paradas. Exceção registrada no comentário Hallmark · motion de `encaixou.css`. Comentários desses 4 cards ficaram abertos esperando o Caio.
