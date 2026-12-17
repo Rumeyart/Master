@@ -393,3 +393,18 @@ Passo a passo para o Muse: `manuais/comunidade-encaixada-login.md`, seção "Sup
    - "Esqueci minha senha";
    - opcional: "Apagar minha conta" (não tem volta).
 4. Depois do SQL, a próxima sessão confere de fora: ler `salvos` sem login tem que dar "permissão negada" (e não mais "não existe").
+
+### Salvos: a tabela criada no painel ficou em OUTRO formato (17/12/2026, conferido de fora)
+- O Muse relatou "SQL rodado", mas a tabela que existe tem as colunas `usuario_id, item_tipo, item_id, criado_em`. O nosso `schema.sql` cria `user_id, chave, criado_em`. Ou seja, foi rodado outro SQL, e não o do repositório.
+- Prova pela API com a chave publishable:
+  - `select=chave` → `42703 column salvos.chave does not exist`;
+  - `select=user_id` → `42703` (sugere `item_id`);
+  - `select=*` → `42501 permission denied` (a tabela existe e está fechada para visitante, o que está certo);
+  - `rpc/apagar_minha_conta` → `42501` (a função existe e recusa visitante, o que está certo).
+- Efeito: com o formato errado, os Salvos de quem entra ficam só no aparelho. O site percebe o erro e segue sem quebrar.
+- Sobre o aviso "API DISABLED" da página de Policies: a API responde à tabela (deu 42501, não "não existe"). O aviso fala do visitante sem login, e fechar para ele é o que queremos. Nosso SQL libera só para quem está logado (`grant ... to authenticated`). **Não é preciso ligar nada na Data API.**
+- **PEDIDO PARA O MUSE:** rodar `comunidade-supabase/corrigir-salvos.sql` no SQL Editor do projeto da comunidade.
+  - Ele não apaga nada: move a tabela antiga para o schema `arquivo`, recria a do formato certo e troca a função `apagar_minha_conta` pela do site.
+  - No fim, ele mostra as colunas, e tem que aparecer `user_id, chave, criado_em`.
+- Depois disso, a próxima sessão confere de fora: `select=chave` tem que dar `42501` (fechada para visitante), e não mais `42703`.
+- Continua faltando o teste logado do Caio.
