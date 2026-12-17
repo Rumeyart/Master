@@ -111,7 +111,11 @@ Português do Brasil, linguagem direta e simples, com exemplos. Lembre do que j�
 
 Brief completo em `docs/brief-reestruturacao-2026-12-16.md`: leia antes de qualquer fase. Fases: 0 inventário, 1 arquitetura e narrativa, 2 comunidade completa, 3 retoque UX/UI, 4 motion/Spline, 5 QA e publicação. Commit e push ao fim de cada fase.
 
-**Status: Fase 0 concluída em 17/12/2026. Próxima: Fase 1 (modelo forte, sessão nova).**
+**Status: Fase 0 concluída em 17/12/2026.** Adendo do Caio (madrugada de 17/12) em `docs/adendo-completude-painel-2026-12-17.md`: completude acima de economia, implementar melhorias dentro do escopo e registrar aqui.
+
+**Ordem de construção:** (A) inicial comercial com porta Para meu negócio × Comunidade, diagnóstico interativo, FAQ, SEO/llms.txt; (B) comunidade sem dados fictícios, com "Comece aqui"; (C) retoque e QA. Cada bloco termina com commit, push e linha de status abaixo.
+
+**Painel de controle: PENDENTE de permissão direta do Caio.** O painel de verdade fica no CRM (`rumeyart-site-crm/site/crm/js/v-painel.js`, com login e Supabase). O CRM continua sob a regra 7 (não se toca sem permissão do Caio no chat), então nada foi mexido lá. Para começar, o Caio precisa confirmar no chat: (1) pode mexer no painel do CRM; (2) qual pasta publica o `crm.encaixou.ia.br` (`rumeyart-crm` ou `rumeyart-site-crm`, que diferem). O "Painel" do espaço de membros (`comunidade/app.html`) é tela de exemplo pública e não serve para dado real.
 
 ### Inventário (Fase 0)
 
