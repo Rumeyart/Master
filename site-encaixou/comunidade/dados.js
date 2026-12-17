@@ -52,6 +52,16 @@ window.COMUNIDADE = (function () {
       return saida;
     }
 
+    // Novidades descomplicadas (novidades.js): mais recentes no topo, agrupadas por edição (data)
+    function novidadesPorEdicao() {
+      var lista = (window.NOVIDADES || []).map(function (n, i) { return { n: n, i: i }; });
+      lista.sort(function (a, b) { return a.n.data < b.n.data ? 1 : a.n.data > b.n.data ? -1 : a.i - b.i; });
+      return lista.map(function (x) {
+        var n = x.n, p = n.data.split('-');
+        return { id: 'n' + (x.i + 1), tipo: 'nov', d: P.mega, titulo: n.titulo, aconteceu: n.aconteceu, ganho: n.ganho, custo: n.custo, acesso: n.acesso, link: n.link, data: n.data, fonte: n.fonte, categoria: 'Edição de ' + p[2] + '/' + p[1] + '/' + p[0] };
+      });
+    }
+
     // ferramentas de bastidores (ferramentas.js), agrupadas na ordem em que cada categoria aparece no portfólio
     function ferramentasAgrupadas() {
       var lista = window.FERRAMENTAS || [], cats = [], saida = [];
@@ -105,6 +115,7 @@ window.COMUNIDADE = (function () {
       { id: 'skills', nome: 'Ferramentas', d: P.tool, menus: [
         { id: 'sk', nome: 'Todas as skills', d: P.tool, itens: skillsAgrupadas() },
         { id: 'fb', nome: 'Ferramentas de bastidores', d: P.grid, itens: ferramentasAgrupadas() },
+        { id: 'nv', nome: 'Novidades descomplicadas', d: P.mega, itens: novidadesPorEdicao() },
         { id: 'gm', nome: 'Gratuito para membros', d: P.spark, itens: [] }
       ] },
       { id: 'painel', nome: 'Painel', d: P.sliders, menus: [

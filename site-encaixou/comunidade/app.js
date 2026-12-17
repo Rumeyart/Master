@@ -184,6 +184,15 @@
           aviso: el('p', 'ferr-aviso', 'Preços e limites verificados em 16/12/2026 e podem mudar; confira na página oficial.')
         });
       }
+      if (menu.id === 'nv') {
+        s.appendChild(el('p', 'breve-intro', 'Novidades de tecnologia e IA traduzidas para o dia a dia do pequeno negócio: o que mudou, o ganho real, quanto custa e como ter acesso já. Mais recentes no topo.'));
+        s.appendChild(bl);
+        return listaFiltrada(s, menu, inp, {
+          filtros: [{ cls: 'filtro-tema', rotulo: 'Edição', campo: 'categoria', todos: 'Todas as edições' }],
+          cartao: cartaoNovidade, vazio: 'Nenhuma novidade com esse filtro.',
+          aviso: el('p', 'ferr-aviso', 'Preços e condições conforme a fonte na data de cada card e podem mudar; confira no link antes de assinar.')
+        });
+      }
       s.appendChild(guiaSkills());
       s.appendChild(bl);
       return listaFiltrada(s, menu, inp, { filtros: [{ cls: 'filtro-tema', rotulo: 'Tema', campo: 'categoria', todos: 'Todos os temas' }], ordem: true, cartao: cartaoSkill, vazio: 'Nenhuma skill com esse filtro.' });
@@ -285,6 +294,28 @@
     var rod = el('div', 'skill-rod'); rod.appendChild(el('span', 'skill-chip', i.categoria)); tx.appendChild(rod);
     c.appendChild(tx);
     return { b: c, texto: (i.nome + ' ' + i.descricao + ' ' + i.categoria + ' ' + i.selo + ' ' + i.preco).toLowerCase() };
+  }
+
+  // Card de novidade: título, o que aconteceu, ganho real, custo, como ter acesso, data, fonte e link em nova aba
+  function cartaoNovidade(i) {
+    var c = el('article', 'item skill nov-card');
+    var tx = el('div', 'item-txt');
+    var p = i.data.split('-');
+    var topo = el('div', 'skill-topo');
+    var dt = el('time', 'nov-data', p[2] + '/' + p[1] + '/' + p[0]); dt.dateTime = i.data; topo.appendChild(dt);
+    var a = novaAba(el('a', 'ferr-link nov-link', 'Abrir fonte ↗')); a.href = i.link; a.setAttribute('aria-label', 'Abrir a fonte de: ' + i.titulo + ' (abre em nova aba)');
+    topo.appendChild(a);
+    tx.appendChild(topo);
+    tx.appendChild(el('h2', 'item-tit nov-tit', i.titulo));
+    function bloco(rot, txt, cls) { var d = el('div', 'nov-bloco' + (cls ? ' ' + cls : '')); d.appendChild(el('strong', '', rot)); d.appendChild(el('p', '', txt)); tx.appendChild(d); return d; }
+    bloco('O que aconteceu', i.aconteceu);
+    bloco('Ganho real no dia a dia', i.ganho, 'nov-ganho');
+    var cu = bloco('Custo previsto', i.custo);
+    if (/confirmar/i.test(i.custo)) cu.appendChild(el('span', 'nov-confirmar', 'ⓘ Parte do custo ainda a confirmar na página oficial.'));
+    bloco('Como ter acesso já', i.acesso);
+    tx.appendChild(el('p', 'nov-fonte', 'Fonte: ' + i.fonte));
+    c.appendChild(tx);
+    return { b: c, texto: (i.titulo + ' ' + i.aconteceu + ' ' + i.ganho + ' ' + i.custo + ' ' + i.acesso + ' ' + i.fonte).toLowerCase() };
   }
 
   // "Gratuito para membros · em breve": três ideias, sem data

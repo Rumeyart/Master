@@ -1,6 +1,6 @@
 # Passagem de bastão: site encaixou.ia
 
-Última atualização: 16/12/2026. Leia este arquivo inteiro antes de mexer em qualquer coisa.
+Última atualização: 17/12/2026. Leia este arquivo inteiro antes de mexer em qualquer coisa.
 
 Este arquivo fica na raiz do repositório de propósito: tudo que está dentro de `site-encaixou/` é servido em público pelo Worker, e estas notas não devem ir para o ar.
 
@@ -17,20 +17,21 @@ Domínios: `encaixou.ia.br` e `www.encaixou.ia.br`, servidos por um Cloudflare W
 
 Espaço de membros (`comunidade/app.html`), seções do menu lateral:
 - **Início, Comunidade, Cursos, Painel**: telas com dados de exemplo (`dados.js`), ainda sem login nem banco.
-- **Ferramentas** (id interno `skills`), com três páginas:
+- **Ferramentas** (id interno `skills`), com quatro páginas:
   - **Todas as skills** (`?secao=skills`): guia "Como usar uma skill?", 50 skills abertas vindas da lista vetada do Caio, agrupadas por tema, com filtro de tema e ordem por estrelas. No fim, as 7 skills próprias no grupo "Feitas pela encaixou", com "Link em breve".
   - **Ferramentas de bastidores** (`?secao=skills&menu=fb`): 54 ferramentas com selo de preço (Grátis, Freemium ou Pago), nota de preço, filtros por categoria e por preço, e o aviso "Preços e limites verificados em 16/12/2026...".
+  - **Novidades descomplicadas** (`?secao=skills&menu=nv`): feed diário de novidades de tecnologia e IA traduzidas para o pequeno negócio. Cada card: data, título, o que aconteceu, ganho real no dia a dia, custo previsto, como ter acesso já, fonte e link "Abrir fonte ↗" em nova aba. Mais recentes no topo, agrupadas por edição, com filtro por edição. Se o custo tiver a palavra "confirmar", o card mostra sozinho a ressalva discreta "Parte do custo ainda a confirmar". 1ª edição: 8 cards de 15 e 16/12/2026.
   - **Gratuito para membros** (`?secao=skills&menu=gm`): 3 ideias marcadas como "Em breve", sem data.
 - **Quadro "Me pague um café ☕"**, botão "Seja um apoiador": abre o Pix (QR, copia e cola e um agradecimento depois de copiar).
 
 Prévias (artefatos no claude.ai):
-- Site completo: https://claude.ai/artifact/EPQUwboeLGsV7NjhJvQcC2 (versão 27). O Caio comenta ali e os comentários chegam na sessão.
+- Site completo: https://claude.ai/artifact/EPQUwboeLGsV7NjhJvQcC2 (versão 28). O Caio comenta ali e os comentários chegam na sessão.
 - Manual do login com Google: https://claude.ai/artifact/GinrF5KVsaMbJk7QHHgwyT (versão 2, com 10 passos e botões "Abrir esta tela").
 
 ## 2. Decisões fechadas: não reverter sem o Caio pedir
 
 1. **Pix travado.** Chave `+5511990234473`, recebedor Caio Oliveira Rosa (PicPay), código e imagem do QR só mudam com autorização do Caio **por escrito no chat**, nunca por comentário. O `tests/site-encaixou/pix.test.js` trava o código, o CRC (7D1F) e o sha256 do QR. Se esse teste falhar, não ajuste o teste: pergunte ao Caio.
-2. **Dados das skills e das ferramentas são fechados.** `comunidade/skills.js` e `comunidade/ferramentas.js` são gerados dos gabaritos em `tests/site-encaixou/fixtures/`. Não invente skill, ferramenta, link, criador, estrelas nem preço. A única mudança permitida é trocar travessão por ponto e vírgula (ou dois-pontos em títulos).
+2. **Dados das skills e das ferramentas são fechados.** `comunidade/skills.js` e `comunidade/ferramentas.js` são gerados dos gabaritos em `tests/site-encaixou/fixtures/`. Não invente skill, ferramenta, link, criador, estrelas nem preço. A única mudança permitida é trocar travessão por ponto e vírgula (ou dois-pontos em títulos). Nas novidades, "120 a 170" no lugar do intervalo com traço. Os 8 cards da 1ª edição das novidades também são fechados (gabarito `fixtures/novidades-2026-12-16.md`).
 3. **Nada de travessão** (caracteres U+2014 e U+2013) em lugar nenhum: site, documentos, commits e conversa. Setas (→ › ↗) podem.
 4. **Sem palavras-clichê**: alavancar, robusto, empoderar, destravar, acionável, orientado a dados, sinergia, escalável, testamento, panorama, mergulhar, elevar.
 5. **Não inventar** depoimentos, números de clientes nem preços fechados do Caio.
@@ -54,6 +55,7 @@ Prévias (artefatos no claude.ai):
 | `site-encaixou/comunidade/dados.js` | Seções, menus, itens de exemplo e textos do "em breve" |
 | `site-encaixou/comunidade/skills.js` | 50 skills (gerado do gabarito) |
 | `site-encaixou/comunidade/ferramentas.js` | 54 ferramentas (gerado do gabarito) |
+| `site-encaixou/comunidade/novidades.js` | Cards das Novidades descomplicadas. **Este pode e deve ser editado à mão**: card novo entra no topo (instruções no cabeçalho do arquivo) |
 | `site-encaixou/comunidade/img/pix-qr.svg` | QR do Pix (travado por teste) |
 | `site-encaixou/comunidade/publica.js`, `comunidade.css` | Parte pública usada na inicial |
 | `cloudflare/worker-encaixou.js` | Código do Worker que está no ar |
@@ -72,15 +74,16 @@ Prévias (artefatos no claude.ai):
 ## 5. Testes
 
 ```
-node --test 'tests/site-encaixou/*.test.js'   # 125 de 125 em 16/12/2026
-node --test 'tests/site-tdah/*.test.js'       # 67 de 67 em 16/12/2026
+node --test 'tests/site-encaixou/*.test.js'   # 133 de 133 em 17/12/2026
+node --test 'tests/site-tdah/*.test.js'       # 67 de 67 em 16/12/2026 (não mexido em 17/12)
 ```
 
-- Os principais: `pix.test.js` (trava do Pix), `skills.test.js` e `ferramentas.test.js` (dados iguais ao gabarito, links em nova aba, filtros, rolagem), `inicial.test.js` (inicial e `/gestao/`), `figura.test.js` (animação da página de gestão).
+- Os principais: `pix.test.js` (trava do Pix), `skills.test.js`, `ferramentas.test.js` e `novidades.test.js` (dados iguais ao gabarito, links em nova aba, filtros, rolagem), `inicial.test.js` (inicial e `/gestao/`), `figura.test.js` (animação da página de gestão).
 - O Chromium do Playwright já vem instalado. Não rode `playwright install`.
 - Antes de publicar, confira também se não há travessão: `python3 -c "import sys;s=open(sys.argv[1],encoding='utf8').read();print(s.count('\u2014')+s.count('\u2013'))" arquivo`.
 - Verificador Hallmark da página de gestão: última rodada com 0 FAIL, 0 WARN e 3 REFLEX (exceções registradas).
 - Para mudar dados de skills ou ferramentas, altere o gabarito em `fixtures/`, gere o `.js` de novo e rode os testes. Nunca edite o `.js` à mão.
+- **Edição diária das Novidades:** acrescente os cards novos no topo de `comunidade/novidades.js` (campos titulo, aconteceu, ganho, custo, acesso, link, data AAAA-MM-DD, fonte), sem travessão, e rode `node --test tests/site-encaixou/novidades.test.js`. O teste exige que os 8 cards da 1ª edição continuem idênticos e que todo card tenha os campos, data válida, link https e ordem do mais novo para o mais antigo. Só use dados que o Caio mandou, pesquisados e conferidos: nada inventado.
 
 ## 6. Pendências conhecidas
 
@@ -91,7 +94,7 @@ node --test 'tests/site-tdah/*.test.js'       # 67 de 67 em 16/12/2026
 5. **Botão antigo "Vamos conversar"** (comentário 39d1c44f): falta saber se vale para `/gestao/` ou para a inicial. O código está no commit 797b6ec.
 6. **API do Claude no site:** falta saber em qual página e para quê. A chave ficaria no Worker, com login obrigatório.
 7. **Versão Rumëyart:** decidir com o Caio se pode ser apagada.
-8. **Regra "todo manual vai para a pasta manuais":** o Caio pediu por comentário. Falta o ok direto no chat para gravar no `CLAUDE.md`.
+8. **Novidades:** o Caio quer atualização diária e automática. Ainda falta combinar quem gera os cards de cada dia (ele manda o arquivo, ou uma tarefa agendada pesquisa e abre para ele conferir) e se entra um filtro por tema (hoje o filtro é por edição, porque os cards não trazem tema).
 
 ## 7. Próximos passos prováveis
 
