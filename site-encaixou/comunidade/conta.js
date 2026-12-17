@@ -60,6 +60,8 @@
   function traduzir(err) {
     if (!err) return MSG.geral;
     var c = String(err.code || ''), st = err.status || 0, tx = String(err.message || '');
+    // e-mail de confirmação: o envio de teste do Supabase só entrega para a equipe e tem limite por hora
+    if (c === 'over_email_send_rate_limit' || c === 'email_address_not_authorized') return 'O cadastro com e-mail ainda não está aberto para todo mundo. Use "Continuar com o Google", que já funciona.';
     if (/rate_limit|too_many/.test(c) || st === 429) return MSG.limite;
     if (c === 'email_not_confirmed') return MSG.naoConfirmado;
     if (c === 'invalid_credentials' || /invalid login/i.test(tx)) return MSG.credenciais;

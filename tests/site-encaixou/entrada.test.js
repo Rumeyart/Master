@@ -319,6 +319,18 @@ describe('Comunidade Encaixada: entrada com e-mail e senha ou Google', () => {
     await r2.ctx.close();
   });
 
+  it('cadastro por e-mail travado no Supabase (limite ou endereço fora da equipe): manda usar o Google, sem fingir que o e-mail saiu', async () => {
+    const sb = supabaseFalso({ google: true, limite: true });
+    const { ctx, p } = await abrir(APP, sb, { exigir: true });
+    await p.locator('.entrada-aba', { hasText: 'Criar conta' }).click();
+    await p.locator('#ent-nome').fill('Pessoa Nova');
+    await entrarPeloForm(p, 'nova@exemplo.com.br', 'Senha1234');
+    const m = p.locator('.entrada-msg.erro'); await m.waitFor();
+    assert.match(await m.innerText(), /Continuar com o Google/);
+    assert.doesNotMatch(await m.innerText(), /link de confirmação/);
+    await ctx.close();
+  });
+
   it('Google ainda não ligado no Supabase: diz isso com honestidade e deixa e-mail e senha funcionando', async () => {
     const sb = supabaseFalso({ google: false });
     const { ctx, p, log } = await abrir(APP, sb, { exigir: true });

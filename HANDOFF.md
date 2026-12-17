@@ -334,3 +334,5 @@ Passo a passo para o Muse: `manuais/comunidade-encaixada-login.md`, seção "Sup
 - **Ao vivo, mesmo dia:** o Muse ligou o Google no Supabase (`/auth/v1/settings` diz `google: true`). O login virou obrigatório sozinho. Visitante novo vê só a tela de entrada, com o botão oficial "Continuar com o Google" (tablet e celular, sem rolagem lateral). Ajuste feito: retângulo branco em volta do botão no tema escuro (`color-scheme: light` no iframe).
 - O login real com uma conta Google não foi feito por mim (não tenho conta Google na sessão). Fica para o Caio testar.
 - Continuam pendentes: rodar o `schema.sql` (Salvos na conta e apagar conta), os modelos de e-mail, o SMTP próprio (para e-mail e senha valerem para o público) e apagar o usuário de teste.
+- Botão do Google conferido ao vivo, sem o retângulo branco (precisou de `!important`, porque a folha `gsi/style` do Google sobrescrevia a regra).
+- Cadastro por e-mail travado no Supabase (limite por hora ou endereço fora da equipe): a tela agora diz "O cadastro com e-mail ainda não está aberto para todo mundo. Use Continuar com o Google". Entrar com e-mail e senha de quem já tem conta confirmada continua funcionando.
