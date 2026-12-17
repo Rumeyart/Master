@@ -52,7 +52,7 @@ const tocouNovidades = git(['log', '--format=%h%x09%cI%x09%s', '--', 'site-encai
 /* conteúdo da comunidade */
 const nov = ler(path.join(SITE, 'comunidade', 'novidades.js'), 'NOVIDADES');
 const edicoes = {};
-nov.forEach(n => { edicoes[n.data] = (edicoes[n.data] || 0) + 1; });
+nov.forEach(n => { const e = n.edicao || n.data; edicoes[e] = (edicoes[e] || 0) + 1; });
 const skills = ler(path.join(SITE, 'comunidade', 'skills.js'), 'SKILLS_ABERTAS');
 const ferr = ler(path.join(SITE, 'comunidade', 'ferramentas.js'), 'FERRAMENTAS');
 const porSelo = {};
@@ -84,8 +84,8 @@ const dados = {
     novidades: {
       total: nov.length,
       edicoes: Object.keys(edicoes).sort().map(d => ({ data: d, n: edicoes[d] })),
-      ultima_data: nov.map(n => n.data).sort().pop() || null,
-      itens: nov.map(n => ({ titulo: n.titulo, ganho: n.ganho, custo: n.custo, link: n.link, data: n.data, fonte: n.fonte }))
+      ultima_data: nov.map(n => n.edicao || n.data).sort().pop() || null,
+      itens: nov.map(n => ({ titulo: n.titulo, ganho: n.ganho, custo: n.custo, link: n.link, data: n.edicao || n.data, fonte: n.fonte }))
     },
     skills: { abertas: skills.length, repositorios: repos.size },
     ferramentas: { total: ferr.length, por_selo: porSelo, por_categoria: porCategoria }

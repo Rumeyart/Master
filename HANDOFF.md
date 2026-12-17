@@ -204,3 +204,10 @@ Decisões tomadas sozinho: os textos das 4 páginas são meus, a partir das ofer
 **Testes:** `tests/painel/painel.test.js` (14). A suíte completa agora é `node --test tests/site-encaixou/*.test.js tests/painel/*.test.js`.
 
 **Para ligar ao CRM (quando o Caio autorizar):** Comercial, Financeiro e Operação passam a ler o Supabase com login; o padrão de cartões e detalhe é o mesmo.
+
+### Novidades: 2ª edição (17/12/2026)
+
+- 7 cards novos no topo de `comunidade/novidades.js`, gerados do gabarito `tests/site-encaixou/fixtures/novidades-2026-12-17.md` (texto do Caio sem mudança). Os 8 da 1ª edição vêm logo depois, na mesma ordem.
+- Campo novo `edicao` (dia em que o card entrou no feed): a página agrupa e ordena por ele, e dentro da edição vale a ordem do arquivo. Antes agrupava pela data do fato, o que misturaria as edições. Os 8 antigos receberam `edicao: 2026-12-16` (a data da 1ª edição já registrada no arquivo).
+- Campo opcional `instagram {formato, texto}` guardado no dado (gancho para post); não aparece na página.
+- Única mudança no texto (regra sem travessão): travessão vira "; " e "15–17/12" vira "15 a 17/12".

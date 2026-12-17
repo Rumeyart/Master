@@ -55,9 +55,11 @@ window.COMUNIDADE = (function () {
     // Novidades descomplicadas (novidades.js): mais recentes no topo, agrupadas por edição (data)
     function novidadesPorEdicao() {
       var lista = (window.NOVIDADES || []).map(function (n, i) { return { n: n, i: i }; });
-      lista.sort(function (a, b) { return a.n.data < b.n.data ? 1 : a.n.data > b.n.data ? -1 : a.i - b.i; });
+      // agrupa e ordena pela edição (dia em que o card entrou); dentro da edição vale a ordem do arquivo
+      function ed(n) { return n.edicao || n.data; }
+      lista.sort(function (a, b) { return ed(a.n) < ed(b.n) ? 1 : ed(a.n) > ed(b.n) ? -1 : a.i - b.i; });
       return lista.map(function (x) {
-        var n = x.n, p = n.data.split('-');
+        var n = x.n, p = ed(n).split('-');
         return { id: 'n' + (x.i + 1), tipo: 'nov', d: P.mega, titulo: n.titulo, aconteceu: n.aconteceu, ganho: n.ganho, custo: n.custo, acesso: n.acesso, link: n.link, data: n.data, fonte: n.fonte, categoria: 'Edição de ' + p[2] + '/' + p[1] + '/' + p[0] };
       });
     }
