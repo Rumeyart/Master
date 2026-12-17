@@ -88,11 +88,29 @@ window.COMUNIDADE = (function () {
       { id: 'skills', nome: 'Ferramentas', d: P.tool, menus: [
         { id: 'sk', nome: 'Todas as skills', d: P.tool, itens: skillsAgrupadas() },
         { id: 'fb', nome: 'Ferramentas de bastidores', d: P.grid, itens: ferramentasAgrupadas() },
-        { id: 'nv', nome: 'Novidades descomplicadas', d: P.mega, itens: novidadesPorEdicao() }
+        { id: 'nv', nome: 'Novidades descomplicadas', d: P.mega, itens: novidadesPorEdicao() },
+        { id: 'gm', nome: 'Gratuito para membros', d: P.spark, itens: [] }
       ] }
     ];
 
 
 
-  return { P: P, DADOS: DADOS };
+    // Gratuito para membros: as 3 ideias que já existiam (texto original de 16/12/2026), restauradas em 17/12/2026.
+    // Sem data prometida. "hoje" diz só o que já existe de verdade; "ir" leva até lá.
+    var GRATUITO = [
+      { titulo: 'Biblioteca viva "Peças prontas": skills + ferramentas de bastidores + receitas de gestão', selo: 'Em construção',
+        paragrafos: ['O catálogo que já está nascendo no site (50 skills vetadas + 54 ferramentas de bastidores) vira uma biblioteca pública e viva: cada item com descrição em português, para quem serve, selo de preço honesto e um mini-caso de uso de pequeno negócio ("como uma clínica usa isso", "como um autônomo usa isso").', 'Uma vez por mês entram 5-10 itens novos e sai um resumo do que mudou.'],
+        hoje: 'Já dá para usar: as skills e as ferramentas de bastidores estão abertas aqui na comunidade. Os mini-casos por item ainda não foram escritos.',
+        ir: { menu: 'sk', rotulo: 'Ver as skills →' } },
+      { titulo: 'Desafio de 7 dias "Primeira peça no lugar"', selo: 'Ideia, sem data',
+        paragrafos: ['Desafio gratuito de 7 dias, uma tarefa curta por dia (20-30 min), para o participante terminar a semana com UMA automação/assistente funcionando no negócio dele:'],
+        passos: ['Dia 1: mapear a tarefa repetitiva.', 'Dia 2: escolher a peça (skill/ferramenta da biblioteca).', 'Dias 3 a 5: montar com roteiro guiado.', 'Dia 6: testar com caso real.', 'Dia 7: mostrar o resultado numa live/hotseat de encerramento.'],
+        hoje: 'Ainda é uma ideia: não tem turma nem data marcada.' },
+      { titulo: 'Raio-X da rotina: diagnóstico gratuito que vira proposta', selo: 'Primeira versão no ar',
+        paragrafos: ['Um formulário/quiz curto no site (10-12 perguntas sobre a rotina do negócio: atendimento, pedidos, financeiro, agenda, estoque) que devolve na hora um diagnóstico simples: os 3 gargalos mais prováveis, quais peças da biblioteca ajudam em cada um e o que um sistema sob medida resolveria.', 'Quem quiser, deixa o contato para receber o plano detalhado.'],
+        hoje: 'A primeira versão já funciona: o diagnóstico "Onde a sua rotina trava?" na página inicial, que monta a mensagem para o WhatsApp.',
+        link: { href: '../#contato', rotulo: 'Fazer o diagnóstico →' } }
+    ];
+
+  return { P: P, DADOS: DADOS, GRATUITO: GRATUITO };
 })();

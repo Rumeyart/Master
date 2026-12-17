@@ -148,7 +148,7 @@
   }
 
   // Um menu só: todos os destinos no mesmo nível, com nome (o ícone acompanha, nunca substitui).
-  var DESTINOS = [['inicio', 'ca'], ['skills', 'nv'], ['skills', 'sk'], ['skills', 'fb'], ['inicio', 'sv']];
+  var DESTINOS = [['inicio', 'ca'], ['skills', 'nv'], ['skills', 'sk'], ['skills', 'fb'], ['skills', 'gm'], ['inicio', 'sv']];
   function acharDestino(sid, mid) {
     var sec = DADOS.filter(function (x) { return x.id === sid; })[0];
     return { secao: sec, menu: sec.menus.filter(function (m) { return m.id === mid; })[0] };
@@ -209,6 +209,7 @@
     } else tit.appendChild(el('h1', '', menu.nome));
     var nSalvos = lerLocal(SALVOS_K, []).length;
     var NOME_QTD = { nv: ['novidade', 'novidades'], sk: ['skill', 'skills'], fb: ['ferramenta', 'ferramentas'] }[menu.id] || ['item', 'itens'];
+    if (menu.id === 'gm') { NOME_QTD = ['ideia', 'ideias']; menu = Object.assign({}, menu, { itens: C.GRATUITO || [] }); }
     var sub = menu.id === 'ca' ? 'escolha por onde quer ir' : menu.id === 'sv' ? (nSalvos === 1 ? '1 salvo' : nSalvos + ' salvos') : menu.itens.length === 1 ? '1 ' + NOME_QTD[0] : menu.itens.length + ' ' + NOME_QTD[1];
     tit.appendChild(el('span', '', (menu.id === 'ca' ? 'Explorar' : NOME) + ' · ' + sub));
     cab.appendChild(tit);
@@ -221,6 +222,7 @@
     bl.appendChild(inp);
     if (secao.id === 'inicio') return menu.id === 'sv' ? paginaSalvos(s) : paginaExplorar(s);
     if (secao.id === 'skills') {
+      if (menu.id === 'gm') return paginaGratuito(s);
       if (menu.id === 'fb') {
         s.appendChild(el('p', 'breve-intro', 'Programas que você não usa em primeiro plano, mas fazem seu agente trabalhar melhor e o negócio rodar.'));
         s.appendChild(bl);
@@ -529,6 +531,7 @@
       { ir: ['skills', 'nv'], tit: 'Novidades descomplicadas', tx: 'O que mudou em tecnologia e IA, traduzido para o dia a dia do pequeno negócio, com custo e como ter acesso já.', meta: nv.itens.length + ' novidades, as mais recentes no topo' },
       { ir: ['skills', 'sk'], tit: 'Todas as skills', tx: 'Pacotes de instruções que ensinam o seu agente de IA a fazer uma tarefa do jeito certo. Procure pelo seu problema.', meta: nSk + ' skills, por repositório' },
       { ir: ['skills', 'fb'], tit: 'Ferramentas de bastidores', tx: 'Programas que fazem o agente trabalhar melhor e o negócio rodar, cada um com selo de preço honesto.', meta: nFb + ' ferramentas, por categoria' },
+      { ir: ['skills', 'gm'], tit: 'Gratuito para membros', tx: 'Três ideias gratuitas para quem faz parte, cada uma dizendo o que já dá para usar hoje. Sem data prometida.', meta: (C.GRATUITO || []).length + ' ideias' },
       { ir: ['inicio', 'sv'], tit: 'Salvos', tx: 'O que você marcou com a estrela para achar depois. Fica guardado neste aparelho.', meta: nSv === 1 ? '1 salvo' : nSv + ' salvos' },
       { apoio: true, tit: 'Seja um apoiador', tx: 'A comunidade é gratuita. Se ela te ajuda, um café ajuda a continuar produzindo conteúdo e manter tudo no ar.', meta: 'Pix, valor que você escolher' }
     ].forEach(function (x) {
@@ -586,6 +589,24 @@
       }
     });
     if (sumiram) s.appendChild(el('p', 'ferr-aviso', sumiram === 1 ? '1 item salvo saiu da comunidade e não aparece mais.' : sumiram + ' itens salvos saíram da comunidade e não aparecem mais.'));
+    return s;
+  }
+
+  // Gratuito para membros: as 3 ideias, com o selo do estado real, o que já existe hoje e o caminho até lá
+  function paginaGratuito(s) {
+    s.appendChild(el('p', 'breve-intro', 'Ideias gratuitas para quem faz parte da comunidade. Nenhuma tem data marcada: cada card diz o que já dá para usar hoje.'));
+    var g = el('div', 'breve-lista'); s.appendChild(g);
+    (C.GRATUITO || []).forEach(function (b) {
+      var c = el('article', 'breve-card');
+      c.appendChild(el('span', 'breve-selo', b.selo));
+      c.appendChild(el('h2', '', b.titulo));
+      b.paragrafos.forEach(function (t) { c.appendChild(el('p', '', t)); });
+      if (b.passos) { var ol = el('ol'); b.passos.forEach(function (t) { ol.appendChild(el('li', '', t)); }); c.appendChild(ol); }
+      var h = el('p', 'breve-hoje'); h.appendChild(el('strong', '', 'Hoje: ')); h.appendChild(document.createTextNode(b.hoje)); c.appendChild(h);
+      if (b.ir) { var bi = el('button', 'bt breve-ir', b.ir.rotulo); bi.type = 'button'; bi.addEventListener('click', function () { irPara('skills', b.ir.menu); }); c.appendChild(bi); }
+      if (b.link) { var a = el('a', 'bt breve-ir', b.link.rotulo); a.href = b.link.href; c.appendChild(a); }
+      g.appendChild(c);
+    });
     return s;
   }
 

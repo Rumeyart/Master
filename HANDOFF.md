@@ -219,7 +219,7 @@ Pedido do Caio depois de ver ao vivo (arquivo `ajuste-comunidade-navegacao-cards
 - **Explorar no lugar do Comece aqui:** sem passos, sem progresso, sem etapa de WhatsApp. Mapa com 5 escolhas (Novidades, Skills, Ferramentas, Salvos, Seja um apoiador), cada uma com uma frase e contagem tirada dos dados; convite "Se quiser, comece pela novidade do dia"; busca geral e "Continuar de onde parou" ficaram. O progresso antigo (`encaixou-trilha`) é apagado do aparelho ao abrir.
 - **Estado no endereço:** seção, menu, filtro (`categoria`, `selo`, `ordem` quando não é o padrão) e busca (`busca`) vão para a URL com `replaceState`. Recarregar, puxar para atualizar ou sair e voltar pelo navegador cai na mesma tela, com filtro, busca e rolagem. Não há botão de voltar.
 - **Cards de Novidades:** um por linha, borda e sombra mais fortes, mais respiro. Prévia: data, selo de custo (só quando o texto começa por Pago, Grátis ou Freemium), salvar, fonte, título, resumo (primeira frase do "o que aconteceu", 2 linhas). Quatro mini-cards (O que aconteceu, Ganho real, Custo previsto, Como ter acesso já), 2x2 no tablet e empilhados no celular. Clique amplia sobre a tela crescendo do lugar do mini-card, fundo escurecido, texto inteiro, fonte e data, botão "Abrir fonte ↗" em nova aba. Fecha ao clicar fora, Esc ou X; rolagem, filtro e busca intactos; foco volta ao mini-card. Movimento reduzido: só aparece, sem escala.
-- **Gratuito para membros** não voltou ao menu: tinha saído no bloco B (era "em breve" sem conteúdo). Se o Caio quiser o destino de volta, precisa de conteúdo real.
+- **Gratuito para membros**: RESTAURADO depois (ver seção "Gratuito para membros restaurado" no fim).
 - Testes: `comunidade.test.js` reescrito (menu único, Explorar sem passos, recarregar e voltar em Novidades, Skills e Ferramentas, celular) e `novidades.test.js` com mini-cards (ampliar, fechar fora/Esc/X, foco, salvar não abre, movimento reduzido, 2x2 e empilhado). Suíte: 183/183.
 
 ### Comunidade Encaixada: nome, entrada e login com Google (17/12/2026)
@@ -239,3 +239,15 @@ Pedido do Caio (arquivo `comunidade-encaixada-login-google-2026-12-17.md`), junt
   5. Páginas: início `https://encaixou.ia.br/` (existe), privacidade `https://encaixou.ia.br/privacidade/` (existe, seção `#comunidade` atualizada), termos: **não existe** (campo opcional no Google).
 - **Pendente:** (a) colar o Worker e configurar (Muse/Caio); (b) teste de ponta a ponta com conta Google real, só possível depois de (a); (c) **Salvos por pessoa**: continuam só no aparelho. Falta um KV na Cloudflare (ex.: binding `SALVOS`) e as rotas `GET/PUT /api/salvos` chaveadas pelo `sub`, com Origin e X-CSRF; o app já tem o `sub` na sessão e o CSRF à mão. Não finge que sincroniza.
 - Testes: `tests/site-encaixou/worker-auth.test.js` (18, token e sessão com chave RSA gerada no teste) e `tests/site-encaixou/entrada.test.js` (9, Google e rotas simulados). Suíte: 210/210.
+
+### Gratuito para membros restaurado (17/12/2026)
+
+Pedido do Caio depois da verificação ao vivo do Muse (a seção não aparecia em lugar nenhum).
+- **Onde estava:** foi removido no commit `ff756f8` (bloco B, saída dos dados de exemplo). Não existia em outra área.
+- **Onde ficou agora:** destino nomeado na barra lateral (entre Ferramentas de bastidores e Salvos), card no mapa da Explorar e endereço `comunidade/app.html?secao=skills&menu=gm` (recarregar mantém a tela).
+- **Conteúdo:** as 3 ideias originais, com o texto de 16/12 sem mudança, guardadas em `comunidade/dados.js` (`GRATUITO`). Cada card tem um selo com o estado real e uma linha "Hoje:" dizendo o que já existe, sem data:
+  1. Biblioteca viva "Peças prontas": **Em construção**. Skills e ferramentas já abertas (botão leva às skills); mini-casos por item ainda não escritos.
+  2. Desafio de 7 dias "Primeira peça no lugar": **Ideia, sem data**. Sem turma nem data.
+  3. Raio-X da rotina: **Primeira versão no ar**. É o diagnóstico "Onde a sua rotina trava?" da página inicial (link `../#contato`).
+- A palavra "em breve" não aparece (o teste de conteúdo real continua proibindo). A tela de entrada do login segue listando 4 destinos, como pedido.
+- Teste novo em `comunidade.test.js`; a lista de destinos e o mapa da Explorar nos testes passaram a incluir o item. Suíte: 211/211.

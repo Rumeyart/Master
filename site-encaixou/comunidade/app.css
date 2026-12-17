@@ -408,3 +408,6 @@ html.com-zoom { overflow: hidden; }
   .lista-tit h1.apresentacao-nome { font-size: 2.1rem; }
 }
 .entrada-nome .sinal, .apresentacao-nome .sinal { font-size: inherit; color: var(--color-sinal); letter-spacing: inherit; }
+.breve-card { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.breve-hoje { margin: 4px 0 0; padding: 10px 12px; border-left: 2px solid var(--app-sel-borda); background: color-mix(in oklab, var(--app-sel-borda) 7%, transparent); border-radius: 0 var(--radius-control) var(--radius-control) 0; font-size: var(--text-sm); color: var(--app-texto); max-width: none; }
+.breve-ir { margin-top: 4px; display: inline-flex; align-items: center; text-decoration: none; }

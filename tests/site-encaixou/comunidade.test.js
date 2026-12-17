@@ -22,7 +22,7 @@ describe('Comunidade', () => {
     return { ctx, p, erros };
   }
 
-  const DESTINOS = ['Explorar', 'Novidades descomplicadas', 'Todas as skills', 'Ferramentas de bastidores', 'Salvos'];
+  const DESTINOS = ['Explorar', 'Novidades descomplicadas', 'Todas as skills', 'Ferramentas de bastidores', 'Gratuito para membros', 'Salvos'];
   const ir = (p, nome) => p.locator('nav.menus .menu-b', { hasText: nome }).click();
 
   it('uma barra lateral só, com todos os destinos nomeados e o ativo marcado', async () => {
@@ -58,7 +58,7 @@ describe('Comunidade', () => {
   });
 
   it('endereço antigo de menu removido cai numa página real', async () => {
-    const { ctx, p, erros } = await abrir(APP + '?secao=skills&menu=gm');
+    const { ctx, p, erros } = await abrir(APP + '?secao=skills&menu=xx');
     assert.equal(await p.locator('.lista-tit h1').innerText(), 'Todas as skills');
     await p.goto(server.url + APP + '?secao=painel');
     assert.equal((await p.locator('.lista-tit h1').innerText()).replace(/\s+/g, ' ').trim(), 'Comunidade Encaixada');
@@ -75,7 +75,7 @@ describe('Comunidade', () => {
     assert.equal(await p.locator('.lista a[href*="wa.me"]').count(), 0, 'sem etapa de reportar no WhatsApp');
     const mapa = p.locator('.explorar-card');
     const titulos = (await mapa.locator('.explorar-tit').allInnerTexts()).map(x => x.trim());
-    assert.deepEqual(titulos, ['Novidades descomplicadas', 'Todas as skills', 'Ferramentas de bastidores', 'Salvos', 'Seja um apoiador']);
+    assert.deepEqual(titulos, ['Novidades descomplicadas', 'Todas as skills', 'Ferramentas de bastidores', 'Gratuito para membros', 'Salvos', 'Seja um apoiador']);
     for (let k = 0; k < titulos.length; k++) assert.ok((await mapa.nth(k).locator('.explorar-tx').innerText()).trim().length > 20, 'frase curta em ' + titulos[k]);
     assert.match(await p.locator('.convite-dia').innerText(), /se quiser/i);
     // qualquer ordem: ferramentas direto, sem passar pelas novidades
@@ -130,6 +130,32 @@ describe('Comunidade', () => {
     assert.equal(await p.locator('.lista .item.ferr').count(), 1);
     await p.locator('.lista .nov-card .salvar').click();
     assert.equal(await p.locator('.lista .nov-card').count(), 0);
+    await ctx.close();
+  });
+
+  it('Gratuito para membros: as 3 ideias de sempre, cada uma com o que já existe hoje e nenhuma data', async () => {
+    const { ctx, p, erros } = await abrir(APP + '?secao=skills&menu=gm');
+    assert.equal(await p.locator('.lista-tit h1').innerText(), 'Gratuito para membros');
+    const cards = p.locator('.breve-card');
+    assert.deepEqual((await cards.locator('h2').allInnerTexts()).map(t => t.trim()), [
+      'Biblioteca viva "Peças prontas": skills + ferramentas de bastidores + receitas de gestão',
+      'Desafio de 7 dias "Primeira peça no lugar"',
+      'Raio-X da rotina: diagnóstico gratuito que vira proposta']);
+    assert.equal(await p.locator('.breve-card ol li').count(), 5, 'os 7 dias do desafio');
+    const t = await p.locator('.lista').innerText();
+    assert.ok(!/\d{1,2}\/\d{1,2}(\/\d{2,4})?|janeiro|fevereiro|março|em breve/i.test(t), 'sem data prometida');
+    assert.equal(await p.locator('.breve-hoje').count(), 3, 'cada ideia diz o que existe hoje');
+    // o Raio-X já tem versão no ar: o diagnóstico da página inicial
+    assert.equal(await cards.nth(2).locator('a.breve-ir').getAttribute('href'), '../#contato');
+    // a Biblioteca leva às páginas que já existem aqui dentro
+    await cards.nth(0).locator('button.breve-ir').click();
+    assert.equal(await p.locator('.lista-tit h1').innerText(), 'Todas as skills');
+    // destino achável pela Explorar também, e recarregar mantém a tela
+    await ir(p, 'Explorar');
+    await p.locator('.explorar-card', { hasText: 'Gratuito para membros' }).click();
+    await p.reload();
+    assert.equal(await p.locator('.lista-tit h1').innerText(), 'Gratuito para membros');
+    assert.deepEqual(erros, []);
     await ctx.close();
   });
 
