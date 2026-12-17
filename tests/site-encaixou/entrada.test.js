@@ -16,7 +16,7 @@ const jwt = sub => b64({ alg: 'HS256', typ: 'JWT' }) + '.' + b64({ sub, role: 'a
 const GIS = `window.__gis = { init: [], botoes: [] };
 window.google = { accounts: { id: {
   initialize: function (o) { window.__gis.init.push({ client_id: o.client_id, nonce: o.nonce, ux_mode: o.ux_mode }); window.__gis.cb = o.callback; },
-  renderButton: function (el, o) { window.__gis.botoes.push(o); var b = document.createElement('button'); b.type = 'button'; b.className = 'gis-falso'; b.textContent = 'Continuar com o Google'; b.onclick = function () { window.__gis.cb({ credential: 'credencial-google-falsa' }); }; el.appendChild(b); },
+  renderButton: function (el, o) { window.__gis.botoes.push(o); var moldura = document.createElement('div'); moldura.style.cssText = 'width:' + (o.width + 20) + 'px;margin:0 -10px;padding:0 10px;box-sizing:border-box'; el.appendChild(moldura); var b = document.createElement('button'); b.type = 'button'; b.className = 'gis-falso'; b.style.width = '100%'; b.textContent = 'Continuar com o Google'; b.onclick = function () { window.__gis.cb({ credential: 'credencial-google-falsa' }); }; moldura.appendChild(b); },
   disableAutoSelect: function () { window.__gis.saiu = true; }
 } } };`;
 
@@ -142,10 +142,12 @@ describe('Comunidade Encaixada: entrada com e-mail e senha ou Google', () => {
   async function conferirCard(p, vp) {
     const card = await caixa(p, '.entrada-cartao');
     assert.ok(Math.abs(card.x + card.w / 2 - vp.width / 2) <= 1, 'card centralizado na horizontal');
+    assert.ok(card.x >= 0 && card.x + card.w <= vp.width, 'card inteiro na tela: ' + JSON.stringify(card));
     if (card.h < vp.height) assert.ok(Math.abs(card.y + card.h / 2 - vp.height / 2) <= 2, 'card centralizado na vertical');
     const linhas = await Promise.all(['#ent-email', '#ent-senha', '.entrada-enviar', '.entrada-google'].map(s => caixa(p, s)));
     for (const l of linhas) assert.deepEqual([l.x, l.w], [linhas[0].x, linhas[0].w], 'mesma largura e mesmo alinhamento: ' + JSON.stringify(linhas));
     assert.ok(linhas[0].x >= card.x + 16 && linhas[0].x + linhas[0].w <= card.x + card.w - 16, 'nada encostado ou vazando do card');
+    const g = await caixa(p, '.gis-falso'); assert.deepEqual([g.x, g.w], [linhas[0].x, linhas[0].w], 'o botão visível do Google no esquadro: ' + JSON.stringify(g));
     const ys = linhas.map(l => l.y); assert.deepEqual([...ys].sort((a, b) => a - b), ys, 'ordem: e-mail, senha, Entrar, Google');
     assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'sem rolagem lateral');
     return linhas;

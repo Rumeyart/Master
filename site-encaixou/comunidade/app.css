@@ -411,8 +411,8 @@ html.com-zoom { overflow: hidden; }
 .perfil-apagar { padding: 0; border: 0; background: transparent; color: var(--app-suave); font: inherit; font-size: var(--text-xs); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .conta-recado { margin: 0 0 var(--space-sm); padding: 10px 14px; border: var(--rule-hair) solid var(--app-sel-borda); border-radius: var(--radius-control); font-size: var(--text-sm); }
 /* entrada em card único e centralizado (pedido do Caio, 17/12/2026): uma coluna, uma largura, um esquadro */
-.entrada { min-height: 100svh; display: grid; place-items: center; padding: var(--space-lg) 16px; }
-.entrada-cartao { width: 100%; max-width: 25rem; display: flex; flex-direction: column; gap: 20px; padding: 36px 32px 24px; border: var(--rule-hair) solid var(--app-linha); border-radius: var(--radius-card, 4px); background: var(--app-card); }
+.entrada { min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; padding: var(--space-lg) 16px; }
+.entrada-cartao { width: 100%; min-width: 0; max-width: 25rem; display: flex; flex-direction: column; gap: 20px; padding: 36px 32px 24px; border: var(--rule-hair) solid var(--app-linha); border-radius: var(--radius-card, 4px); background: var(--app-card); }
 .entrada-cartao .entrada-nome { margin: 0 0 4px; font-size: 1.875rem; line-height: 1.1; text-align: center; }
 .entrada-corpo, .entrada-form { display: flex; flex-direction: column; gap: 14px; }
 .entrada-corpo { gap: 16px; }
@@ -424,8 +424,9 @@ html.com-zoom { overflow: hidden; }
 .entrada-enviar:disabled { opacity: .6; cursor: progress; }
 .entrada-ou { display: flex; align-items: center; gap: 12px; color: var(--app-suave); font-size: var(--text-xs); }
 .entrada-ou::before, .entrada-ou::after { content: ''; flex: 1; height: 1px; background: var(--app-linha); }
-.entrada-google { min-height: 44px; display: flex; align-items: center; justify-content: center; }
-.entrada-google > div, .entrada-google iframe { margin: 0 auto !important; }
+/* bloco simples: o Google desenha o iframe 20px mais largo com margem de -10px de cada lado, e o botão visível cai no esquadro */
+.entrada-google { min-height: 44px; display: block; min-width: 0; text-align: center; }
+.entrada-google .entrada-espera { display: block; line-height: 44px; }
 .entrada-espera { font-size: var(--text-sm); color: var(--app-suave); text-align: center; }
 .entrada-links { display: flex; justify-content: space-between; gap: 8px; }
 .entrada-link { min-height: 40px; padding: 0; border: 0; background: transparent; color: var(--app-suave-2); font: inherit; font-size: var(--text-sm); cursor: pointer; text-decoration: underline; text-decoration-color: var(--app-linha); text-underline-offset: 4px; }
