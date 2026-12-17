@@ -473,3 +473,14 @@ Passo a passo para o Muse: `manuais/comunidade-encaixada-login.md`, seção "Sup
   - campos, Entrar e Google no mesmo esquadro (x=423 e largura 334 no tablet; x=37 e largura 316 no celular);
   - o clique no Google abre accounts.google.com com o client_id certo.
 - Suíte completa 202/202.
+
+## Ajustes pelos comentários do artefato (17/12/2026, commits b915d07 e seguinte): NO AR
+
+- Linguagem da empresa em "nós" em todo o site (inicial e as 4 páginas de /solucoes/). O "eu" do cliente fica ("E se eu quiser parar?", "Contar minha ideia", "Meus dados...").
+- Rótulos azuis (`sec-rotulo`) sem prefixo numérico. `#confianca` com 3 itens (saiu "Implantação + mensalidade").
+- Portfólio: cards são links diretos (`a.app-card`, nova aba, "Visitar o app ↗"); o diálogo `#tela` foi removido.
+- Como funciona: cada passo tem um `<p class="passo-txt">` humano, sem "Você faz / Nós fazemos". Teste trava 61 a 199 caracteres.
+- `--radius-card: 16px` (era 4px). Controles seguem `--radius-control`.
+- `.hero-outro` numa linha só de 360px para cima; abaixo disso quebra.
+- Comentários abertos no artefato esperando o Caio: textos das fases, card "Mapa e protótipo", "Visitar o app".
+- Push: deu 403 até o Caio reconectar o GitHub; se voltar a acontecer, pedir reconexão em https://claude.ai/connect-github.
