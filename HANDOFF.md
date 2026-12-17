@@ -408,3 +408,10 @@ Passo a passo para o Muse: `manuais/comunidade-encaixada-login.md`, seção "Sup
   - No fim, ele mostra as colunas, e tem que aparecer `user_id, chave, criado_em`.
 - Depois disso, a próxima sessão confere de fora: `select=chave` tem que dar `42501` (fechada para visitante), e não mais `42703`.
 - Continua faltando o teste logado do Caio.
+
+- **Decisões do Caio (17/12/2026): SIM para as duas.**
+  - Apagar `arquivo.salvos` se estiver vazia.
+  - Apagar o usuário de teste `teste.claude.1797522590@encaixou.ia.br`.
+  - As duas coisas estão em `comunidade-supabase/limpeza-final.sql`, que tem proteções: só apaga a tabela se estiver vazia, e o usuário só se nunca confirmou o e-mail.
+  - Ordem para o Muse: 1) `corrigir-salvos.sql`; 2) `limpeza-final.sql`. O resultado esperado da conferência é `tabela_antiga = 0`, `usuario_teste = 0`.
+  - Às 17/12 (depois do "sim"), a correção ainda NÃO tinha sido rodada: `select=chave` continuava dando 42703.
