@@ -140,7 +140,7 @@
   function trilho(secao) {
     var n = el('nav', 'rail'); n.setAttribute('aria-label', 'Seções');
     var m = el('a', 'rail-marca'); m.href = '../'; m.setAttribute('aria-label', 'encaixou.ia, página inicial');
-    var im = el('img'); im.src = '../assets/img/encaixou-icone.png'; im.alt = ''; im.width = 40; im.height = 40; m.appendChild(im);
+    var im = el('img'); im.src = '../assets/img/encaixou-icone-128.png'; im.alt = ''; im.width = 40; im.height = 40; m.appendChild(im);
     n.appendChild(m);
     DADOS.forEach(function (s) {
       var on = s.id === secao.id;

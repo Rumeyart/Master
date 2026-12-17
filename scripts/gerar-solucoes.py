@@ -252,7 +252,7 @@ def pagina(p):
 <header class="topo">
   <nav class="nav container" aria-label="Principal">
     <a class="marca" href="../../" aria-label="encaixou.ia, página inicial">
-      <img class="marca-e" src="../../assets/img/encaixou-icone.png" alt="" width="64" height="64">
+      <img class="marca-e" src="../../assets/img/encaixou-icone-128.png" alt="" width="64" height="64">
       <span class="marca-txt">encaixou<span class="marca-ia">.ia</span></span>
     </a>
     <div class="porta" role="group" aria-label="Escolha o ambiente">
@@ -373,7 +373,7 @@ def pagina(p):
   <div class="container rodape-grade">
     <div class="rodape-marca">
       <a class="marca marca-p" href="../../" aria-label="encaixou.ia, página inicial">
-        <img class="marca-e" src="../../assets/img/encaixou-icone.png" alt="" width="64" height="64">
+        <img class="marca-e" src="../../assets/img/encaixou-icone-128.png" alt="" width="64" height="64">
         <span class="marca-txt">encaixou<span class="marca-ia">.ia</span></span>
       </a>
       <p>Sistemas e apps sob medida para quem empreende.</p>

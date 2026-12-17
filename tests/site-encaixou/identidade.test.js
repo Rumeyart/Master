@@ -134,7 +134,7 @@ describe('cores na página (1280x800)', () => {
   it('o logo usa o ícone aprovado, no topo e no rodapé', async () => {
     const r = await s.page.$$eval('.marca img.marca-e', is => is.map(i => [i.getAttribute('src'), i.getAttribute('alt'), i.complete && i.naturalWidth > 0]));
     assert.equal(r.length, 2);
-    for (const [src, alt, ok] of r) { assert.match(src, /encaixou-icone\.png$/); assert.equal(alt, ''); assert.ok(ok, 'o ícone carregou'); }
+    for (const [src, alt, ok] of r) { assert.match(src, /encaixou-icone(-128)?\.png$/); assert.equal(alt, ''); assert.ok(ok, 'o ícone carregou'); }
   });
 
   it('o traço claro: laranja no topo, turquesa nos cards e violeta no fundo', async () => {
