@@ -359,3 +359,12 @@ Passo a passo para o Muse: `manuais/comunidade-encaixada-login.md`, seção "Sup
 - **Os modelos só mudam pelo painel do Supabase** (a API de configuração pede chave de administrador, que não usamos). A tabela com o assunto e o link de cada arquivo está no manual, passo 4. **PEDIDO PARA O MUSE:** colar os 4 modelos.
 - O convite feito pelo painel cai na página inicial (Site URL). Agora a página inicial manda sozinha para a comunidade qualquer link com `access_token` ou `error_code` no endereço. Na comunidade, `type=invite` abre a tela "Convite aceito, crie a sua senha".
 - Testes: o `_harness.js` agora barra o Supabase real por rota do Playwright, porque a regra de DNS não valia atrás do proxy, e com o Google ligado 5 testes falhavam. Resultado: 200/200.
+
+### SQL dos Salvos (17/12/2026): AUTORIZADO pelo Caio, esperando o Muse rodar
+- O conector Supabase desta sessão só enxerga o projeto `vpol-operacao` (outra organização). Ele não alcança `sizpkvkmihgcwdjkkhsd`, então não rodei nada por ele.
+- O SQL completo foi colado na sessão para o Muse rodar no SQL Editor do projeto **Comunidade Encaixada**. É o mesmo de `comunidade-supabase/schema.sql`.
+- Antes de rodar, conferido de fora: `/rest/v1/salvos` responde `PGRST205` (tabela não existe) e `/rpc/apagar_minha_conta` responde `PGRST202` (função não existe).
+- Depois que o Muse confirmar, eu confiro de fora:
+  - visitante sem login lendo `salvos` tem que dar "permissão negada" (e não mais "não existe");
+  - a função tem que existir e recusar visitante.
+- O teste com conta logada (estrela vai para a conta, aparece em outro aparelho, apagar conta) fica para a conta do Caio. Não consigo confirmar uma conta de teste sem caixa de e-mail.
