@@ -40,6 +40,7 @@
   var tela = document.getElementById('tela');
   var fechar = document.getElementById('tela-fechar');
   var volta = null;
+  if (tela && fechar) {
   function abrir(i, de) {
     var a = APPS[i];
     document.getElementById('tela-logo').src = a.logo;
@@ -65,6 +66,7 @@
   fechar.addEventListener('click', encerrar);
   tela.addEventListener('click', function (e) { if (e.target === tela) encerrar(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !tela.hidden) encerrar(); });
+  }
 
   /* diagnóstico */
   var REC = {
@@ -89,6 +91,7 @@
   };
 
   var form = document.getElementById('pedido');
+  if (!form) return; // páginas de solução: só a medição de cliques, o diagnóstico fica na inicial
   var nota = document.getElementById('pedido-nota');
   var rec = form.querySelector('.diag-rec');
   var reserva = form.querySelector('.diag-reserva');
@@ -120,6 +123,14 @@
       if (r && !r.checked) { r.checked = true; recomendar(); }
     });
   });
+  // vindo de uma página de solução (?area=Clientes%20e%20vendas): a área já chega marcada.
+  // Compara com os valores dos botões, sem montar seletor com o texto da URL.
+  try {
+    var areaUrl = new URLSearchParams(location.search).get('area');
+    if (areaUrl) [].forEach.call(form.querySelectorAll('input[name="area"]'), function (r) {
+      if (r.value === areaUrl) { r.checked = true; recomendar(); }
+    });
+  } catch (e) { /* navegador antigo: segue sem marcar */ }
 
   form.addEventListener('submit', function (e) {
     e.preventDefault();

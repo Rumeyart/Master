@@ -172,3 +172,15 @@ Decisões tomadas sozinho (revisar com o Caio):
 - O código antigo de detalhe dos itens de exemplo (`colunaDetalhe`) ficou no `app.js` sem uso; pode sair numa limpeza.
 
 Próximo (bloco C): páginas por serviço/dor (gestão, automação, app/portal, documentos), desempenho, QA final de todas as rotas. Painel de controle segue esperando a permissão do Caio no chat (CRM).
+
+### Bloco C, parte 1 (17/12/2026): páginas por serviço/dor
+
+- Quatro páginas em `site-encaixou/solucoes/`: `gestao/`, `app-e-portal/`, `automacao/`, `documentos/`. Cada uma: dor ("Sinais de que esta peça está faltando"), o que muda (ganho antes da função), peças possíveis, como começa (3 passos), perguntas próprias com FAQPage, Service e BreadcrumbList em JSON-LD, CTA "Contar minha rotina" e links para as outras soluções.
+- **São geradas por `scripts/gerar-solucoes.py`** (fora da pasta pública). Para mudar texto: edite o dicionário lá, rode `python3 scripts/gerar-solucoes.py` e os testes. Não edite o HTML gerado à mão.
+- O CTA leva para `/?area=<área>#contato` e a área já chega marcada no diagnóstico (`publica.js` compara com os valores dos botões, sem montar seletor com texto da URL; área desconhecida é ignorada).
+- `publica.js` agora roda em páginas sem o quadro de apps e sem o formulário (só mede cliques).
+- Inicial: cada oferta ganhou "Ver detalhes sobre ..." para a página dela; rodapé lista as 4 soluções e mantém "Página anterior de gestão" (`/gestao/` continua no ar, não foi apagada).
+- `sitemap.xml` e `llms.txt` com as 4 páginas; `/privacidade/` explica que trilha e salvos ficam só no navegador.
+- Testes: `tests/site-encaixou/solucoes.test.js` (8).
+
+Decisões tomadas sozinho: os textos das 4 páginas são meus, a partir das ofertas e perguntas já publicadas na inicial; nenhum número, preço, prazo ou cliente. Na de automação, a resposta "Quanto custa?" avisa que serviço de IA cobrado por uso aparece separado na proposta.

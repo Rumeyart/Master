@@ -8,7 +8,14 @@
 - Modelo comercial: implantação paga uma vez + mensalidade. Começa pelo módulo que resolve e cresce por etapas. Não há preço fixo no site: a proposta, com escopo, etapas, prazo e valores, vem depois de um diagnóstico gratuito.
 - Propriedade do código, das contas e o suporte são combinados em contrato antes de começar.
 - Contato: WhatsApp +55 11 99023-4473 (https://wa.me/5511990234473). O diagnóstico da inicial monta a mensagem.
-- [Sistemas de gestão](https://encaixou.ia.br/gestao/): página dedicada a sistemas de gestão sob medida.
+
+## Soluções (uma página por dor)
+
+- [Gestão por módulos](https://encaixou.ia.br/solucoes/gestao/): clientes, pedidos, estoque, financeiro e agenda num sistema só, com login por pessoa.
+- [App e portal para clientes](https://encaixou.ia.br/solucoes/app-e-portal/): o cliente consulta, pede ou agenda pelo celular, com a marca do negócio.
+- [Automação e IA](https://encaixou.ia.br/solucoes/automacao/): ferramentas ligadas entre si quando permitem, avisos automáticos e triagem com IA onde poupa tempo.
+- [Documentos automáticos](https://encaixou.ia.br/solucoes/documentos/): proposta, contrato, recibo e relatório saindo prontos com os dados e a marca.
+- [Sistemas de gestão (página anterior)](https://encaixou.ia.br/gestao/): página dedicada a sistemas de gestão sob medida.
 
 ## Projetos próprios e demonstrações
 
