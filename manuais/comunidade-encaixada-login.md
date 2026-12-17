@@ -1,70 +1,84 @@
-# Login com Google da Comunidade Encaixada: o que configurar
+# Comunidade Encaixada: login com e-mail e senha ou Google
 
-Para o Muse (ou o Caio) ligar o login. Nenhum segredo vai neste arquivo, no repositório ou no chat.
-Substitui o caminho antigo pelo Supabase (`login-google.html`), que não é mais usado na comunidade.
+Atualizado em 17/12/2026. Para o Muse ou o Caio seguirem no painel. Nada aqui pede segredo no chat.
 
-## Como funciona (fluxo escolhido)
+## Como funciona agora
 
-- **Google Identity Services**, botão oficial "Fazer login com o Google" em português, no modo **popup**.
-- O navegador recebe do Google um **ID token** e manda para o Worker do site (`/api/auth/google`).
-- O Worker confere assinatura, emissor, audiência (client ID), validade, e-mail verificado e um nonce de uso único.
-  A pessoa é identificada pelo `sub` da conta Google.
-- A sessão fica num cookie assinado (`__Host-enc_sessao`), HttpOnly, Secure, SameSite=Lax, por 30 dias. Sem banco de dados.
-- Escopos: só identidade básica (openid, e-mail, perfil). Nada de Drive, Gmail ou outro serviço.
-- **Não usa client secret e não usa URL de redirecionamento.**
+- As contas ficam no Supabase **Comunidade Encaixada** (`sizpkvkmihgcwdjkkhsd`, São Paulo). Ele é separado do CRM.
+- O site fala direto com o Supabase, usando só dados públicos: a URL do projeto, a chave publishable e o client ID do Google.
+- Quem protege os dados é o RLS do banco. Cada pessoa só enxerga os próprios Salvos.
+- O Supabase guarda a senha com hash (bcrypt). Ele também manda os e-mails de confirmação e de senha nova, com link de uso único.
+- O Google entra pelo botão oficial (ID token). Não precisa de client secret.
+- **O Worker do Cloudflare não muda.** A versão com `/api/auth` e `SESSION_SECRET` foi descartada. Não é preciso colar Worker nem criar segredo no Cloudflare.
+- Chave para ligar o "login obrigatório": `exigirLogin` em `site-encaixou/comunidade/conta.js`. Ela está `false` por decisão do Caio, e a comunidade fica aberta até os passos 2 e 3 abaixo ficarem prontos. Com `false`, o menu mostra "Entrar ou criar conta". Com `true`, ninguém vê o conteúdo sem entrar.
 
-## 1. Google Cloud (console.cloud.google.com)
+## 1. Banco: tabela de Salvos e "apagar minha conta" (obrigatório)
 
-1. APIs e serviços > Tela de consentimento OAuth (Google Auth Platform > Branding):
-   - Nome do app: **Comunidade Encaixada**
-   - Página inicial: **https://encaixou.ia.br/**
-   - Política de privacidade: **https://encaixou.ia.br/privacidade/** (seção da comunidade: `#comunidade`)
-   - Termos de serviço: **deixar em branco** (o site ainda não tem página de termos; o campo é opcional)
-   - Domínio autorizado: **encaixou.ia.br**
-   - Escopos (Data access): só `openid`, `.../auth/userinfo.email`, `.../auth/userinfo.profile`
-   - Público: Externo. Publicar o app (sair de "Teste") para qualquer conta Google entrar.
-2. Credenciais > Criar credenciais > ID do cliente OAuth > tipo **Aplicativo da Web**:
-   - Origens JavaScript autorizadas: **https://encaixou.ia.br** e **https://www.encaixou.ia.br** (os dois endereços servem o site hoje)
-   - URIs de redirecionamento autorizados: **nenhum** (o fluxo é popup com ID token)
-3. Copie só o **ID do cliente** (termina em `.apps.googleusercontent.com`). Ele é público. O "chave secreta do cliente" não é usado: não copie para lugar nenhum.
+1. Abra supabase.com e entre no projeto **Comunidade Encaixada**. Confira o nome no topo: não pode ser o projeto do CRM.
+2. No menu da esquerda, abra **SQL Editor** e toque em **New query**.
+3. Copie todo o arquivo `comunidade-supabase/schema.sql` do repositório e cole.
+4. Toque em **Run**. Tem que aparecer "Success. No rows returned".
 
-## 2. Cloudflare (dash.cloudflare.com, conta rumeyacriacao@gmail.com > Workers e Pages > o Worker do encaixou.ia.br)
+Enquanto isso não for feito:
+- os Salvos continuam funcionando, mas só no aparelho;
+- o botão "Apagar minha conta" avisa que não deu e indica o WhatsApp.
 
-O Google Cloud já foi feito pelo Muse em 17/12/2026 (projeto Encaixou, `encaixou-518013`). O client ID público
-já está dentro do código do Worker, então no Cloudflare só faltam 2 coisas:
+## 2. Google (para o botão "Continuar com o Google" aparecer)
 
-1. **Editar código:** substituir todo o código pelo conteúdo de `cloudflare/worker-encaixou.js` desta branch e clicar em **Implantar**.
-2. **Settings > Variables and Secrets > Add:** tipo **Secret**, nome `SESSION_SECRET`, valor = texto aleatório com 32 caracteres ou mais.
-   Gere num gerador de senha (por exemplo o do gerenciador de senhas, 48 caracteres) ou com `openssl rand -base64 48`
-   num computador. Cole direto no Cloudflare: não mande no chat, não salve em arquivo. Ninguém precisa saber o valor.
-3. Implantar de novo depois de salvar o segredo.
+1. Abra **Authentication > Sign In / Providers > Google** e ligue **Enable Sign in with Google**.
+2. Em **Client IDs**, cole o client ID público:
+   `138976604361-lnk0gjt3r30p3ir7spju5061sk7pd1q5.apps.googleusercontent.com`
+3. Deixe **Skip nonce checks** desligado. O site manda o nonce certo.
+4. **Client Secret:** deixe em branco se o painel aceitar salvar assim. O fluxo usado (ID token) não precisa dele.
+   - Se o painel não deixar salvar sem ele, o segredo vai direto do console do Google (projeto Encaixou, Clients, o client web) para esse campo do Supabase.
+   - Nunca cole o segredo no chat, no repositório ou em relatório.
+5. Toque em **Save**.
 
-`GOOGLE_CLIENT_ID` como variável é opcional: só serve para trocar o client ID sem mexer no código.
-Não há URL de redirecionamento e o client secret do Google não é usado em lugar nenhum.
+O site percebe sozinho quando o Google está ligado: o botão aparece na tela de entrada sem precisar mexer no código. Até lá, a tela mostra "Entrar com Google está em configuração".
 
-## 3. Conferir
+## 3. E-mail (para abrir a comunidade para todo mundo)
 
-- `https://encaixou.ia.br/api/auth/config` deve mostrar `"configurado":true` e o client ID.
-- Abrir `https://encaixou.ia.br/comunidade/app.html?secao=skills&menu=nv` numa aba anônima: aparece a entrada com
-  "Comunidade Encaixada" e o botão do Google. Entrar com uma conta de teste: deve voltar direto para as Novidades,
-  com nome e foto no menu. Recarregar mantém a sessão. "Sair da conta" volta para a entrada.
-- Enquanto as duas configurações não existirem, a comunidade fica aberta e o menu mostra
-  "login ainda não configurado" (sem botão de mentira).
+O envio padrão do Supabase serve só para teste: manda poucos e-mails por hora. Com o login obrigatório e várias pessoas se cadastrando, os links de confirmação param de chegar.
 
-## 4. Supabase novo, para entrar com e-mail e senha (decisão do Caio em 17/12/2026)
+1. Contrate ou use um serviço de e-mail com SMTP. Exemplos: Resend, Brevo ou Amazon SES. Isso pode ter custo, e o Caio decide antes.
+2. Abra **Authentication > Emails > SMTP Settings** e preencha com os dados do serviço. Remetente sugerido: `comunidade@encaixou.ia.br`, nome "Comunidade Encaixada".
+   - Ligar um remetente no domínio precisa de registros DNS (SPF/DKIM). Isso é mudança de DNS e precisa de autorização do Caio.
+3. Abra **Authentication > Rate Limits** e suba o limite de e-mails por hora conforme o plano do serviço.
 
-Projeto **separado do CRM**. Não mexer no projeto do CRM.
+## 4. Modelos de e-mail em português
 
-1. supabase.com > New project: nome `comunidade-encaixada`, região São Paulo (sa-east-1), plano Free.
-   A senha do banco que o Supabase pede fica só com vocês: não mandar no chat.
-2. Authentication > Sign In / Providers > **Email**: ligado, com **Confirm email** ligado.
-   Senha mínima: 8 caracteres, exigindo letras e números.
-3. Authentication > URL Configuration:
-   - Site URL: **https://encaixou.ia.br/comunidade/app.html**
-   - Redirect URLs: **https://encaixou.ia.br/comunidade/app.html** e **https://www.encaixou.ia.br/comunidade/app.html**
-4. Authentication > Emails: deixar os modelos em português (confirmação e recuperação de senha).
-   O envio padrão do Supabase serve para testar, com limite baixo de mensagens por hora. Para abrir para todo mundo, ligar um SMTP próprio depois.
-5. Project Settings > API: copiar e mandar para o Claude só estas duas coisas, que são públicas:
-   - **Project URL** (`https://xxxx.supabase.co`)
-   - **anon / publishable key**
-   Nunca mandar a `service_role` / secret key.
+Os modelos ficam em `comunidade-supabase/emails/` no repositório. São HTML com a cara da encaixou.ia.
+
+O Supabase não deixa o site mudar esses modelos sozinho (precisaria de uma chave de administrador). Por isso a troca é feita à mão: abra **Authentication > Emails > Templates** e troque cada um.
+
+| Template no painel | Assunto | Arquivo |
+|---|---|---|
+| Confirm sign up | Confirme seu e-mail na Comunidade Encaixada | `confirmar-cadastro.html` |
+| Reset password | Crie uma senha nova na Comunidade Encaixada | `recuperar-senha.html` |
+| Change email address | Confirme o novo e-mail da Comunidade Encaixada | `mudar-email.html` |
+
+Para cada linha: cole o assunto, apague o corpo antigo, cole o arquivo inteiro e toque em **Save**.
+
+## 5. Regras de senha e segurança (Authentication > Sign In / Providers > Email)
+
+- **Confirm email:** ligado (já está).
+- **Minimum password length:** 8.
+- **Password requirements:** "Letters and digits".
+- **Secure email change:** ligado.
+- Em **Authentication > Rate Limits**, deixe os limites de login e de verificação nos padrões ou mais baixos.
+
+## 6. Limpeza do teste
+
+No teste ao vivo de 17/12/2026 foi criada uma conta de teste, nunca confirmada:
+`teste.claude.1797522590@encaixou.ia.br`
+
+Abra **Authentication > Users**, procure `teste.claude` e apague essa conta.
+
+## 7. Conferir
+
+1. Abra https://encaixou.ia.br/comunidade/app.html e toque em **Entrar ou criar conta**.
+2. Crie uma conta com um e-mail seu, confirme pelo link e entre.
+3. Marque uma estrela. Saia, entre de novo em outro aparelho e veja se o Salvo está lá.
+4. Faça "Esqueci minha senha", troque a senha e entre com a senha nova.
+5. Com o Google ligado, use "Continuar com o Google" com o mesmo e-mail. A conta tem que ser a mesma, com os mesmos Salvos.
+6. Com tudo certo, troque `exigirLogin` para `true` em `conta.js` (ou peça ao Claude).

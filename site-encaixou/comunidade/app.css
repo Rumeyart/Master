@@ -411,3 +411,39 @@ html.com-zoom { overflow: hidden; }
 .breve-card { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
 .breve-hoje { margin: 4px 0 0; padding: 10px 12px; border-left: 2px solid var(--app-sel-borda); background: color-mix(in oklab, var(--app-sel-borda) 7%, transparent); border-radius: 0 var(--radius-control) var(--radius-control) 0; font-size: var(--text-sm); color: var(--app-texto); max-width: none; }
 .breve-ir { margin-top: 4px; display: inline-flex; align-items: center; text-decoration: none; }
+
+/* entrada com e-mail e senha ou Google (17/12/2026) */
+.entrada-acao { max-width: 56rem; width: 100%; align-items: stretch; }
+.entrada-opcoes { display: grid; grid-template-columns: 1fr auto 1.15fr; gap: var(--space-md); align-items: start; padding: var(--space-md); border: var(--rule-hair) solid var(--app-linha); border-radius: var(--radius-control); background: var(--app-card); }
+.entrada-modo-esqueci .entrada-opcoes, .entrada-modo-nova-senha .entrada-opcoes { grid-template-columns: minmax(0, 26rem); }
+.entrada-col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.entrada-sub { font-size: var(--text-sm); font-weight: 500; color: var(--app-texto); margin: 0; }
+.entrada-nota, .entrada-regra { margin: 0; font-size: var(--text-xs); line-height: 1.5; color: var(--app-suave); }
+.entrada-ou { align-self: stretch; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: var(--app-suave); font-size: var(--text-xs); }
+.entrada-ou::before, .entrada-ou::after { content: ''; flex: 1; width: 1px; background: var(--app-linha); }
+.entrada-abas { display: inline-flex; gap: 4px; padding: 4px; border: var(--rule-hair) solid var(--app-linha); border-radius: var(--radius-pill); align-self: flex-start; }
+.entrada-aba { min-height: 36px; padding: 0 14px; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--app-suave-2); font: inherit; font-size: var(--text-sm); cursor: pointer; }
+.entrada-aba[aria-pressed="true"] { background: var(--color-sinal); color: var(--color-sinal-ink); font-weight: 500; }
+.campo { display: flex; flex-direction: column; gap: 6px; }
+.campo label { font-size: var(--text-xs); color: var(--app-suave-2); }
+.campo input { min-height: 44px; width: 100%; padding: 0 12px; border: var(--rule-hair) solid var(--app-linha); border-radius: var(--radius-control); background: transparent; color: var(--app-texto); font: inherit; font-size: 16px; }
+.campo input:focus-visible { outline: 2px solid var(--app-sel-borda); outline-offset: 1px; }
+.campo-senha { position: relative; }
+.campo-senha input { padding-right: 48px; }
+.entrada-olho { position: absolute; right: 2px; top: 50%; transform: translateY(-50%); display: flex; align-items: center; justify-content: center; width: 44px; height: 40px; border: 0; background: transparent; color: var(--app-suave-2); cursor: pointer; }
+.entrada-olho svg { width: 20px; height: 20px; }
+.entrada-enviar { min-height: 44px; align-self: stretch; }
+.entrada-enviar:disabled { opacity: .6; cursor: progress; }
+.entrada-links { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.entrada-link, .entrada-sem-conta { padding: 6px 0; border: 0; background: transparent; color: var(--app-sel-borda); font: inherit; font-size: var(--text-xs); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; text-align: left; }
+.entrada-sem-conta { align-self: flex-start; font-size: var(--text-sm); }
+.entrar-caixa { display: flex; flex-direction: column; gap: 6px; padding: 10px; border: var(--rule-hair) solid var(--app-linha); border-radius: var(--radius-control); }
+.entrar-caixa small { font-size: var(--text-xs); line-height: 1.5; color: var(--app-suave); }
+.entrar-b { min-height: 40px; }
+.perfil-apagar { padding: 0; border: 0; background: transparent; color: var(--app-suave); font: inherit; font-size: var(--text-xs); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.conta-recado { margin: 0 0 var(--space-sm); padding: 10px 14px; border: var(--rule-hair) solid var(--app-sel-borda); border-radius: var(--radius-control); font-size: var(--text-sm); }
+@media (max-width: 760px) {
+  .entrada-opcoes { grid-template-columns: minmax(0, 1fr); }
+  .entrada-ou { flex-direction: row; }
+  .entrada-ou::before, .entrada-ou::after { width: auto; height: 1px; }
+}

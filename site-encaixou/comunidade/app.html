@@ -3,8 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://sizpkvkmihgcwdjkkhsd.supabase.co wss://sizpkvkmihgcwdjkkhsd.supabase.co https://accounts.google.com/gsi/ https://cloudflareinsights.com; frame-src https://accounts.google.com/gsi/; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Comunidade Encaixada · encaixou.ia</title>
-<meta name="description" content="Comunidade Encaixada, da encaixou.ia: novidades descomplicadas, skills e ferramentas de bastidores para usar IA no seu negócio. Entrada com a sua conta Google, gratuita.">
+<meta name="description" content="Comunidade Encaixada, da encaixou.ia: novidades descomplicadas, skills e ferramentas de bastidores para usar IA no seu negócio. Entrada gratuita com e-mail e senha ou com a conta Google.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:site_name" content="encaixou.ia">
@@ -25,6 +27,8 @@
 <script src="ferramentas.js" defer></script>
 <script src="novidades.js" defer></script>
 <script src="dados.js" defer></script>
+<script src="vendor/supabase-2.120.1.js" defer></script>
+<script src="conta.js" defer></script>
 <script src="app.js" defer></script>
 </head>
 <body>

@@ -1,7 +1,7 @@
-/* encaixou.ia: espaço da comunidade. Só conteúdo real (dados.js), sem login nem banco.
+/* encaixou.ia: espaço da comunidade. Só conteúdo real (dados.js). Contas e Salvos por pessoa: conta.js (Supabase).
    Endereço aceita: ?secao=skills&menu=nv&categoria=...&selo=...&ordem=...&busca=...&tema=claro (sem secao: Explorar).
    O endereço guarda a tela, o filtro e a busca: recarregar, puxar para atualizar ou voltar pelo navegador mantém o lugar.
-   Favoritos e último lugar visitado ficam só neste navegador (localStorage). */
+   Último lugar visitado fica neste navegador; os Salvos também, e com conta vão para a conta. */
 (function () {
   'use strict';
   var C = window.COMUNIDADE, P = C.P, DADOS = C.DADOS;
@@ -98,7 +98,7 @@
   function alternarSalvo(chave) {
     var l = lerLocal(SALVOS_K, []), i = l.indexOf(chave);
     if (i >= 0) l.splice(i, 1); else l.unshift(chave);
-    gravarLocal(SALVOS_K, l); return i < 0;
+    gravarLocal(SALVOS_K, l); salvoMudou(chave, i < 0); return i < 0;
   }
   // botão de estrela dos cards: a chave usa o link oficial, que não muda quando entram cards novos
   function botaoSalvar(chave, nome, aoMudar) {
@@ -186,7 +186,13 @@
     n.appendChild(pv);
     var rod = el('div', 'menus-rod');
     if (AUTH.usuario) rod.appendChild(perfil());
-    else if (AUTH.semConfig) rod.appendChild(el('p', 'login-aviso', 'Entrar com Google: login ainda não configurado. Por enquanto a comunidade fica aberta, sem conta.'));
+    else if (AUTH.indisponivel) rod.appendChild(el('p', 'login-aviso', 'Contas fora do ar agora. A comunidade segue aberta, e os Salvos ficam neste aparelho.'));
+    else {
+      var en = el('div', 'entrar-caixa');
+      var eb = el('button', 'bt entrar-b', 'Entrar ou criar conta'); eb.type = 'button'; eb.addEventListener('click', abrirEntrada); en.appendChild(eb);
+      en.appendChild(el('small', '', 'Com conta, os seus Salvos vão junto para qualquer aparelho.'));
+      rod.appendChild(en);
+    }
     var claro = estado.tema === 'claro';
     var tb = el('button', 'tema-b'); tb.type = 'button'; tb.setAttribute('data-foco', 'tema');
     tb.appendChild(ico(claro ? P.moon : P.sun)); tb.appendChild(el('span', '', claro ? 'Tema escuro' : 'Tema claro'));
@@ -215,6 +221,7 @@
     cab.appendChild(tit);
     if (item) cab.appendChild(botaoIcone('M15 5l-7 7 7 7', 'Minimizar lista', 'p', function () { set({ listaAberta: false }); }));
     s.appendChild(cab);
+    if (AUTH.recado) { var rc = el('p', 'conta-recado', AUTH.recado); rc.setAttribute('role', 'status'); AUTH.recado = ''; s.appendChild(rc); }
 
     var bl = el('label', 'busca'); bl.appendChild(ico('M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4-4'));
     var inp = el('input'); inp.type = 'search'; inp.value = estado.busca; inp.placeholder = 'Buscar em ' + menu.nome; inp.setAttribute('aria-label', 'Buscar nesta lista'); inp.setAttribute('data-foco', 'busca');
@@ -532,7 +539,7 @@
       { ir: ['skills', 'sk'], tit: 'Todas as skills', tx: 'Pacotes de instruções que ensinam o seu agente de IA a fazer uma tarefa do jeito certo. Procure pelo seu problema.', meta: nSk + ' skills, por repositório' },
       { ir: ['skills', 'fb'], tit: 'Ferramentas de bastidores', tx: 'Programas que fazem o agente trabalhar melhor e o negócio rodar, cada um com selo de preço honesto.', meta: nFb + ' ferramentas, por categoria' },
       { ir: ['skills', 'gm'], tit: 'Gratuito para membros', tx: 'Três ideias gratuitas para quem faz parte, cada uma dizendo o que já dá para usar hoje. Sem data prometida.', meta: (C.GRATUITO || []).length + ' ideias' },
-      { ir: ['inicio', 'sv'], tit: 'Salvos', tx: 'O que você marcou com a estrela para achar depois. Fica guardado neste aparelho.', meta: nSv === 1 ? '1 salvo' : nSv + ' salvos' },
+      { ir: ['inicio', 'sv'], tit: 'Salvos', tx: AUTH.usuario ? 'O que você marcou com a estrela para achar depois. Fica na sua conta, em qualquer aparelho.' : 'O que você marcou com a estrela para achar depois. Fica neste aparelho; com conta, vai junto para qualquer um.', meta: nSv === 1 ? '1 salvo' : nSv + ' salvos' },
       { apoio: true, tit: 'Seja um apoiador', tx: 'A comunidade é gratuita. Se ela te ajuda, um café ajuda a continuar produzindo conteúdo e manter tudo no ar.', meta: 'Pix, valor que você escolher' }
     ].forEach(function (x) {
       var d = x.ir ? acharDestino(x.ir[0], x.ir[1]).menu : null;
@@ -560,7 +567,7 @@
 
   function paginaSalvos(s) {
     var chaves = lerLocal(SALVOS_K, []);
-    s.appendChild(el('p', 'breve-intro', 'Novidades, skills e ferramentas que você marcou com a estrela. Ficam guardadas neste aparelho.'));
+    s.appendChild(el('p', 'breve-intro', AUTH.usuario && salvosNaConta ? 'Novidades, skills e ferramentas que você marcou com a estrela. Ficam na sua conta, em qualquer aparelho.' : 'Novidades, skills e ferramentas que você marcou com a estrela. Ficam guardadas neste aparelho.'));
     if (!chaves.length) {
       var v = el('div', 'vazio-caixa');
       v.appendChild(el('strong', '', 'Nada salvo ainda'));
@@ -898,19 +905,11 @@
     }
   }
 
-  // ---------- Comunidade Encaixada: entrada e login com Google ----------
-  // O Worker (cloudflare/worker-encaixou.js) confere o token do Google e guarda a sessão num cookie HttpOnly.
-  // Este arquivo só conhece o client ID público, que vem de /api/auth/config. Sem ele: comunidade aberta, com aviso.
+  // ---------- Comunidade Encaixada: entrada com e-mail e senha ou Google (contas no Supabase, conta.js) ----------
   var NOME = 'Comunidade Encaixada';
   var LINHA = 'Aprenda, compartilhe e monte a peça que faltava no seu negócio, junto.';
-  var AUTH = { usuario: null, csrf: '', cfg: null, semConfig: false };
-  function api(rota, metodo, corpo, extra) {
-    var h = { accept: 'application/json' };
-    if (corpo) h['content-type'] = 'application/json';
-    for (var k in (extra || {})) h[k] = extra[k];
-    return fetch('/api/auth/' + rota, { method: metodo || 'GET', credentials: 'same-origin', headers: h, body: corpo ? JSON.stringify(corpo) : undefined })
-      .then(function (r) { return r.json().catch(function () { return null; }).then(function (j) { return { ok: r.ok, status: r.status, j: j || {} }; }); });
-  }
+  var CONTA = window.CONTA;
+  var AUTH = { usuario: null, recado: '', indisponivel: false, googleLigado: null };
   function carregando() {
     raiz.className = 'app app-carregando'; raiz.textContent = '';
     var c = el('p', 'app-espera', 'Abrindo a ' + NOME + '…'); c.setAttribute('role', 'status'); raiz.appendChild(c);
@@ -925,6 +924,31 @@
     var salva = lerRolagens()[location.search || '?'];
     if (salva > 0) requestAnimationFrame(function () { window.scrollTo(0, salva); });
   }
+
+  // Salvos: com conta, a lista do aparelho se junta à da conta e passa a ir junto para qualquer aparelho
+  var salvosNaConta = false;
+  function sincronizarSalvos() {
+    if (!AUTH.usuario) return Promise.resolve();
+    return CONTA.salvos.listar().then(function (r) {
+      if (!r.ok) { salvosNaConta = false; return; }
+      salvosNaConta = true;
+      var locais = lerLocal(SALVOS_K, []), daConta = r.chaves;
+      var faltam = locais.filter(function (k) { return daConta.indexOf(k) < 0; });
+      gravarLocal(SALVOS_K, faltam.concat(daConta));
+      return CONTA.salvos.adicionar(faltam);
+    });
+  }
+  function salvoMudou(chave, ligado) {
+    if (!AUTH.usuario || !salvosNaConta) return;
+    if (ligado) CONTA.salvos.adicionar([chave]); else CONTA.salvos.remover(chave);
+  }
+  function aposEntrar(u, recado) {
+    AUTH.usuario = u; AUTH.recado = recado || '';
+    var vem = null; try { vem = localStorage.getItem(CONTA.VOLTAR_K); localStorage.removeItem(CONTA.VOLTAR_K); } catch (e) { /* ok */ }
+    if (vem && !location.search && /^\?[\w=&%.+-]*$/.test(vem)) location.replace(location.pathname + vem); // volta para a seção de onde saiu para o e-mail
+    return sincronizarSalvos().then(entrarNoApp, entrarNoApp);
+  }
+
   function perfil() {
     var u = AUTH.usuario, p = el('div', 'perfil');
     var topo = el('div', 'perfil-topo');
@@ -934,33 +958,70 @@
     p.appendChild(topo);
     var ac = el('div', 'perfil-acoes');
     var sair = el('button', 'perfil-sair', 'Sair da conta'); sair.type = 'button'; sair.addEventListener('click', sairDaConta); ac.appendChild(sair);
-    var dados = el('a', 'perfil-dados', 'Meus dados e apagamento'); dados.href = '../privacidade/#comunidade'; ac.appendChild(dados);
+    var ap = el('button', 'perfil-apagar', 'Apagar minha conta'); ap.type = 'button'; ap.addEventListener('click', apagarConta); ac.appendChild(ap);
+    var dados = el('a', 'perfil-dados', 'Meus dados'); dados.href = '../privacidade/#comunidade'; ac.appendChild(dados);
     p.appendChild(ac);
     return p;
   }
-  function sairDaConta() {
-    api('sair', 'POST', null, { 'x-csrf': AUTH.csrf }).catch(function () { return null; }).then(function () {
-      try { if (window.google && google.accounts && google.accounts.id) google.accounts.id.disableAutoSelect(); } catch (e) { /* ok */ }
-      AUTH.usuario = null; AUTH.csrf = '';
-      prepararEntrada('');
+  function depoisDeSair(msg) {
+    try { if (window.google && google.accounts && google.accounts.id) google.accounts.id.disableAutoSelect(); } catch (e) { /* ok */ }
+    AUTH.usuario = null; salvosNaConta = false;
+    try { localStorage.removeItem(SALVOS_K); } catch (e) { /* ok */ } // os Salvos da conta não ficam neste aparelho
+    if (CONTA.exigirLogin) telaEntrada({ msg: msg || 'Você saiu da conta.' });
+    else { AUTH.recado = msg || 'Você saiu da conta.'; entrarNoApp(); }
+  }
+  var saindo = false;
+  function sairDaConta() { saindo = true; CONTA.sair().then(function () { depoisDeSair(''); saindo = false; }); }
+  function apagarConta() {
+    if (!window.confirm('Apagar a sua conta da Comunidade Encaixada? Seus dados de acesso e seus Salvos somem na hora e isso não tem volta.')) return;
+    saindo = true;
+    CONTA.apagarConta().then(function (r) {
+      saindo = false;
+      if (r.ok) depoisDeSair('Conta apagada. Seus dados e Salvos foram removidos.');
+      else { AUTH.recado = r.msg; desenhar(); }
     });
   }
-  // busca um nonce novo (cada tentativa de login usa o seu) e mostra a entrada
-  function prepararEntrada(msg) {
-    carregando();
-    api('config').then(function (r) {
-      if (!r.ok || r.j.configurado !== true) { AUTH.semConfig = true; return entrarNoApp(); }
-      AUTH.cfg = r.j; telaEntrada(msg);
-    }, function () { AUTH.semConfig = true; entrarNoApp(); });
+  function abrirEntrada() { telaEntrada({ podeVoltar: true }); }
+
+  // campo de senha com olho para mostrar e ocultar
+  function campoSenha(id, rotulo, auto) {
+    var w = el('div', 'campo');
+    var lb = el('label', '', rotulo); lb.htmlFor = id; w.appendChild(lb);
+    var cx = el('div', 'campo-senha');
+    var inp = el('input'); inp.type = 'password'; inp.id = id; inp.name = id; inp.autocomplete = auto; inp.required = true; inp.minLength = 8; inp.maxLength = 72;
+    cx.appendChild(inp);
+    var olho = el('button', 'entrada-olho'); olho.type = 'button';
+    function pintar() {
+      var vis = inp.type === 'text';
+      olho.setAttribute('aria-pressed', vis ? 'true' : 'false'); olho.setAttribute('aria-label', vis ? 'Ocultar senha' : 'Mostrar senha'); olho.title = vis ? 'Ocultar senha' : 'Mostrar senha';
+      olho.textContent = ''; olho.appendChild(ico(vis ? 'M3 3l18 18M10.6 6.1A9.8 9.8 0 0 1 12 6c5 0 9 4.5 10 6-.4.7-1.4 2-2.9 3.3M6.6 6.6C4.4 8 2.8 10.1 2 12c1 1.5 5 6 10 6 1.8 0 3.4-.6 4.8-1.4M9.9 9.9a3 3 0 0 0 4.2 4.2' : 'M2 12c1-1.5 5-6 10-6s9 4.5 10 6c-1 1.5-5 6-10 6S3 13.5 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z'));
+    }
+    olho.addEventListener('click', function () { inp.type = inp.type === 'password' ? 'text' : 'password'; pintar(); inp.focus(); });
+    pintar(); cx.appendChild(olho); w.appendChild(cx);
+    return { w: w, inp: inp };
   }
+  function campo(id, rotulo, tipo, auto, obrig) {
+    var w = el('div', 'campo');
+    var lb = el('label', '', rotulo); lb.htmlFor = id; w.appendChild(lb);
+    var inp = el('input'); inp.type = tipo; inp.id = id; inp.name = id; inp.autocomplete = auto; inp.required = !!obrig; if (tipo === 'email') { inp.inputMode = 'email'; inp.spellcheck = false; inp.autocapitalize = 'off'; }
+    w.appendChild(inp);
+    return { w: w, inp: inp };
+  }
+
+  // limite de tentativas na tela (o Supabase também limita do lado dele)
+  var tentativas = { falhas: 0, ate: 0 };
+  function esperaRestante() { return Math.max(0, Math.ceil((tentativas.ate - Date.now()) / 1000)); }
+  function registrarFalha() { tentativas.falhas++; if (tentativas.falhas >= 3) tentativas.ate = Date.now() + Math.min(60, 5 * (tentativas.falhas - 2)) * 1000; }
 
   var DENTRO = [
     ['Novidades descomplicadas', 'O que mudou em tecnologia e IA, com custo e como ter acesso.', 'mega'],
     ['Skills', 'Instruções prontas que ensinam o seu agente de IA a fazer uma tarefa.', 'tool'],
     ['Ferramentas de bastidores', 'Programas que fazem o negócio rodar, com selo de preço honesto.', 'grid'],
-    ['Salvos', 'O que você marcar com a estrela, para achar depois.', 'star']
+    ['Salvos na sua conta', 'O que você marcar com a estrela vai junto para qualquer aparelho.', 'star']
   ];
-  function telaEntrada(msg, erro) {
+  // o: { modo: 'entrar' | 'criar' | 'esqueci' | 'nova-senha', msg, erro, podeVoltar, email }
+  function telaEntrada(o) {
+    o = o || {}; var modo = o.modo || 'entrar';
     document.documentElement.setAttribute('data-tema', estado.tema);
     raiz.className = 'app app-entrada'; raiz.textContent = '';
     var sec = el('main', 'entrada'); sec.setAttribute('aria-labelledby', 'entrada-t'); sec.id = 'lista';
@@ -978,25 +1039,106 @@
       ul.appendChild(li);
     });
     sec.appendChild(ul);
-    var ac = el('div', 'entrada-acao');
-    var aviso = el('p', 'entrada-msg' + (erro ? ' erro' : '')); aviso.setAttribute('role', erro ? 'alert' : 'status'); aviso.hidden = !msg; aviso.textContent = msg || '';
-    ac.appendChild(aviso);
-    var alvo = el('div', 'entrada-google'); ac.appendChild(alvo);
-    if (erro) {
-      var tn = el('button', 'bt entrada-tentar', 'Tentar de novo'); tn.type = 'button';
-      tn.addEventListener('click', function () { prepararEntrada(''); });
-      ac.appendChild(tn);
+
+    var cartao = el('div', 'entrada-acao entrada-modo-' + modo);
+    var aviso = el('p', 'entrada-msg' + (o.erro ? ' erro' : '')); aviso.setAttribute('role', o.erro ? 'alert' : 'status'); aviso.setAttribute('aria-live', 'polite');
+    aviso.hidden = !o.msg; aviso.textContent = o.msg || '';
+    cartao.appendChild(aviso);
+    function dizer(t, erro) { aviso.hidden = !t; aviso.textContent = t || ''; aviso.classList.toggle('erro', !!erro); aviso.setAttribute('role', erro ? 'alert' : 'status'); }
+
+    var opcoes = el('div', 'entrada-opcoes');
+    if (modo === 'entrar' || modo === 'criar') {
+      var colG = el('div', 'entrada-col entrada-col-google');
+      colG.appendChild(el('h2', 'entrada-sub', 'Com a sua conta Google'));
+      var alvo = el('div', 'entrada-google'); colG.appendChild(alvo);
+      colG.appendChild(el('p', 'entrada-nota', 'Um toque, sem senha nova. Se já tiver conta aqui com o mesmo e-mail, é a mesma conta.'));
+      opcoes.appendChild(colG);
+      var ou = el('div', 'entrada-ou'); ou.appendChild(el('span', '', 'ou')); opcoes.appendChild(ou);
+      botaoGoogle(alvo, dizer);
+    }
+    opcoes.appendChild(formulario(modo, o, dizer));
+    cartao.appendChild(opcoes);
+
+    if (o.podeVoltar && modo !== 'nova-senha') {
+      var vt = el('button', 'entrada-sem-conta', 'Continuar sem conta'); vt.type = 'button';
+      vt.addEventListener('click', entrarNoApp); cartao.appendChild(vt);
     }
     var lg = el('p', 'entrada-lgpd');
-    lg.appendChild(document.createTextNode('Ao entrar, o Google nos passa só o seu nome, e-mail e foto, para mostrar quem você é aqui dentro. A sessão fica num cookie neste navegador por até 30 dias e não vai para banco de dados nem para anúncio. '));
+    lg.appendChild(document.createTextNode('A sua conta guarda só nome, e-mail e os seus Salvos, num servidor no Brasil. A senha é guardada embaralhada (hash), nem nós conseguimos ler. Nada vai para anúncio, e você pode apagar a conta quando quiser, pelo seu perfil. '));
     var la = el('a', '', 'Como cuidamos dos seus dados'); la.href = '../privacidade/#comunidade'; lg.appendChild(la);
-    ac.appendChild(lg);
-    sec.appendChild(ac);
+    cartao.appendChild(lg);
+    sec.appendChild(cartao);
     var pv = el('a', 'entrada-porta', 'Quer isso feito para o seu negócio? Para meu negócio →'); pv.href = '../';
     sec.appendChild(pv);
     raiz.appendChild(sec);
-    if (!erro) botaoGoogle(alvo, aviso); // no erro, "Tentar de novo" busca um nonce novo antes do botão
+    var primeiro = sec.querySelector('.entrada-form input');
+    if (primeiro && modo !== 'entrar') primeiro.focus({ preventScroll: true });
   }
+
+  function formulario(modo, o, dizer) {
+    var f = el('form', 'entrada-col entrada-form'); f.noValidate = true;
+    if (modo === 'entrar' || modo === 'criar') {
+      f.appendChild(el('h2', 'entrada-sub', 'Com e-mail e senha'));
+      var abas = el('div', 'entrada-abas');
+      [['entrar', 'Entrar'], ['criar', 'Criar conta']].forEach(function (a) {
+        var b = el('button', 'entrada-aba', a[1]); b.type = 'button'; b.setAttribute('aria-pressed', modo === a[0] ? 'true' : 'false');
+        b.addEventListener('click', function () { if (modo !== a[0]) telaEntrada({ modo: a[0], podeVoltar: o.podeVoltar, email: emailAtual() }); });
+        abas.appendChild(b);
+      });
+      f.appendChild(abas);
+    } else f.appendChild(el('h2', 'entrada-sub', modo === 'esqueci' ? 'Esqueci minha senha' : 'Crie uma senha nova'));
+
+    var nome = null, email = null, senha = null;
+    if (modo === 'criar') { nome = campo('ent-nome', 'Seu nome', 'text', 'name', false); nome.inp.maxLength = 80; f.appendChild(nome.w); }
+    if (modo !== 'nova-senha') { email = campo('ent-email', 'E-mail', 'email', 'email', true); email.inp.value = o.email || ''; f.appendChild(email.w); }
+    if (modo === 'esqueci') f.appendChild(el('p', 'entrada-regra', 'Mandamos um link para criar uma senha nova. Ele serve uma vez só e expira.'));
+    if (modo !== 'esqueci') {
+      senha = campoSenha('ent-senha', modo === 'nova-senha' ? 'Senha nova' : 'Senha', modo === 'entrar' ? 'current-password' : 'new-password');
+      f.appendChild(senha.w);
+      if (modo !== 'entrar') { var rg = el('p', 'entrada-regra', 'Mínimo de 8 caracteres, com letras e números.'); rg.id = 'ent-regra'; senha.inp.setAttribute('aria-describedby', 'ent-regra'); f.appendChild(rg); }
+    }
+    var enviar = el('button', 'bt p entrada-enviar', { entrar: 'Entrar', criar: 'Criar minha conta', esqueci: 'Mandar o link', 'nova-senha': 'Salvar senha nova' }[modo]);
+    enviar.type = 'submit'; f.appendChild(enviar);
+
+    var links = el('div', 'entrada-links');
+    function linkModo(rotulo, m) { var b = el('button', 'entrada-link', rotulo); b.type = 'button'; b.addEventListener('click', function () { telaEntrada({ modo: m, podeVoltar: o.podeVoltar, email: emailAtual() }); }); links.appendChild(b); }
+    if (modo === 'entrar') linkModo('Esqueci minha senha', 'esqueci');
+    if (modo === 'esqueci') linkModo('Voltar para entrar', 'entrar');
+    if (modo === 'criar') {
+      var rv = el('button', 'entrada-link', 'Não chegou o e-mail de confirmação? Mandar de novo'); rv.type = 'button';
+      rv.addEventListener('click', function () {
+        if (!CONTA.emailBom(emailAtual())) { dizer('Escreva o e-mail do cadastro no campo acima.', true); email.inp.focus(); return; }
+        CONTA.reenviar(emailAtual()).then(function (r) { dizer(r.msg, !r.ok); });
+      });
+      links.appendChild(rv);
+    }
+    if (links.childNodes.length) f.appendChild(links);
+    function emailAtual() { return email ? email.inp.value.trim() : ''; }
+
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var falta = esperaRestante();
+      if (falta) { dizer('Muitas tentativas seguidas. Espere ' + falta + ' segundos e tente de novo.', true); return; }
+      if (email && !CONTA.emailBom(emailAtual())) { dizer('Confira o e-mail: parece que falta alguma parte.', true); email.inp.focus(); return; }
+      if (senha && modo !== 'entrar' && !CONTA.senhaBoa(senha.inp.value)) { dizer('A senha precisa ter pelo menos 8 caracteres, com letras e números.', true); senha.inp.focus(); return; }
+      if (senha && modo === 'entrar' && !senha.inp.value) { dizer('Escreva a sua senha.', true); senha.inp.focus(); return; }
+      enviar.disabled = true; var rot = enviar.textContent; enviar.textContent = 'Um instante…';
+      var p = modo === 'entrar' ? CONTA.entrar(emailAtual(), senha.inp.value)
+        : modo === 'criar' ? CONTA.criar(nome.inp.value, emailAtual(), senha.inp.value)
+        : modo === 'esqueci' ? CONTA.esqueci(emailAtual())
+        : CONTA.novaSenha(senha.inp.value);
+      p.then(function (r) {
+        enviar.disabled = false; enviar.textContent = rot;
+        if (senha) senha.inp.value = ''; // a senha não fica na tela depois de enviada
+        if (!r.ok) { if (modo === 'entrar') registrarFalha(); dizer(r.msg, true); return; }
+        tentativas.falhas = 0; tentativas.ate = 0;
+        if (r.usuario) { aposEntrar(r.usuario, r.msg || ''); return; }
+        dizer(r.msg, false);
+      });
+    });
+    return f;
+  }
+
   var gisPromessa = null;
   function carregarGIS() {
     if (window.google && google.accounts && google.accounts.id) return Promise.resolve();
@@ -1009,35 +1151,48 @@
     });
     return gisPromessa;
   }
-  function botaoGoogle(alvo, aviso) {
+  function botaoGoogle(alvo, dizer) {
     alvo.appendChild(el('span', 'entrada-espera', 'Carregando o botão do Google…'));
-    carregarGIS().then(function () {
+    var ligado = AUTH.googleLigado === null ? CONTA.googleLigado().then(function (v) { AUTH.googleLigado = v; return v; }) : Promise.resolve(AUTH.googleLigado);
+    ligado.then(function (sim) {
+      if (!sim) { alvo.textContent = ''; alvo.appendChild(el('p', 'entrada-espera', 'Entrar com Google está em configuração. Por enquanto, use e-mail e senha.')); return; }
+      // cada botão desenhado usa um nonce novo: o Google assina o hash, o Supabase confere com o original
+      return Promise.all([carregarGIS(), CONTA.novoNonce()]).then(function (v) {
+        var nonce = v[1];
+        if (!alvo.isConnected) return;
+        alvo.textContent = '';
+        google.accounts.id.initialize({
+          client_id: CONTA.googleClientId, nonce: nonce.hash, ux_mode: 'popup', auto_select: false, cancel_on_tap_outside: true, context: 'signin', itp_support: true, use_fedcm_for_prompt: true,
+          callback: function (resp) {
+            dizer('Entrando…', false);
+            CONTA.entrarGoogle(resp && resp.credential, nonce.cru).then(function (r) {
+              if (r.ok) aposEntrar(r.usuario, ''); else { dizer(r.msg, true); var a = alvo; a.textContent = ''; botaoGoogle(a, dizer); }
+            });
+          }
+        });
+        google.accounts.id.renderButton(alvo, { type: 'standard', theme: estado.tema === 'claro' ? 'outline' : 'filled_black', size: 'large', text: 'continue_with', shape: 'pill', logo_alignment: 'left', locale: 'pt-BR', width: 280 });
+      });
+    }).catch(function () {
       alvo.textContent = '';
-      google.accounts.id.initialize({ client_id: AUTH.cfg.clientId, nonce: AUTH.cfg.nonce, callback: aoEntrar, ux_mode: 'popup', auto_select: false, cancel_on_tap_outside: true, context: 'signin', itp_support: true });
-      google.accounts.id.renderButton(alvo, { type: 'standard', theme: estado.tema === 'claro' ? 'outline' : 'filled_black', size: 'large', text: 'signin_with', shape: 'pill', logo_alignment: 'left', locale: 'pt-BR', width: 300 });
-    }, function () {
-      telaEntrada('Não deu para carregar o botão do Google. Confira a conexão (ou um bloqueador de conteúdo) e tente de novo.', true);
+      alvo.appendChild(el('p', 'entrada-espera', 'Não deu para carregar o botão do Google (conexão ou bloqueador de conteúdo). Use e-mail e senha ou recarregue a página.'));
     });
-  }
-  function aoEntrar(resp) {
-    var aviso = raiz.querySelector('.entrada-msg');
-    if (aviso) { aviso.hidden = false; aviso.textContent = 'Entrando…'; }
-    api('google', 'POST', { credential: resp && resp.credential }).then(function (r) {
-      if (r.ok && r.j.usuario) { AUTH.usuario = r.j.usuario; AUTH.csrf = r.j.csrf; entrarNoApp(); return; }
-      telaEntrada(r.j.erro || 'Não foi possível entrar agora. Tente de novo.', true);
-    }, function () { telaEntrada('Sem conexão com o servidor. Confira a internet e tente de novo.', true); });
   }
 
   function iniciar() {
     carregando();
-    api('config').then(function (r) {
-      if (!r.ok || r.j.configurado !== true) { AUTH.semConfig = true; return entrarNoApp(); }
-      AUTH.cfg = r.j;
-      return api('eu').then(function (e) {
-        if (e.ok && e.j.usuario) { AUTH.usuario = e.j.usuario; AUTH.csrf = e.j.csrf; return entrarNoApp(); }
-        telaEntrada(e.j.expirada ? 'Sua sessão expirou. Entre de novo: você volta para a mesma tela.' : '');
-      });
-    }).catch(function () { AUTH.semConfig = true; entrarNoApp(); });
+    if (!CONTA || !CONTA.disponivel()) { AUTH.indisponivel = true; return entrarNoApp(); }
+    CONTA.iniciar().then(function (r) {
+      if (!r.ok) { AUTH.indisponivel = !CONTA.exigirLogin; if (CONTA.exigirLogin) return telaEntrada({ msg: r.msg, erro: true }); return entrarNoApp(); }
+      if (r.recuperacao) { AUTH.usuario = r.usuario; return telaEntrada({ modo: 'nova-senha', msg: 'Link aceito. Agora crie a sua senha nova.' }); }
+      if (r.usuario) return aposEntrar(r.usuario, r.recado);
+      if (r.erroLink) return telaEntrada({ modo: 'esqueci', msg: r.recado, erro: true, podeVoltar: !CONTA.exigirLogin });
+      if (CONTA.exigirLogin) return telaEntrada({});
+      entrarNoApp();
+    }, function () { AUTH.indisponivel = true; entrarNoApp(); });
+    // sessão encerrada em outra aba ou expirada: volta para a entrada
+    CONTA.aoMudar(function (ev) {
+      if (ev === 'SIGNED_OUT' && AUTH.usuario && !saindo) depoisDeSair('Sua sessão terminou. Entre de novo para continuar.');
+    });
   }
   iniciar();
 })();
