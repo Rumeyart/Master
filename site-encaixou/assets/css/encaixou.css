@@ -1,0 +1,236 @@
+/* Hallmark · shape: kept (topo, trilha de 5 pontos, convite) · genre: modern-minimal · theme: Vantage com a croma do ícone aprovado (by request) · redesign: restyle
+ * hero: Stage, texto em 5 colunas e a figura do encaixe em 7 · nav: marca e um link · footer: uma linha · imagery: the product, a figura de módulos e a peça que encaixa, uma figura de linhas finas por card e o fundo de módulos · signature: a peça em laranja sinal, na palavra peça do título e na peça da figura que encaixa · palette: fundo #050914 e cards #0A1633 (60), violeta e azul de estrutura (30), laranja sinal só no WhatsApp, na palavra peça e na peça da figura (10), ciano no .ia e nos destaques, turquesa nos nós e no encaixe dos cards, névoa quente só nas faíscas do ícone
+ * axes: dark/grotesk-sans/chromatic-violet-blue-signal-orange · posture: restrained · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R5 V4 · weakest: S, um topo de texto e figura poderia ser de qualquer software; a figura mostra o próprio encaixe dos módulos e o E do logo repete a peça */
+/* Hallmark · waive 38iii · the coloured word sits once, in the h1, and the stamp names it as the signature · a palavra peça em laranja sinal é a assinatura da marca: a mesma cor da peça que encaixa na figura ao lado e do botão do WhatsApp */
+/* Hallmark · exception 38iii · pedido do Caio: no título do card Quem somos, "encaixou" em negrito e ".ia" em laranja sinal; a regra aceita um destaque só, e a marca aparece em dois (a palavra peça no topo e o nome no card) */
+/* Hallmark · waive 26b · not a form control, no aria-disabled anywhere · a página não tem formulário, só links de WhatsApp e os botões da trilha, que nunca ficam desligados */
+/* Hallmark · dismissed 77 · o Caio pediu esta estrutura de topo, trilha de cinco pontos e convite para o WhatsApp, com pouco texto */
+/* Hallmark · dismissed 58 · copy: verbatim, os textos dos cards são do Caio, copiados palavra por palavra da versão anterior; o título da trilha também é dele */
+/* Hallmark · glow: um foco de luz azul, só atrás da figura do topo, contido na caixa dela e nunca atrás de texto; o ícone traz o próprio brilho no SVG */
+/* Hallmark · motion: por pedido do Caio, o fundo de módulos e as figuras dos cards respondem ao cursor; parados em repouso, sem laço, e desligados com movimento reduzido · exceção pedida pelo Caio (17/12/2026): as cenas dos cards de oferta (cenas.js) andam em laço, só enquanto estão na tela, e param num quadro fixo com movimento reduzido */
+/* Créditos: Hallmark (MIT), unslop by Damir Sokolovsky (@heydamir, CC BY 4.0), Hairline (MIT, Lucas Marques). */
+@import url("./tokens.css");
+@import url("./base.css");
+
+body { font-weight: 300; font-variation-settings: "SHRP" 0; }
+h1, h2, h3 { font-variation-settings: "SHRP" 100; }
+h4 { margin: 0; font-size: var(--text-md); font-weight: 500; }
+strong { font-weight: 500; color: var(--color-ink); }
+.num { font-weight: 400; }
+
+/* molduras do Vantage: linha fina só nos cantos */
+.ticks { position: relative; }
+.ticks::before { content: ""; position: absolute; inset: 0; pointer-events: none; border: var(--rule-hair) solid var(--color-violeta); -webkit-mask: conic-gradient(at var(--tick) var(--tick), transparent 75%, var(--color-ink) 0) 0 0 / calc(100% - var(--tick)) calc(100% - var(--tick)); mask: conic-gradient(at var(--tick) var(--tick), transparent 75%, var(--color-ink) 0) 0 0 / calc(100% - var(--tick)) calc(100% - var(--tick)); }
+
+.skip { position: absolute; top: var(--space-md); left: var(--space-md); z-index: var(--z-raised); padding: var(--space-sm) var(--space-md); border-radius: var(--radius-control); background: var(--color-accent); color: var(--color-accent-ink); font-weight: 500; text-decoration: none; transform: translateY(-400%); }
+.skip:focus { transform: none; }
+main:focus { outline: none; }
+
+/* topo da página */
+.nav { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); min-height: var(--nav-h); }
+.marca { display: inline-flex; align-items: center; gap: var(--space-sm); min-height: 44px; text-decoration: none; }
+.marca-e { display: block; width: 64px; height: 64px; flex: none; }
+/* a marca completa (símbolo + "encaixou.ia" que o Caio montou), recortada da arte sem redesenho */
+.marca-comp { display: block; height: 68px; width: auto; flex: none; }
+.marca-icone { display: block; width: 56px; height: 56px; flex: none; } /* no topo, só o logo oficial: símbolo + E (pedido do Caio, 18/12/2026) */
+.marca-p .marca-comp { height: 56px; }
+@media (max-width: 40rem) { .marca-comp { height: 50px; } }
+/* o nome em destaque, como um grande cabeçalho no alto da página inicial (pedido do Caio, 17/12/2026) */
+.hero-marca { grid-column: 1 / -1; justify-self: start; display: block; width: min(100%, 32.4rem); height: auto; margin-bottom: var(--space-xs); filter: drop-shadow(0 0 32px color-mix(in oklab, var(--color-violeta) 30%, transparent)); }
+.hero:has(.hero-marca) { padding-top: var(--space-md); }
+.hero:has(.hero-marca) .hero-grade { row-gap: 0; }
+.hero:has(.hero-marca) h1 { font-size: var(--text-display-s); max-width: 13ch; } /* com o nome grande em cima, a frase desce um degrau para o botão seguir à vista */
+/* botões de contorno e a escolha de ambiente com a borda no degradê do símbolo */
+.btn-linha { border: var(--rule-hair) solid transparent; background: linear-gradient(var(--color-paper), var(--color-paper)) padding-box, var(--grad-fita) border-box; box-shadow: none; }
+.btn-linha:hover { box-shadow: var(--brilho-neon); }
+/* o fundo da página ganha dois focos bem apagados nas cores do símbolo: violeta no alto à esquerda, ciano embaixo à direita */
+.fundo::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(48rem 34rem at 6% 4%, color-mix(in oklab, var(--color-violeta) 13%, transparent), transparent 70%), radial-gradient(46rem 34rem at 96% 92%, color-mix(in oklab, var(--color-accent) 9%, transparent), transparent 70%); }
+/* o degradê do símbolo como linha fina embaixo do topo */
+.topo { position: relative; }
+.topo::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--grad-fita); opacity: 0.5; pointer-events: none; }
+.marca-txt { color: var(--color-ink); font-size: var(--text-xl); font-weight: 500; letter-spacing: -0.02em; line-height: 1; }
+.marca-ia { color: var(--color-accent); }
+.nav-link { display: inline-flex; align-items: center; min-height: 44px; padding-inline: var(--space-xs); color: var(--color-ink-2); text-decoration: none; transition: color var(--dur-micro) var(--ease-out); }
+.nav-link:hover { color: var(--color-ink); text-decoration: underline; }
+.nav-link:active { color: var(--color-accent); }
+
+/* botões: o primário em laranja sinal (o WhatsApp) e um secundário de linha fina em azul */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs); min-height: 48px; padding: 0 var(--space-lg); border: 0; border-radius: var(--radius-pill); font: 400 var(--text-md)/1 var(--font-body); white-space: nowrap; text-decoration: none; cursor: pointer; transition: background-color var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out); }
+.btn .ico { width: 20px; height: 20px; flex: none; fill: currentColor; }
+.btn-primario { background: var(--color-sinal); color: var(--color-sinal-ink); font-weight: 500; }
+.btn-primario:hover { background: var(--color-sinal-hi); }
+.btn-primario:active { transform: translateY(1px); }
+.btn-linha { background: transparent; color: var(--color-ink); box-shadow: inset 0 0 0 var(--rule-hair) var(--color-azul); }
+.btn-linha:hover { box-shadow: inset 0 0 0 var(--rule-hair) var(--color-accent); }
+.btn-linha:active { background: var(--color-paper-2); }
+
+/* o fundo: módulos de linhas finas atrás de tudo, que sobem perto do cursor (fundo.js) */
+.fundo { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; --hairline-plate: var(--color-paper); --hairline-mid: var(--fundo-traco); --hairline-edge: var(--fundo-quina); --hairline-lo: var(--fundo-traco); --hairline-hi: var(--fundo-claro); }
+.fundo > [data-hairline] { position: absolute; left: 50%; top: 50%; width: max(100%, 125vh); aspect-ratio: 5 / 4; transform: translate(-50%, -50%); }
+html:not(.js) .fundo { display: none; }
+
+/* topo da página: texto e a figura do encaixe */
+.hero { display: flex; align-items: center; min-height: calc(100svh - var(--nav-h)); padding-block: var(--space-xl); }
+.hero-grade { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gap-columns); align-items: center; }
+.hero-txt { grid-column: 1 / span 5; }
+.hero-figura { grid-column: 6 / span 7; position: relative; isolation: isolate; }
+/* a luz de foto de produto: um foco azul contido atrás da figura, nunca atrás do texto */
+.hero-figura::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(closest-side at 50% 56%, color-mix(in oklab, var(--color-azul) 34%, transparent), color-mix(in oklab, var(--color-azul) 11%, transparent) 58%, transparent); }
+/* na figura do topo, a peça que encaixa acende em laranja sinal e os módulos ganham o azul-marinho dos cards */
+#figura { --hairline-hi: var(--color-sinal); --hairline-plate: var(--color-paper-2); }
+.sinal { color: var(--color-sinal); }
+.hero h1 { max-width: 11ch; }
+.lede { margin-top: var(--space-lg); max-width: 34ch; color: var(--color-ink-2); font-size: var(--text-lead); line-height: 1.45; }
+.acoes { display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-top: var(--space-xl); }
+.figura { width: 100%; aspect-ratio: 5 / 4; }
+html:not(.js) .hero-figura { display: none; }
+html:not(.js) .hero-txt { grid-column: 1 / -1; }
+
+/* trilha de cinco etapas */
+.trilha { padding-block: var(--section-gap) var(--section-gap-s); border-top: var(--rule-hair) solid var(--color-rule); }
+.nos { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-md); margin: var(--space-2xl) 0 0; padding: 0; list-style: none; }
+.nos > li { position: relative; display: grid; align-content: start; gap: var(--space-xs); justify-items: start; }
+.no-btn { display: inline-flex; align-items: center; gap: var(--space-sm); width: 100%; min-height: 52px; padding: 0 var(--space-md) 0 var(--space-xs); border: 0; border-radius: var(--radius-control); background: transparent; color: var(--color-ink-2); box-shadow: inset 0 0 0 var(--rule-hair) var(--color-rule); text-align: left; white-space: nowrap; cursor: pointer; transition: background-color var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out); }
+.no-btn:hover { color: var(--color-ink); box-shadow: inset 0 0 0 var(--rule-hair) var(--color-rule-2); }
+.no-btn:active { background: var(--color-paper-2); }
+.no-ponto { display: inline-grid; place-items: center; width: 36px; height: 36px; flex: none; border-radius: var(--radius-control); background: var(--color-paper-2); color: var(--color-ink-2); }
+.no-btn.proximo { box-shadow: inset 0 0 0 var(--rule-hair) var(--color-azul); color: var(--color-ink); }
+.no-btn.visto .no-ponto { color: var(--color-azul-texto); }
+.no-btn[aria-expanded="true"] { background: var(--color-paper-2); color: var(--color-ink); box-shadow: inset 0 0 0 var(--rule-hair) var(--color-accent); }
+.no-btn[aria-expanded="true"] .no-ponto { background: transparent; color: var(--color-accent); box-shadow: inset 0 0 0 var(--rule-hair) var(--color-accent); }
+.no-dica { display: none; padding-left: var(--space-xs); color: var(--color-accent); font-size: var(--text-sm); }
+.js .no-btn.proximo + .no-dica { display: block; }
+
+/* o card que abre abaixo de cada ponto da trilha */
+.card { min-width: 0; margin-top: var(--space-xl); padding: var(--space-xl); background: var(--color-paper-2); color: var(--color-ink); border-radius: var(--radius-card); }
+.card-p { max-width: none; }
+.card-p p { max-width: 65ch; }
+.card-p > * + * { margin-top: var(--space-md); }
+.card-p h3 { max-width: 26ch; }
+.card-p h3 .nome { font-weight: 700; }
+.card-p h3 .nome-ia { color: var(--color-sinal); }
+.card-p p { color: var(--color-ink-2); }
+.card-fim { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-sm); padding-top: var(--space-md); }
+.card-fim > :only-child { margin-left: auto; }
+.btn-texto { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--space-xs); border: 0; border-radius: var(--radius-control); background: transparent; color: var(--color-ink); font: inherit; font-weight: 400; text-decoration: underline; text-decoration-color: var(--color-rule-2); text-underline-offset: 0.3em; cursor: pointer; transition: text-decoration-color var(--dur-micro) var(--ease-out); }
+.btn-texto:hover { text-decoration-color: var(--color-accent); }
+.btn-texto:active { color: var(--color-accent); }
+
+.ofertas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 var(--gap-columns); margin: var(--space-lg) 0 0; padding: 0; list-style: none; }
+.ofertas li { display: grid; align-content: start; gap: var(--space-2xs); padding-block: var(--space-sm); border-top: var(--rule-hair) solid var(--color-rule-2); }
+.afirma { margin: 0; padding: 0; list-style: none; }
+.afirma li { max-width: 65ch; padding-block: var(--space-sm); border-top: var(--rule-hair) solid var(--color-rule); color: var(--color-ink); }
+.afirma li:first-child { border-top: 0; padding-top: 0; }
+.afirma-caixa { position: relative; }
+.seta { display: none; }
+/* com JS: cada afirmação é um cartão retangular, como os quadradinhos do fundo, e os cartões rolam na vertical */
+.js .afirma { --afirma-h: 9.5rem; --afirma-peek: var(--space-xs); --afirma-borda: var(--space-xs); display: flex; flex-direction: column; gap: var(--space-sm); height: calc(var(--afirma-h) + var(--afirma-peek) * 2 + var(--afirma-borda) * 2); padding-block: var(--afirma-borda) calc(var(--afirma-borda) + var(--afirma-peek) * 2); box-sizing: border-box; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; cursor: grab; user-select: none; touch-action: pan-y; perspective: 60rem; perspective-origin: 50% 40%; }
+.js .afirma::-webkit-scrollbar { display: none; }
+.js .afirma:active { cursor: grabbing; }
+.js .afirma:focus-visible { outline: 2px solid var(--color-focus); outline-offset: var(--space-2xs); }
+.js .afirma.medindo li { height: auto; }
+/* baralho: os cartões ficam empilhados, só o de cima aparece inteiro; ao rolar ele sai inclinando e o de baixo sobe (afirmacoes.js) */
+.js .afirma li { position: relative; flex: none; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: var(--space-sm); height: var(--afirma-h); min-height: var(--afirma-min, 11rem); max-width: none; margin-inline: var(--space-2xs); padding: var(--space-lg) calc(var(--space-xl) + var(--space-xs)); border: var(--rule-hair) solid var(--color-rule-2); border-radius: var(--radius-tile); background-color: var(--color-cartao); background-image: url("../img/textura-modulos.svg"); background-position: center; color: var(--color-ink); font-family: var(--font-body); font-weight: 200; font-size: var(--text-xl); line-height: 1.5; letter-spacing: 0.005em; text-wrap: balance; transform-origin: 50% 100%; transform: translate3d(0, var(--ty, 0px), 0) scale(var(--sc, 1)) rotateX(calc(var(--rx, 0deg) + var(--giro-x, 0deg))) rotateY(var(--giro-y, 0deg)); will-change: transform, opacity; }
+.js .afirma li:first-child { padding-top: var(--space-lg); }
+.afirma .chave { color: var(--color-sinal); }
+.js .afirma .frase { display: block; }
+.js .afirma li.inclina { border-color: var(--color-azul-texto); }
+@media (prefers-reduced-motion: no-preference) { .js .afirma li { transition: border-color var(--dur-short) var(--ease-out); } .js .afirma li.solta { transition: transform var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out); } }
+.js .seta { position: absolute; right: var(--space-sm); display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--color-accent); opacity: 0.18; cursor: pointer; }
+.js .seta-cima { top: var(--space-md); }
+.js .seta-baixo { bottom: calc(var(--space-xl) + var(--space-xs)); }
+.js .afirma-caixa:hover .seta { opacity: 0.6; }
+.js .afirma-caixa .seta:hover, .js .afirma-caixa .seta:focus-visible { opacity: 1; }
+.js .seta:focus-visible { outline: 2px solid var(--color-focus); outline-offset: var(--space-3xs); }
+.js .seta[data-fim="true"] { visibility: hidden; }
+@media (hover: none) { .js .seta { opacity: 0.7; } }
+@media (prefers-reduced-motion: no-preference) { .js .seta { transition: opacity var(--dur-short) var(--ease-out); } }
+@media (max-width: 40rem) { .js .afirma { --afirma-h: 14rem; --afirma-min: 12rem; } .js .afirma li { padding: var(--space-md) var(--space-xl); font-size: var(--text-lg); } }
+#p3 { --afirma-min: 11rem; }
+.js #p3.card-p.ativo { grid-template-columns: minmax(0, 1fr); }
+.card-p .afirma-fim { color: var(--color-accent); }
+.passos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-lg) var(--gap-columns); margin: var(--space-lg) 0 0; padding: 0; list-style: none; }
+.passos li { display: grid; align-content: start; gap: var(--space-xs); padding-top: var(--space-sm); border-top: var(--rule-hair) solid var(--color-rule-2); }
+.passos .num { color: var(--color-azul-texto); }
+.card-figura { position: relative; }
+.tecla { position: absolute; display: grid; place-items: center; width: var(--space-lg); height: var(--space-lg); transform: translate(-50%, -50%); border: var(--rule-hair) solid var(--color-rule-2); border-radius: var(--radius-control); background: var(--color-cartao); color: var(--color-azul-texto); font-size: var(--text-xs); line-height: 1; pointer-events: none; }
+.tecla.ativa { border-color: var(--color-sinal); color: var(--color-sinal); }
+.passos li.ativo { border-top-color: var(--color-sinal); }
+.passos li.ativo h4 { color: var(--color-sinal); }
+.passos[data-ativo] li:not(.ativo) { opacity: 0.4; }
+@media (prefers-reduced-motion: no-preference) { .passos li { transition: opacity var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out); } .tecla { transition: border-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out); } }
+.passos p { color: var(--color-ink-2); }
+
+.perg { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
+
+/* a figura de cada card: texto à esquerda, figura à direita */
+.card-figura { width: 100%; aspect-ratio: 5 / 4; }
+.card-p > .card-figura + * { margin-top: 0; }
+.js .card-p.ativo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 22rem); column-gap: var(--space-2xl); align-items: start; }
+.js .card-p > * { grid-column: 1; }
+.js .card-p > .card-figura { grid-column: 2; grid-row: 1 / span 8; align-self: center; margin: 0; }
+html:not(.js) .card-figura { display: none; }
+.q-btn { min-height: 44px; padding: var(--space-xs) var(--space-md); white-space: nowrap; border: 0; border-radius: var(--radius-control); background: transparent; color: var(--color-ink-2); box-shadow: inset 0 0 0 var(--rule-hair) var(--color-rule-2); font: inherit; text-align: left; cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out); }
+.q-btn:hover { color: var(--color-ink); }
+.q-btn:active { background: var(--color-paper-3); }
+.q-btn[aria-pressed="true"] { background: var(--color-paper-3); color: var(--color-ink); box-shadow: inset 0 0 0 var(--rule-hair) var(--color-accent); }
+.resp strong { display: block; margin-bottom: var(--space-2xs); }
+
+/* com JS: um card por vez, e só o painel ativo */
+.js .card:not(.aberto) { display: none; }
+.js .card-p:not(.ativo) { display: none; }
+.js .q-resp:not(.ativo) { display: none; }
+html:not(.js) .card-p + .card-p { margin-top: var(--space-2xl); padding-top: var(--space-xl); border-top: var(--rule-hair) solid var(--color-rule); }
+html:not(.js) .q-resp + .q-resp { margin-top: var(--space-md); }
+html:not(.js) .card-fim, html:not(.js) .perg { display: none; }
+
+/* o card vira para a frente ao avançar e para trás ao voltar */
+@keyframes vira-frente { from { opacity: 0; transform: perspective(1200px) translateX(var(--space-md)) rotateY(-6deg); } }
+@keyframes vira-tras { from { opacity: 0; transform: perspective(1200px) translateX(calc(var(--space-md) * -1)) rotateY(6deg); } }
+.card.vai .card-p.ativo { animation: vira-frente var(--dur-long) var(--ease-out); }
+.card.volta .card-p.ativo { animation: vira-tras var(--dur-long) var(--ease-out); }
+
+/* convite final */
+.convite { padding-block: var(--section-gap-l) var(--section-gap); }
+.convite-grade { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gap-columns); align-items: end; padding-top: var(--space-xl); border-top: var(--rule-hair) solid var(--color-rule); }
+.convite-txt { grid-column: 1 / span 7; }
+.convite-txt h2 { max-width: 14ch; }
+.convite-acao { grid-column: 9 / span 4; display: grid; justify-items: start; gap: var(--space-sm); }
+.nota { color: var(--color-muted); font-size: var(--text-sm); }
+
+/* rodapé */
+.rodape { border-top: var(--rule-hair) solid var(--color-rule); }
+.rodape-in { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm) var(--space-xl); padding-block: var(--space-xl); color: var(--color-muted); font-size: var(--text-sm); }
+.rodape-in .marca { margin-right: auto; }
+.marca-p .marca-e { width: 48px; height: 48px; }
+.marca-p .marca-txt { font-size: var(--text-lg); }
+.rodape a:not(.marca) { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-ink-2); }
+.rodape a:not(.marca):hover { color: var(--color-ink); }
+
+/* a única entrada: sobe e aparece uma vez (só com JS) */
+.js .entra { opacity: 0; transform: translateY(var(--space-md)); }
+.js .entra.chegou { opacity: 1; transform: none; transition: opacity var(--dur-long) var(--ease-out), transform var(--dur-long) var(--ease-out); }
+@media (prefers-reduced-motion: reduce) { .js .entra { opacity: 1; transform: none; } }
+
+/* tablet e celular: a trilha vira lista e o card abre logo abaixo do ponto */
+@media (max-width: 63.99rem) {
+  .hero { min-height: 0; padding-block: var(--space-2xl) var(--space-3xl); }
+  .hero-txt, .hero-figura { grid-column: 1 / -1; }
+  .hero-figura { max-width: 560px; }
+  .nos { grid-template-columns: minmax(0, 1fr); gap: var(--space-sm); margin-top: var(--space-xl); }
+  .nos > li { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  .nos > li > .card { grid-column: 1 / -1; margin-top: var(--space-xs); }
+  .no-dica { padding-left: 0; }
+  .convite-txt, .convite-acao { grid-column: 1 / -1; }
+  .js .card-p.ativo { grid-template-columns: minmax(0, 1fr); }
+  .js .card-p > .card-figura { grid-column: 1; grid-row: auto; justify-self: center; max-width: 16rem; margin-bottom: var(--space-sm); }
+}
+@media (max-width: 40rem) {
+  .marca-e { width: 44px; height: 44px; }
+  .marca-txt { font-size: var(--text-lg); }
+  .card { padding: var(--space-lg) var(--space-md); }
+  .ofertas, .passos { grid-template-columns: minmax(0, 1fr); }
+  .acoes .btn { flex: 1 1 auto; padding-inline: var(--space-md); }
+  .q-btn { white-space: normal; }
+}
