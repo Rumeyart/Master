@@ -134,10 +134,29 @@ describe('cores na página (1280x800)', () => {
     assert.ok(r.figura.includes(SINAL), 'a peça da figura do topo é laranja já em repouso');
   });
 
-  it('a marca completa que o Caio montou, no topo e no rodapé', async () => {
+  it('no topo só o logo oficial (símbolo + E); a marca com o nome fica no rodapé', async () => {
+    const topo = await s.page.$$eval('.topo .marca img', is => is.map(i => [i.className, i.getAttribute('src'), i.complete && i.naturalWidth > 0]));
+    assert.equal(topo.length, 1);
+    assert.equal(topo[0][0], 'marca-icone');
+    assert.match(topo[0][1], /encaixou-icone-128\.png(\?v=\w+)?$/);
+    assert.ok(topo[0][2], 'o logo do topo carregou');
     const r = await s.page.$$eval('.marca img.marca-comp', is => is.map(i => [i.getAttribute('src'), i.getAttribute('alt'), i.complete && i.naturalWidth > 0]));
-    assert.equal(r.length, 2);
+    assert.equal(r.length, 1, 'a marca com o nome só no rodapé');
     for (const [src, alt, ok] of r) { assert.match(src, /encaixou-marca-640\.webp(\?v=\w+)?$/); assert.equal(alt, ''); assert.ok(ok, 'a marca carregou'); }
+  });
+
+  it('a marca com o nome na abertura da inicial: à esquerda, 10% menor que os 36rem de antes', async () => {
+    const p = await s.page.context().newPage();
+    await p.setViewportSize({ width: 1280, height: 800 });
+    await p.goto(s.server.url + '/', { waitUntil: 'load' });
+    const r = await p.evaluate(() => {
+      const m = document.querySelector('.hero-marca').getBoundingClientRect();
+      const t = document.querySelector('.hero-txt').getBoundingClientRect();
+      return { esq: m.left, txt: t.left, w: m.width, rem: parseFloat(getComputedStyle(document.documentElement).fontSize) };
+    });
+    assert.ok(Math.abs(r.esq - r.txt) <= 2, `alinhada com o texto à esquerda (${r.esq} x ${r.txt})`);
+    assert.ok(Math.abs(r.w - 36 * r.rem * 0.9) <= 2, 'largura ' + r.w);
+    await p.close();
   });
 
   it('o traço claro: laranja no topo, turquesa nos cards e violeta no fundo', async () => {

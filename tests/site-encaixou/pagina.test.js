@@ -74,13 +74,13 @@ describe('página no computador (1280x800)', () => {
     assert.equal(r.h1, 'A peça que faltava, finalmente entra');
     assert.ok(r.lede.split(/\s+/).length <= 12, 'frase do topo com até 12 palavras');
     assert.match(r.marca, /^encaixou\.ia/);
-    assert.match(r.icone, /encaixou-marca-640\.webp(\?v=\w+)?$/, 'o logo é a marca completa que o Caio montou');
+    assert.match(r.icone, /encaixou-icone-128\.png(\?v=\w+)?$/, 'no topo, só o logo oficial (símbolo + E)');
   });
 
-  it('a marca do topo carrega inteira, sem deformar (a proporção da arte, 1200 x 493)', async () => {
-    const r = await s.page.$eval('.topo .marca-comp', i => ({ ok: i.complete && i.naturalWidth > 0, w: i.getBoundingClientRect().width, h: i.getBoundingClientRect().height }));
+  it('o logo do topo carrega inteiro e quadrado, como a arte', async () => {
+    const r = await s.page.$eval('.topo .marca-icone', i => ({ ok: i.complete && i.naturalWidth > 0, w: i.getBoundingClientRect().width, h: i.getBoundingClientRect().height }));
     assert.ok(r.ok, 'a imagem carregou');
-    assert.ok(Math.abs(r.w / r.h - 1200 / 493) < 0.05, `proporção ${r.w}x${r.h}`);
+    assert.ok(Math.abs(r.w - r.h) < 1 && r.h >= 44, `tamanho ${r.w}x${r.h}`);
   });
 
   it('todos os links de WhatsApp usam o mesmo número e falam da encaixou.ia', async () => {

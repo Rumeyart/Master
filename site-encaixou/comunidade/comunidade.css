@@ -1,5 +1,5 @@
 /* encaixou.ia: página pública da comunidade. Reaproveita o topo, os botões, a figura do encaixe e o fundo do site. */
-@import url("../assets/css/encaixou.css?v=20261217h");
+@import url("../assets/css/encaixou.css?v=20261218a");
 
 .nav-links { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-md); }
 .nav-entrar { color: var(--color-ink); }

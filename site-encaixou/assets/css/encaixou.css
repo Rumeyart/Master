@@ -33,10 +33,11 @@ main:focus { outline: none; }
 .marca-e { display: block; width: 64px; height: 64px; flex: none; }
 /* a marca completa (símbolo + "encaixou.ia" que o Caio montou), recortada da arte sem redesenho */
 .marca-comp { display: block; height: 68px; width: auto; flex: none; }
+.marca-icone { display: block; width: 56px; height: 56px; flex: none; } /* no topo, só o logo oficial: símbolo + E (pedido do Caio, 18/12/2026) */
 .marca-p .marca-comp { height: 56px; }
 @media (max-width: 40rem) { .marca-comp { height: 50px; } }
 /* o nome em destaque, como um grande cabeçalho no alto da página inicial (pedido do Caio, 17/12/2026) */
-.hero-marca { grid-column: 1 / -1; justify-self: center; display: block; width: min(100%, 36rem); height: auto; margin-bottom: var(--space-xs); filter: drop-shadow(0 0 32px color-mix(in oklab, var(--color-violeta) 30%, transparent)); }
+.hero-marca { grid-column: 1 / -1; justify-self: start; display: block; width: min(100%, 32.4rem); height: auto; margin-bottom: var(--space-xs); filter: drop-shadow(0 0 32px color-mix(in oklab, var(--color-violeta) 30%, transparent)); }
 .hero:has(.hero-marca) { padding-top: var(--space-md); }
 .hero:has(.hero-marca) .hero-grade { row-gap: 0; }
 .hero:has(.hero-marca) h1 { font-size: var(--text-display-s); max-width: 13ch; } /* com o nome grande em cima, a frase desce um degrau para o botão seguir à vista */
