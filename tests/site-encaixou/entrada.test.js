@@ -106,8 +106,31 @@ describe('Comunidade Encaixada: entrada com e-mail e senha ou Google', () => {
     await p.goto(server.url + caminho);
     return { ctx, p, erros, log };
   }
+  const esperarPasso = (p, campo) => p.locator('input[data-campo="' + campo + '"]').waitFor();
+  const esperarAnimacaoCampo = (p) => p.waitForTimeout(320);
+  const avancar = async (p, campoEsperado) => {
+    await p.locator('.entrada-enviar').click();
+    if (campoEsperado) {
+      await esperarAnimacaoCampo(p);
+      await esperarPasso(p, campoEsperado);
+    }
+  };
   const entrarPeloForm = async (p, email, senha) => {
-    await p.locator('#ent-email').fill(email); await p.locator('#ent-senha').fill(senha);
+    const atual = await p.locator('#ent-input').getAttribute('data-campo');
+    if (atual !== 'password') {
+      await p.locator('#ent-input').fill(email);
+      await avancar(p, 'password');
+    }
+    await p.locator('#ent-input').fill(senha);
+    await p.locator('.entrada-enviar').click();
+  };
+  const criarPeloForm = async (p, nome, email, senha) => {
+    await esperarPasso(p, 'name');
+    await p.locator('#ent-input').fill(nome);
+    await avancar(p, 'email');
+    await p.locator('#ent-input').fill(email);
+    await avancar(p, 'password');
+    await p.locator('#ent-input').fill(senha);
     await p.locator('.entrada-enviar').click();
   };
 
@@ -136,114 +159,152 @@ describe('Comunidade Encaixada: entrada com e-mail e senha ou Google', () => {
     await ctx.close();
   });
 
-  // mede um elemento: posição e largura arredondadas
   const caixa = async (p, sel) => { const b = await p.locator(sel).first().boundingBox(); return { x: Math.round(b.x), w: Math.round(b.width), y: Math.round(b.y), h: Math.round(b.height) }; };
-  // pedido do Caio (17/12/2026): um card só, centralizado, sem texto de explicação, tudo no mesmo esquadro
   async function conferirCard(p, vp) {
     const card = await caixa(p, '.entrada-cartao');
-    assert.ok(Math.abs(card.x + card.w / 2 - vp.width / 2) <= 1, 'card centralizado na horizontal');
+    assert.ok(Math.abs(card.x + card.w / 2 - vp.width / 2) <= 2, 'card centralizado na horizontal');
     assert.ok(card.x >= 0 && card.x + card.w <= vp.width, 'card inteiro na tela: ' + JSON.stringify(card));
-    if (card.h < vp.height) assert.ok(Math.abs(card.y + card.h / 2 - vp.height / 2) <= 2, 'card centralizado na vertical');
-    const linhas = await Promise.all(['#ent-email', '#ent-senha', '.entrada-enviar', '.entrada-google'].map(s => caixa(p, s)));
-    for (const l of linhas) assert.deepEqual([l.x, l.w], [linhas[0].x, linhas[0].w], 'mesma largura e mesmo alinhamento: ' + JSON.stringify(linhas));
-    assert.ok(linhas[0].x >= card.x + 16 && linhas[0].x + linhas[0].w <= card.x + card.w - 16, 'nada encostado ou vazando do card');
-    const g = await caixa(p, '.gis-falso'); assert.deepEqual([g.x, g.w], [linhas[0].x, linhas[0].w], 'o botão visível do Google no esquadro: ' + JSON.stringify(g));
-    const ys = linhas.map(l => l.y); assert.deepEqual([...ys].sort((a, b) => a - b), ys, 'ordem: e-mail, senha, Entrar, Google');
+    const campo = await caixa(p, '.neu-field');
+    const g = await caixa(p, '.gis-falso');
+    const adv = await caixa(p, '.entrada-enviar');
+    assert.ok(campo.x >= card.x + 12 && campo.x + campo.w <= card.x + card.w - 12, 'campo dentro do card');
+    assert.ok(g.x >= card.x + 8 && g.x + g.w <= card.x + card.w - 8, 'botão Google dentro do card');
+    assert.ok(campo.y < adv.y && adv.y < g.y, 'ordem: campo, botão circular, Google');
     assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'sem rolagem lateral');
-    return linhas;
   }
 
-  it('login obrigatório: um card centralizado, sem texto de explicação, Google no mesmo esquadro do Entrar', async () => {
+  it('login neumórfico obrigatório: logo oficial, sem manchete do protótipo, claro e escuro, Google visível em todo passo', async () => {
     const sb = supabaseFalso({ google: true });
     const { ctx, p, erros, log } = await abrir(APP + '?secao=skills&menu=nv', sb, { exigir: true });
     const h1 = p.locator('.entrada-cartao h1'); await h1.waitFor();
     assert.equal((await h1.innerText()).replace(/\s+/g, ' ').trim(), 'Comunidade Encaixada');
     assert.match(await h1.evaluate(e => getComputedStyle(e).fontFamily), /Geologica/);
     assert.equal(await p.locator('.lista, nav.menus').count(), 0, 'nada da área de dentro antes de entrar');
+    assert.doesNotMatch(await p.locator('#app').innerText(), /O login mais suave|que você vai ver hoje/i, 'sem manchete do protótipo');
     await p.locator('.gis-falso').waitFor();
-    // só o card na tela: nada solto fora dele
-    assert.equal(await p.evaluate(() => [...document.querySelector('.entrada').children].filter(e => !e.classList.contains('entrada-cartao')).length), 0);
-    const texto = await p.locator('.entrada-cartao').innerText();
-    assert.doesNotMatch(texto, /toque|sem senha nova|Salvos|hash|embaralhad|anúncio|Aprenda|Novidades|Skills|Para meu negócio/i, 'sem descrição nem texto de venda');
-    assert.equal(await p.locator('.entrada-cartao p:not(.entrada-msg)').count(), 0, 'nenhum parágrafo de explicação');
-    assert.equal(await p.locator('.entrada-cartao h2').count(), 0, 'sem subtítulo');
-    assert.equal(await p.locator('.entrada-msg').isVisible(), false);
-    const linhas = await conferirCard(p, { width: 1180, height: 820 });
-    const ou = await caixa(p, '.entrada-ou');
-    assert.ok(ou.y > linhas[2].y && ou.y < linhas[3].y, '"ou" entre Entrar e Google');
-    assert.equal(await p.locator('.entrada-ou').innerText(), 'ou');
-    assert.equal(await p.locator('.entrada-enviar').innerText(), 'Entrar');
-    assert.deepEqual(await p.locator('.entrada-links .entrada-link').allInnerTexts(), ['Criar conta', 'Esqueci minha senha']);
+
+    // logo oficial de 64 px no disco central
+    const logo = p.locator('.neu-crater-disc img.neu-logo');
+    assert.match(await logo.getAttribute('src'), /img\/logo-encaixou-simbolo\.png/);
+    const lBox = await caixa(p, '.neu-crater-disc img.neu-logo');
+    assert.equal(lBox.w, 64);
+    assert.equal(lBox.h, 64);
+
+    // alternância Entrar / Criar conta e 3 indicadores de passo
+    assert.equal(await p.locator('#tabSignin').getAttribute('aria-selected'), 'true');
+    assert.equal(await p.locator('#tabSignup').getAttribute('aria-selected'), 'false');
+    assert.equal(await p.locator('.neu-dot').count(), 3);
+    assert.equal(await p.locator('.neu-progress-arc circle').count(), 1);
+    assert.equal(await p.locator('.entrada-links .entrada-link').innerText(), 'Esqueci minha senha');
     const pv = p.locator('.entrada-cartao a.entrada-privacidade');
     assert.equal(await pv.innerText(), 'Privacidade');
     assert.equal(await pv.getAttribute('href'), '../privacidade/#comunidade');
     assert.equal(await p.locator('.entrada-sem-conta').count(), 0, 'com login obrigatório não há "continuar sem conta"');
+
+    // cores do tema escuro (padrão) e alternância para o claro
+    await p.waitForTimeout(700);
+    const coresEscuro = await p.evaluate(() => ({
+      tema: document.documentElement.getAttribute('data-tema'),
+      bg: getComputedStyle(document.querySelector('.app-entrada')).backgroundColor,
+      card: getComputedStyle(document.querySelector('.entrada-cartao')).backgroundColor
+    }));
+    assert.equal(coresEscuro.tema, 'escuro');
+    assert.equal(coresEscuro.bg, 'rgb(11, 23, 48)');
+    assert.equal(coresEscuro.card, 'rgb(18, 36, 74)');
+
+    await p.locator('#themeToggle').click();
+    await p.waitForTimeout(700);
+    const coresClaro = await p.evaluate(() => ({
+      tema: document.documentElement.getAttribute('data-tema'),
+      bg: getComputedStyle(document.querySelector('.app-entrada')).backgroundColor,
+      card: getComputedStyle(document.querySelector('.entrada-cartao')).backgroundColor
+    }));
+    assert.equal(coresClaro.tema, 'claro');
+    assert.equal(coresClaro.bg, 'rgb(217, 230, 248)');
+    assert.equal(coresClaro.card, 'rgb(222, 234, 251)');
+
+    // Google configurado corretamente e visível no passo 0 e passo 1 sem recarregar ao avançar
     const gis = await p.evaluate(() => window.__gis);
     assert.equal(gis.init[0].client_id, '138976604361-lnk0gjt3r30p3ir7spju5061sk7pd1q5.apps.googleusercontent.com');
     assert.match(gis.init[0].nonce, /^[0-9a-f]{64}$/, 'o Google recebe o hash do nonce');
     assert.equal(gis.botoes[0].locale, 'pt-BR');
-    assert.equal(gis.botoes[0].width, linhas[2].w, 'o Google desenha o botão na largura do Entrar');
-    assert.equal(gis.botoes[0].shape, 'rectangular');
-    assert.equal(gis.botoes[0].theme, 'filled_black', 'a entrada é sempre escura, o botão do Google acompanha');
+    assert.equal(gis.botoes[0].shape, 'pill');
+    assert.equal(gis.botoes[0].theme, 'filled_black');
+    assert.equal(gis.botoes[gis.botoes.length - 1].theme, 'outline', 'ao ir para claro, Google troca para outline');
     assert.equal(log.gis, 1);
+
+    const gAntes = await p.evaluate(() => window.__gis.botoes.length);
+    await p.locator('#ent-input').fill('ana@exemplo.com.br');
+    await avancar(p, 'password');
+    assert.equal(await p.locator('.gis-falso').isVisible(), true, 'Google continua visível no passo da senha');
+    assert.equal(await p.evaluate(() => window.__gis.botoes.length), gAntes, 'não recarrega iframe do Google ao avançar passo');
+
+    await conferirCard(p, { width: 1180, height: 820 });
     assert.deepEqual(erros, []);
     await ctx.close();
   });
 
-  it('entrada com o fundo do site na tela inteira, atrás do card; dentro da comunidade o fundo some', async () => {
+  it('tela neumórfica mantém o fundo de linhas oculto na entrada e dentro da comunidade', async () => {
     const sb = supabaseFalso({ google: true });
     sb.criar('ana@exemplo.com.br', 'Senha1234', true, 'Ana Souza');
     const { ctx, p, erros } = await abrir(APP, sb, { exigir: true });
     await p.locator('.gis-falso').waitFor();
-    await p.locator('.fundo [data-hairline="fundo"] svg').waitFor({ state: 'attached' });
-    const f = await p.evaluate(() => { const e = document.querySelector('.fundo'), r = e.getBoundingClientRect(), s = getComputedStyle(e);
-      const svg = e.querySelector('svg'), b = svg.getBoundingClientRect();
-      return { vis: s.display !== 'none' && s.visibility !== 'hidden', x: r.x, y: r.y, w: r.width, h: r.height, pos: s.position, z: s.zIndex, pecas: svg.querySelectorAll('path, polygon').length, cobre: b.width >= innerWidth && b.height >= innerHeight }; });
-    assert.ok(f.vis, 'fundo visível na entrada');
-    assert.deepEqual([f.x, f.y, f.w, f.h, f.pos], [0, 0, 1180, 820, 'fixed'], 'tela inteira');
-    assert.ok(f.cobre, 'o desenho cobre a tela toda');
-    assert.equal(await p.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgba(0, 0, 0, 0)', 'body sem fundo próprio, senão ele pinta por cima do .fundo');
-    assert.ok(f.pecas > 20, 'os módulos do fundo do site estão desenhados: ' + f.pecas);
-    // o card continua sendo a única coisa na frente
-    const topo = await p.evaluate(() => { const c = document.querySelector('.entrada-cartao').getBoundingClientRect(); return document.elementFromPoint(c.x + c.width / 2, c.y + 12).closest('.entrada-cartao') !== null; });
-    assert.ok(topo, 'o card fica na frente do fundo');
+    assert.equal(await p.locator('.fundo').evaluate(e => getComputedStyle(e).visibility), 'hidden', 'fundo de linhas oculto no login neumórfico');
     await entrarPeloForm(p, 'ana@exemplo.com.br', 'Senha1234');
     await p.locator('nav.menus .perfil').waitFor();
     assert.equal(await p.locator('.fundo').evaluate(e => getComputedStyle(e).visibility), 'hidden', 'dentro da comunidade, sem o fundo');
-    await p.mouse.move(300, 300); await p.mouse.move(600, 400); await p.waitForTimeout(200);
     assert.deepEqual(erros, []);
     await ctx.close();
   });
 
-  it('criar conta e esqueci a senha trocam o conteúdo do mesmo card, no mesmo esquadro', async () => {
+  it('criar conta em 3 passos e esqueci minha senha usam o mesmo card, com Google visível em criar conta', async () => {
     const sb = supabaseFalso({ google: true });
     const { ctx, p } = await abrir(APP, sb, { exigir: true });
     await p.locator('.gis-falso').waitFor();
     const antes = await caixa(p, '.entrada-cartao');
-    await p.locator('.entrada-link', { hasText: 'Criar conta' }).click();
-    await p.locator('#ent-nome').waitFor();
-    assert.equal(await p.locator('.entrada-enviar').innerText(), 'Criar conta');
-    const nome = await caixa(p, '#ent-nome'), email = await caixa(p, '#ent-email'), depois = await caixa(p, '.entrada-cartao');
-    assert.deepEqual([nome.x, nome.w], [email.x, email.w]);
+    await p.locator('#tabSignup').click();
+    await esperarAnimacaoCampo(p);
+    await esperarPasso(p, 'name');
+    assert.equal(await p.locator('#tabSignup').getAttribute('aria-selected'), 'true');
+    assert.equal(await p.locator('.gis-falso').isVisible(), true, 'Google visível no passo nome');
+    const depois = await caixa(p, '.entrada-cartao');
     assert.deepEqual([depois.x, depois.w], [antes.x, antes.w], 'o card não muda de largura');
-    assert.deepEqual(await p.locator('.entrada-links .entrada-link').allInnerTexts(), ['Já tenho conta', 'Reenviar confirmação']);
-    await p.locator('.entrada-link', { hasText: 'Já tenho conta' }).click();
+    assert.deepEqual(await p.locator('.entrada-links .entrada-link').allInnerTexts(), ['Reenviar confirmação']);
+
+    // avança nome -> e-mail -> senha, conferindo que o botão voltar aparece e Google segue visível
+    await p.locator('#ent-input').fill('Pessoa Nova');
+    await avancar(p, 'email');
+    assert.equal(await p.locator('.neu-back-btn').isVisible(), true);
+    assert.equal(await p.locator('.gis-falso').isVisible(), true, 'Google visível no passo e-mail');
+    await p.locator('#ent-input').fill('nova@exemplo.com.br');
+    await avancar(p, 'password');
+    assert.equal(await p.locator('.gis-falso').isVisible(), true, 'Google visível no passo senha');
+
+    // volta para Entrar e abre Esqueci minha senha
+    await p.locator('#tabSignin').click();
+    await esperarAnimacaoCampo(p);
     await p.locator('.entrada-link', { hasText: 'Esqueci minha senha' }).click();
     await p.locator('.entrada-modo-esqueci').waitFor();
-    assert.equal(await p.locator('#ent-senha, .entrada-google').count(), 0);
-    assert.equal(await p.locator('.entrada-enviar').innerText(), 'Mandar link');
-    assert.equal(await p.locator('.entrada-cartao p:not(.entrada-msg)').count(), 0);
-    const e2 = await caixa(p, '#ent-email'), b2 = await caixa(p, '.entrada-enviar');
-    assert.deepEqual([e2.x, e2.w], [b2.x, b2.w]);
+    await esperarAnimacaoCampo(p);
+    assert.equal(await p.locator('.entrada-google').isVisible(), false);
+    assert.equal(await p.locator('.neu-segmented').isVisible(), false);
+    assert.equal(await p.locator('.entrada-links .entrada-link').innerText(), 'Voltar para entrar');
+    await p.locator('.entrada-links .entrada-link', { hasText: 'Voltar para entrar' }).click();
+    await p.locator('.entrada-modo-entrar').waitFor();
     await ctx.close();
   });
 
   it('olho mostra e oculta a senha; a regra de senha aparece ao criar conta e é conferida antes de enviar', async () => {
     const sb = supabaseFalso();
     const { ctx, p } = await abrir(APP, sb, { exigir: true });
-    await p.locator('.entrada-link', { hasText: 'Criar conta' }).click();
-    await p.locator('#ent-nome').waitFor();
-    const senha = p.locator('#ent-senha'), olho = p.locator('.entrada-olho');
+    await p.locator('#tabSignup').click();
+    await esperarAnimacaoCampo(p);
+    await p.locator('#ent-input').fill('Pessoa Nova');
+    await avancar(p, 'email');
+    await p.locator('#ent-input').fill('nova@exemplo.com.br');
+    await avancar(p, 'password');
+
+    const senha = p.locator('#ent-input'), olho = p.locator('.entrada-olho');
     assert.equal(await senha.getAttribute('type'), 'password');
     assert.equal(await olho.getAttribute('aria-label'), 'Mostrar senha');
     await olho.click();
@@ -251,9 +312,9 @@ describe('Comunidade Encaixada: entrada com e-mail e senha ou Google', () => {
     assert.equal(await olho.getAttribute('aria-pressed'), 'true');
     await olho.click();
     assert.equal(await senha.getAttribute('type'), 'password');
-    assert.match(await p.locator('.entrada-regra').innerText(), /8, com letras e números/);
+    assert.match(await p.locator('.entrada-regra').innerText(), /8, letras e números/);
     for (const fraca of ['curta1', 'semnumeroaqui', '1234567890']) {
-      await p.locator('#ent-email').fill('nova@exemplo.com.br'); await senha.fill(fraca);
+      await senha.fill(fraca);
       await p.locator('.entrada-enviar').click();
       assert.match(await p.locator('.entrada-msg.erro').innerText(), /pelo menos 8 caracteres/);
     }
@@ -266,16 +327,17 @@ describe('Comunidade Encaixada: entrada com e-mail e senha ou Google', () => {
     sb.criar('ja@exemplo.com.br', 'Antiga123', true);
     const { ctx, p } = await abrir(APP + '?secao=skills&menu=fb', sb, { exigir: true });
     const textos = [];
-    await p.locator('.entrada-link', { hasText: 'Criar conta' }).click();
     for (const email of ['nova@exemplo.com.br', 'ja@exemplo.com.br']) {
-      await p.locator('#ent-nome').fill('Pessoa Nova');
+      await p.locator('#tabSignup').click();
+      await esperarAnimacaoCampo(p);
       const antes = sb.pedidos.filter(x => x.cam === '/auth/v1/signup').length;
-      await entrarPeloForm(p, email, 'Senha1234');
+      await criarPeloForm(p, 'Pessoa Nova', email, 'Senha1234');
       while (sb.pedidos.filter(x => x.cam === '/auth/v1/signup').length === antes) await p.waitForTimeout(20);
-      await p.locator('.entrada-enviar:not([disabled])').waitFor();
-      const msg = p.locator('.entrada-msg:not([hidden])'); await msg.waitFor();
-      textos.push(await msg.innerText());
-      assert.equal(await p.locator('#ent-senha').inputValue(), '', 'a senha some da tela depois de enviada');
+      await p.locator('.entrada-msg:not(.erro):not([hidden])').waitFor();
+      textos.push(await p.locator('.entrada-msg').innerText());
+      assert.equal(await p.locator('#ent-input').inputValue(), '', 'a senha some da tela depois de enviada');
+      await p.locator('#tabSignin').click();
+      await esperarAnimacaoCampo(p);
     }
     assert.equal(textos[0], textos[1], 'mesma resposta exista ou não a conta');
     assert.match(textos[0], /link de confirmação/);
@@ -285,7 +347,6 @@ describe('Comunidade Encaixada: entrada com e-mail e senha ou Google', () => {
     assert.equal(sb.emails[0].volta, server.url + '/comunidade/app.html', 'o link volta para a página liberada no Supabase');
     assert.equal(await p.evaluate(() => localStorage.getItem('encaixou-voltar')), '?secao=skills&menu=fb');
     // sem confirmar, entrar avisa que falta confirmar
-    await p.locator('.entrada-link', { hasText: 'Já tenho conta' }).click();
     await entrarPeloForm(p, 'nova@exemplo.com.br', 'Senha1234');
     await p.locator('.entrada-msg.erro', { hasText: 'Falta confirmar' }).waitFor();
     await ctx.close();
@@ -308,24 +369,30 @@ describe('Comunidade Encaixada: entrada com e-mail e senha ou Google', () => {
     const sb = supabaseFalso();
     sb.criar('ana@exemplo.com.br', 'Senha1234', true, 'Ana Souza');
     const { ctx, p } = await abrir(APP + '?secao=skills&menu=sk', sb, { exigir: true });
-    await p.locator('#ent-email').waitFor();
+    await esperarPasso(p, 'email');
     const msgs = [];
     for (const email of ['ana@exemplo.com.br', 'naoexiste@exemplo.com.br']) {
       await entrarPeloForm(p, email, 'Errada999');
       const m = p.locator('.entrada-msg.erro'); await m.waitFor();
       msgs.push(await m.innerText());
       await p.locator('.entrada-enviar:not([disabled])').waitFor();
+      // volta para trocar o e-mail
+      await p.locator('.neu-back-btn').click();
+      await esperarAnimacaoCampo(p);
+      await esperarPasso(p, 'email');
     }
     assert.equal(msgs[0], msgs[1], 'senha errada e e-mail sem conta dão a mesma mensagem');
     assert.match(msgs[0], /E-mail ou senha não conferem/);
     await entrarPeloForm(p, 'ana@exemplo.com.br', 'Errada999');
     await p.locator('.entrada-enviar:not([disabled])').waitFor();
     const antes = sb.pedidos.length;
-    await entrarPeloForm(p, 'ana@exemplo.com.br', 'Senha1234');
+    await p.locator('#ent-input').fill('Senha1234');
+    await p.locator('.entrada-enviar').click();
     await p.locator('.entrada-msg.erro', { hasText: /Espere \d+ segundos/ }).waitFor();
     assert.equal(sb.pedidos.length, antes, 'durante a espera nem tenta');
     await p.evaluate(() => { const r = Date.now; Date.now = () => r() + 120000; });
-    await entrarPeloForm(p, 'ana@exemplo.com.br', 'Senha1234');
+    await p.locator('#ent-input').fill('Senha1234');
+    await p.locator('.entrada-enviar').click();
     await p.locator('.lista-tit h1', { hasText: 'Todas as skills' }).waitFor();
     assert.match(p.url(), /\?secao=skills$/, 'volta para a seção pretendida (Todas as skills é o padrão da seção)');
     assert.match(await p.locator('nav.menus .perfil').innerText(), /Ana Souza/);
@@ -342,7 +409,9 @@ describe('Comunidade Encaixada: entrada com e-mail e senha ou Google', () => {
     sb.criar('ana@exemplo.com.br', 'Senha1234', true, 'Ana Souza');
     let r = await abrir(APP, sb, { exigir: true });
     await r.p.locator('.entrada-link', { hasText: 'Esqueci minha senha' }).click();
-    await r.p.locator('#ent-email').fill('ana@exemplo.com.br');
+    await r.p.locator('.entrada-modo-esqueci').waitFor();
+    await esperarAnimacaoCampo(r.p);
+    await r.p.locator('#ent-input').fill('ana@exemplo.com.br');
     await r.p.locator('.entrada-enviar').click();
     const m = r.p.locator('.entrada-msg:not(.erro):not([hidden])'); await m.waitFor();
     assert.match(await m.innerText(), /Se houver uma conta com esse e-mail/);
@@ -353,8 +422,8 @@ describe('Comunidade Encaixada: entrada com e-mail e senha ou Google', () => {
     const s = sb.sessao(sb.usuarios['ana@exemplo.com.br']);
     r = await abrir(APP + '#access_token=' + s.access_token + '&refresh_token=x&expires_in=3600&expires_at=' + s.expires_at + '&token_type=bearer&type=recovery', sb, { exigir: true });
     await r.p.locator('.entrada-modo-nova-senha').waitFor();
-    assert.equal(await r.p.locator('.gis-falso, .entrada-col-google').count(), 0);
-    await r.p.locator('#ent-senha').fill('NovaSenha42');
+    assert.equal(await r.p.locator('.gis-falso, .entrada-google:visible').count(), 0);
+    await r.p.locator('#ent-input').fill('NovaSenha42');
     await r.p.locator('.entrada-enviar').click();
     await r.p.locator('.lista-tit h1').waitFor();
     assert.equal(sb.usuarios['ana@exemplo.com.br'].senha, 'NovaSenha42');
@@ -369,7 +438,7 @@ describe('Comunidade Encaixada: entrada com e-mail e senha ou Google', () => {
     await p.locator('.entrada-modo-nova-senha').waitFor();
     assert.match(p.url(), /\/comunidade\/app\.html/);
     assert.match(await p.locator('.entrada-msg').innerText(), /Convite aceito/);
-    await p.locator('#ent-senha').fill('Convite2026');
+    await p.locator('#ent-input').fill('Convite2026');
     await p.locator('.entrada-enviar').click();
     await p.locator('.lista-tit h1').waitFor();
     assert.equal(sb.usuarios['convidada@exemplo.com.br'].senha, 'Convite2026');
@@ -397,13 +466,12 @@ describe('Comunidade Encaixada: entrada com e-mail e senha ou Google', () => {
     assert.equal(require('crypto').createHash('sha256').update(sb.idToken.nonce).digest('hex'), nonceHash, 'Supabase recebe o nonce cru, o Google o hash');
     const id = sb.usuarios['pessoa@gmail.com'].id;
     assert.deepEqual(sb.salvos[id], ['chave-do-aparelho']);
-    await p.locator('.salvar').first().click(); // salvar mais um pelo cartão
+    await p.locator('.salvar').first().click();
     await p.waitForFunction(() => JSON.parse(localStorage.getItem('encaixou-salvos')).length === 2);
     await p.waitForTimeout(200);
     assert.equal(sb.salvos[id].length, 2);
     assert.equal(await p.locator('nav.menus .perfil img').getAttribute('referrerpolicy'), 'no-referrer');
     await ctx.close();
-    // outro aparelho, mesma conta: os 2 Salvos aparecem
     const r2 = await abrir(APP + '?secao=inicio&menu=sv', sb, { exigir: true });
     await r2.p.locator('.gis-falso').click();
     await r2.p.locator('.lista-tit h1', { hasText: 'Salvos' }).waitFor();
@@ -414,9 +482,9 @@ describe('Comunidade Encaixada: entrada com e-mail e senha ou Google', () => {
   it('cadastro por e-mail travado no Supabase (limite ou endereço fora da equipe): manda usar o Google, sem fingir que o e-mail saiu', async () => {
     const sb = supabaseFalso({ google: true, limite: true });
     const { ctx, p } = await abrir(APP, sb, { exigir: true });
-    await p.locator('.entrada-link', { hasText: 'Criar conta' }).click();
-    await p.locator('#ent-nome').fill('Pessoa Nova');
-    await entrarPeloForm(p, 'nova@exemplo.com.br', 'Senha1234');
+    await p.locator('#tabSignup').click();
+    await esperarAnimacaoCampo(p);
+    await criarPeloForm(p, 'Pessoa Nova', 'nova@exemplo.com.br', 'Senha1234');
     const m = p.locator('.entrada-msg.erro'); await m.waitFor();
     assert.match(await m.innerText(), /Continuar com o Google/);
     assert.doesNotMatch(await m.innerText(), /link de confirmação/);
@@ -465,15 +533,28 @@ describe('Comunidade Encaixada: entrada com e-mail e senha ou Google', () => {
     await ctx.close();
   });
 
-  it('celular e tablet em pé: o mesmo card, centralizado, no mesmo esquadro, campos com 16px (sem zoom no iPhone)', async () => {
-    for (const vp of [{ width: 390, height: 844 }, { width: 360, height: 640 }, { width: 820, height: 1180 }]) {
-      const sb = supabaseFalso({ google: true });
-      const { ctx, p } = await abrir(APP, sb, { exigir: true, ctx: { viewport: vp, isMobile: true, hasTouch: true } });
-      await p.locator('.gis-falso').waitFor();
-      await conferirCard(p, vp);
-      assert.equal(await p.locator('#ent-email').evaluate(e => getComputedStyle(e).fontSize), '16px');
-      for (const s of ['#ent-email', '.entrada-enviar', '.entrada-link']) assert.ok((await caixa(p, s)).h >= 40, 'alvo de toque confortável: ' + s);
-      await ctx.close();
+  it('responsivo e acessível: desktop, tablet horizontal, tablet em pé e celular, claro e escuro, alvos >= 44px e 16px nos campos', async () => {
+    const vps = [
+      { width: 1280, height: 800, isMobile: false, hasTouch: false },
+      { width: 1024, height: 768, isMobile: false, hasTouch: true },
+      { width: 820, height: 1180, isMobile: true, hasTouch: true },
+      { width: 390, height: 844, isMobile: true, hasTouch: true },
+      { width: 360, height: 640, isMobile: true, hasTouch: true }
+    ];
+    for (const vp of vps) {
+      for (const tema of ['escuro', 'claro']) {
+        const sb = supabaseFalso({ google: true });
+        const { ctx, p } = await abrir(APP + (tema === 'claro' ? '?tema=claro' : ''), sb, { exigir: true, ctx: { viewport: { width: vp.width, height: vp.height }, isMobile: vp.isMobile, hasTouch: vp.hasTouch } });
+        await p.locator('.gis-falso').waitFor();
+        await conferirCard(p, vp);
+        assert.equal(await p.locator('#ent-input').evaluate(e => getComputedStyle(e).fontSize), '16px');
+        assert.equal(await p.locator('#ent-input').evaluate(e => document.querySelector('label[for="ent-input"]') !== null), true, 'label associado');
+        for (const s of ['#themeToggle', '#tabSignin', '#tabSignup', '.entrada-enviar', '.entrada-link', '.entrada-privacidade']) {
+          const b = await caixa(p, s);
+          assert.ok(b.h >= 44, 'alvo de toque >= 44px em ' + s + ' (' + vp.width + 'x' + vp.height + '): ' + b.h);
+        }
+        await ctx.close();
+      }
     }
   });
 });

@@ -406,48 +406,617 @@ html.com-zoom { overflow: hidden; }
 .entrar-b { min-height: 40px; }
 .perfil-apagar { padding: 0; border: 0; background: transparent; color: var(--app-suave); font: inherit; font-size: var(--text-xs); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .conta-recado { margin: 0 0 var(--space-sm); padding: 10px 14px; border: var(--rule-hair) solid var(--app-sel-borda); border-radius: var(--radius-control); font-size: var(--text-sm); }
-/* entrada em card único e centralizado (pedido do Caio, 17/12/2026): uma coluna, uma largura, um esquadro */
-.entrada { min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; padding: var(--space-lg) 16px; }
-.entrada-cartao { width: 100%; min-width: 0; max-width: 25rem; display: flex; flex-direction: column; gap: 20px; padding: 36px 32px 24px; border: var(--rule-hair) solid var(--app-linha); border-radius: var(--radius-card); background: var(--app-card); }
-/* o losango do logo E atrás do card de login: um brilho largo e o contorno nítido por cima, os dois bem apagados */
-.entrada { position: relative; isolation: isolate; }
-.entrada::before, .entrada::after { content: ""; position: absolute; left: 50%; top: 50%; z-index: -1; width: min(130vw, 46rem); aspect-ratio: 1; transform: translate(-50%, -50%); background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'><defs><linearGradient id='f' x1='0' y1='1' x2='1' y2='0'><stop offset='0' stop-color='%2322D3EE'/><stop offset='.35' stop-color='%232563EB'/><stop offset='.7' stop-color='%237C3AED'/><stop offset='1' stop-color='%2322D3EE'/></linearGradient></defs><rect x='44' y='44' width='112' height='112' rx='26' fill='none' stroke='url(%23f)' stroke-width='14' transform='rotate(45 100 100)'/></svg>") center / contain no-repeat; pointer-events: none; }
-.entrada::before { filter: blur(30px); opacity: 0.5; }
-.entrada::after { opacity: 0.2; }
-.entrada-cartao { border-color: transparent; background: linear-gradient(var(--app-card), var(--app-card)) padding-box, var(--grad-fita) border-box; box-shadow: var(--brilho-neon), 0 24px 60px rgb(0 0 0 / 0.45); }
-.entrada-logo { display: block; width: min(100%, 15rem); height: auto; margin: -10px auto -6px; }
-.entrada-cartao .entrada-nome { margin: 0 0 4px; font-size: 1.875rem; line-height: 1.1; text-align: center; }
-.entrada-corpo, .entrada-form { display: flex; flex-direction: column; gap: 14px; }
-.entrada-corpo { gap: 16px; }
-.entrada-cartao .campo input { border-radius: 4px; } /* mesmo canto do botão do Google, que vem pronto com 4px */
-.campo label { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-.entrada-regra { font-size: var(--text-xs); color: var(--app-suave); }
-.entrada-enviar, .entrada-google { width: 100%; }
-.entrada-enviar { min-height: 44px; margin-top: 6px; border-radius: 4px; font-size: var(--text-md); }
-.entrada-enviar:disabled { opacity: .6; cursor: progress; }
-.entrada-ou { display: flex; align-items: center; gap: 12px; color: var(--app-suave); font-size: var(--text-xs); }
-.entrada-ou::before, .entrada-ou::after { content: ''; flex: 1; height: 1px; background: var(--app-linha); }
-/* bloco simples: o Google desenha o iframe 20px mais largo com margem de -10px de cada lado, e o botão visível cai no esquadro */
-.entrada-google { min-height: 44px; display: block; min-width: 0; text-align: center; }
-.entrada-google .entrada-espera { display: block; line-height: 44px; }
-.entrada-espera { font-size: var(--text-sm); color: var(--app-suave); text-align: center; }
-.entrada-links { display: flex; justify-content: space-between; gap: 8px; }
-.entrada-link { min-height: 40px; padding: 0; border: 0; background: transparent; color: var(--app-suave-2); font: inherit; font-size: var(--text-sm); cursor: pointer; text-decoration: underline; text-decoration-color: var(--app-linha); text-underline-offset: 4px; }
-.entrada-link:hover { color: var(--app-texto); }
-.entrada-sem-conta { align-self: center; }
-.entrada-privacidade { align-self: center; padding: 4px 8px; font-size: var(--text-xs); color: var(--app-suave); }
-.entrada-link:focus-visible, .entrada-privacidade:focus-visible, .entrada-enviar:focus-visible { outline: 2px solid var(--app-sel-borda); outline-offset: 2px; }
-@media (max-width: 30rem) {
-  .entrada-cartao { padding: 28px 20px 20px; }
+/* ===== Comunidade Encaixada: tela de login neumórfica azul e branca (21/12/2026) ===== */
+.fundo { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; visibility: hidden; }
+.app-entrada {
+  --neu-bg: #0B1730;
+  --neu-surface: #12244A;
+  --neu-surface-knob: #1B3160;
+  --neu-text-primary: #EDF3FF;
+  --neu-text-secondary: #A9BEE4;
+  --neu-text-muted: #93ABDA;
+  --neu-coral: #FF5A32;
+  --neu-coral-text: #FF8A6B;
+  --neu-coral-error: #FF8A6B;
+  --neu-status: #7FD4F0;
+  --neu-dot-inactive: #2C4474;
+  --neu-shadow-dark: #050C1C;
+  --neu-shadow-dark-soft: rgba(3, 8, 20, 0.8);
+  --neu-shadow-light: #24406F;
+  --neu-shadow-light-soft: rgba(70, 120, 210, 0.4);
+  --neu-crater-dark: #081426;
+  --neu-crater-light: #1E3866;
+  --neu-divider: rgba(169, 190, 228, 0.24);
+  --neu-focus-ring: 0 0 0 3px rgba(255, 90, 50, 0.45);
+  --neu-card-shadow: 8px 10px 20px var(--neu-shadow-dark), -8px -8px 18px var(--neu-shadow-light);
+  --neu-raised-shadow: 5px 6px 12px var(--neu-shadow-dark-soft), -5px -5px 10px var(--neu-shadow-light-soft);
+  --neu-raised-pressed-shadow: 2px 2px 5px var(--neu-shadow-dark-soft), -2px -2px 5px var(--neu-shadow-light-soft);
+  --neu-inset-shadow: inset 4px 5px 10px var(--neu-shadow-dark-soft), inset -4px -5px 10px var(--neu-shadow-light-soft);
+  --neu-inset-deep-shadow: inset 6px 7px 14px var(--neu-shadow-dark-soft), inset -6px -7px 14px var(--neu-shadow-light-soft);
+  --neu-ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+  --neu-ease-press-release: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --neu-theme-transition: background-color 600ms ease-in-out, color 600ms ease-in-out;
+
+  width: 100%;
+  min-height: 100dvh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: var(--neu-bg);
+  color: var(--neu-text-primary);
+  overflow-x: clip;
+  transition: var(--neu-theme-transition);
+}
+:root[data-tema="claro"] .app-entrada {
+  --neu-bg: #D9E6F8;
+  --neu-surface: #DEEAFB;
+  --neu-surface-knob: #F4F8FF;
+  --neu-text-primary: #0E1E3E;
+  --neu-text-secondary: #334C7C;
+  --neu-text-muted: #435B8A;
+  --neu-coral-text: #B32F15;
+  --neu-coral-error: #B32F15;
+  --neu-status: #1248A8;
+  --neu-dot-inactive: #AEC4E6;
+  --neu-shadow-dark: #A9C0E4;
+  --neu-shadow-dark-soft: rgba(70, 110, 180, 0.45);
+  --neu-shadow-light: #F2F7FF;
+  --neu-shadow-light-soft: rgba(255, 255, 255, 0.95);
+  --neu-crater-dark: #A9C0E4;
+  --neu-crater-light: #EFF5FF;
+  --neu-divider: rgba(14, 30, 62, 0.14);
+  --neu-focus-ring: 0 0 0 3px rgba(32, 96, 224, 0.35);
+}
+html:has(.app-entrada) { background-color: #0B1730; }
+:root[data-tema="claro"]:has(.app-entrada) { background-color: #D9E6F8; }
+html:has(.app-entrada) body { background: transparent; }
+html:has(.app-entrada) .fundo { visibility: hidden; }
+
+.app-entrada .entrada {
+  width: 100%;
+  max-width: 430px;
+  min-height: 100dvh;
+  padding: 24px 20px 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+.app-entrada button {
+  font-family: inherit;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  color: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+.app-entrada button:focus-visible,
+.app-entrada a:focus-visible {
+  outline: 2px solid var(--neu-coral);
+  outline-offset: 3px;
+}
+.app-entrada .neu-reveal {
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 450ms var(--neu-ease-out-quint), transform 450ms var(--neu-ease-out-quint);
+}
+.app-entrada .neu-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.neu-theme-row {
+  width: 100%;
+  display: flex;
+  justify-content: flex-end;
+}
+.neu-theme-toggle {
+  position: relative;
+  width: 88px;
+  height: 44px;
+  border-radius: 22px;
+  background-color: var(--neu-bg);
+  box-shadow: var(--neu-inset-shadow);
+  transition: var(--neu-theme-transition), box-shadow 600ms ease-in-out;
+  flex-shrink: 0;
+}
+.neu-theme-knob {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background-color: var(--neu-surface-knob);
+  box-shadow: var(--neu-raised-shadow);
+  display: grid;
+  place-items: center;
+  transition: transform 380ms var(--neu-ease-out-quint), background-color 600ms ease-in-out, box-shadow 600ms ease-in-out;
+}
+.neu-theme-toggle.is-dark .neu-theme-knob { transform: translateX(44px); }
+.neu-theme-icon {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  transition: transform 380ms var(--neu-ease-out-quint), opacity 140ms ease-in-out;
+}
+.neu-icon-sun { color: var(--neu-coral); opacity: 1; transform: rotate(0deg); }
+.neu-icon-moon { color: var(--neu-text-secondary); opacity: 0; transform: rotate(-180deg); }
+:root[data-tema="escuro"] .neu-icon-sun { opacity: 0; transform: rotate(180deg); }
+:root[data-tema="escuro"] .neu-icon-moon { opacity: 1; transform: rotate(0deg); }
+
+.app-entrada .entrada-cartao {
+  width: 100%;
+  min-width: 0;
+  background-color: var(--neu-surface);
+  border-radius: 44px;
+  box-shadow: var(--neu-card-shadow);
+  padding: 28px 26px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: var(--neu-theme-transition), box-shadow 600ms ease-in-out;
+}
+
+.neu-segmented {
+  position: relative;
+  width: 100%;
+  max-width: 300px;
+  height: 48px;
+  border-radius: 24px;
+  background-color: var(--neu-surface);
+  box-shadow: var(--neu-inset-shadow);
+  display: flex;
+  transition: var(--neu-theme-transition), box-shadow 600ms ease-in-out;
+}
+.neu-segmented-thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: calc(50% - 6px);
+  height: 42px;
+  border-radius: 21px;
+  background-color: var(--neu-surface-knob);
+  box-shadow: var(--neu-raised-shadow);
+  pointer-events: none;
+  transition: transform 420ms var(--neu-ease-out-quint), background-color 600ms ease-in-out, box-shadow 600ms ease-in-out;
+}
+.neu-segmented.is-signup .neu-segmented-thumb { transform: translateX(calc(100% + 6px)); }
+.neu-segmented-btn {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-height: 44px;
+  border-radius: 21px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--neu-text-muted);
+  transition: color 250ms ease-in-out;
+}
+.neu-segmented-btn.is-active {
+  font-weight: 700;
+  color: var(--neu-text-primary);
+}
+
+.neu-crater-wrap {
+  position: relative;
+  width: 156px;
+  height: 156px;
+  margin: 24px 0 20px;
+  flex-shrink: 0;
+}
+.neu-crater {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 62% 68%, var(--neu-crater-light) 0%, var(--neu-surface) 52%, var(--neu-crater-dark) 100%);
+  box-shadow: inset 7px 9px 16px var(--neu-shadow-dark-soft), inset -7px -9px 16px var(--neu-shadow-light-soft);
+  transition: var(--neu-theme-transition), box-shadow 600ms ease-in-out;
+}
+.neu-crater-disc {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 102px;
+  height: 102px;
+  border-radius: 50%;
+  background-color: var(--neu-surface-knob);
+  box-shadow: 6px 8px 16px var(--neu-shadow-dark-soft), -6px -6px 14px var(--neu-shadow-light-soft);
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  transition: transform 260ms ease-out, background-color 600ms ease-in-out, box-shadow 600ms ease-in-out;
+}
+.neu-crater-disc.is-pulse { transform: translate(-50%, -50%) scale(1.04); transition-duration: 180ms; }
+.neu-logo {
+  width: 64px;
+  height: 64px;
+  max-width: none;
+  object-fit: contain;
+  transition: opacity 250ms ease-out, transform 250ms ease-out;
+}
+.neu-logo.is-hidden { opacity: 0; transform: scale(0.82); }
+.neu-check-icon {
+  position: absolute;
+  width: 46px;
+  height: 46px;
+  color: var(--neu-text-primary);
+  pointer-events: none;
+}
+.neu-check-path {
+  stroke-dasharray: 60;
+  stroke-dashoffset: 60;
+  transition: stroke-dashoffset 450ms ease-out;
+}
+.neu-check-path.is-drawn { stroke-dashoffset: 0; }
+.neu-progress-arc {
+  position: absolute;
+  inset: -3px;
+  width: calc(100% + 6px);
+  height: calc(100% + 6px);
+  transform: rotate(-90deg);
+  pointer-events: none;
+  transition: opacity 250ms ease-in-out;
+}
+.neu-progress-arc circle {
+  fill: none;
+  stroke: var(--neu-coral);
+  stroke-width: 3;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 600ms ease-in-out, transform 600ms ease-in-out;
+  transform-origin: center;
+}
+
+.neu-title-block {
+  text-align: center;
+  transition: opacity 200ms ease-in-out, transform 200ms ease-in-out;
+}
+.neu-title-block.is-swapping { opacity: 0; transform: translateY(6px); }
+.app-entrada .entrada-nome {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 26px;
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  max-width: none;
+  color: var(--neu-text-primary);
+  transition: var(--neu-theme-transition);
+}
+.app-entrada .entrada-nome .sinal {
+  font-size: inherit;
+  letter-spacing: inherit;
+  color: var(--neu-coral-text);
+}
+.neu-subtitle {
+  margin: 6px 0 0;
+  font-size: 15px;
+  line-height: 1.35;
+  font-weight: 400;
+  color: var(--neu-text-secondary);
+  transition: var(--neu-theme-transition);
+}
+
+.neu-corpo {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 20px;
+}
+.neu-form {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.neu-field-zone { width: 100%; }
+.neu-field-wrap {
+  transition: opacity 220ms ease-in, transform 220ms ease-in;
+}
+.neu-field-wrap.is-exiting { opacity: 0; transform: translateX(-24px); }
+.neu-field-wrap.is-entering { opacity: 0; transform: translateX(24px); transition: none; }
+.neu-field-wrap.is-entered {
+  opacity: 1;
+  transform: translateX(0);
+  transition: opacity 320ms var(--neu-ease-out-quint), transform 320ms var(--neu-ease-out-quint);
+}
+.neu-field {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  border-radius: 32px;
+  background-color: var(--neu-surface);
+  box-shadow: var(--neu-inset-shadow);
+  padding: 6px 20px;
+  transition: var(--neu-theme-transition), box-shadow 250ms ease-out;
+}
+.neu-field:focus-within {
+  box-shadow: var(--neu-inset-deep-shadow), var(--neu-focus-ring);
+}
+.neu-field.is-shaking { animation: neuShake 300ms ease-in-out; }
+@keyframes neuShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  55% { transform: translateX(6px); }
+  80% { transform: translateX(-3px); }
+}
+.neu-field-icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  color: var(--neu-text-secondary);
+  transition: color 600ms ease-in-out;
+}
+.neu-field-icon svg { width: 100%; height: 100%; display: block; }
+.neu-field-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+}
+.neu-field-label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 8px;
+  font-size: 12px;
+  line-height: 1.25;
+  font-weight: 500;
+  color: var(--neu-text-muted);
+  transition: var(--neu-theme-transition);
+}
+.app-entrada .entrada-regra {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--neu-text-muted);
+}
+.neu-field-input {
+  width: 100%;
+  min-height: 28px;
+  border: 0;
+  background: transparent;
+  outline: none;
+  padding: 0;
+  font-size: 16px;
+  font-family: inherit;
+  font-weight: 400;
+  color: var(--neu-text-primary);
+  caret-color: var(--neu-coral);
+  transition: color 600ms ease-in-out;
+}
+.neu-field-input::placeholder { color: var(--neu-text-muted); opacity: 0.75; }
+.app-entrada .entrada-olho {
+  position: static;
+  transform: none;
+  width: 44px;
+  height: 44px;
+  margin-right: -12px;
+  display: grid;
+  place-items: center;
+  color: var(--neu-text-muted);
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.app-entrada .entrada-olho:hover { color: var(--neu-text-primary); }
+.app-entrada .entrada-olho svg { width: 20px; height: 20px; }
+.app-entrada .entrada-olho[hidden] { display: none; }
+
+.app-entrada .entrada-msg {
+  min-height: 20px;
+  margin: 10px 6px 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  font-size: 13px;
+  line-height: 1.4;
+  font-weight: 500;
+  text-align: center;
+  color: var(--neu-status);
+}
+.app-entrada .entrada-msg.erro { color: var(--neu-coral-error); }
+.app-entrada .entrada-msg[hidden] { display: block; visibility: hidden; }
+
+.neu-step-bar {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+.neu-dots {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 7px;
+}
+.neu-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background-color: var(--neu-dot-inactive);
+  transition: width 350ms ease-in-out, background-color 350ms ease-in-out;
+}
+.neu-dot.is-bar { width: 24px; background-color: var(--neu-coral); }
+.neu-dot.is-done { background-color: var(--neu-coral); }
+
+.neu-back-btn {
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 22px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--neu-text-secondary);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color 200ms ease-in-out;
+}
+.neu-back-btn:hover { color: var(--neu-text-primary); }
+.neu-back-btn[hidden] { display: none; }
+
+.neu-advance-zone {
+  position: relative;
+  margin-top: 14px;
+  width: 84px;
+  height: 84px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.app-entrada .entrada-enviar {
+  width: 72px;
+  height: 72px;
+  min-height: 72px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 50%;
+  background-color: var(--neu-surface-knob);
+  box-shadow: var(--neu-raised-shadow);
+  display: grid;
+  place-items: center;
+  color: var(--neu-text-primary);
+  transition: transform 220ms var(--neu-ease-press-release), box-shadow 220ms ease-out, background-color 600ms ease-in-out, color 600ms ease-in-out, opacity 300ms ease-in-out;
+}
+.app-entrada .entrada-enviar:hover:not(:disabled) {
+  background-color: var(--neu-surface-knob);
+  color: var(--neu-coral-text);
+}
+.app-entrada .entrada-enviar:active:not(:disabled) {
+  transform: scale(0.97);
+  box-shadow: var(--neu-raised-pressed-shadow);
+  transition-duration: 140ms;
+  transition-timing-function: ease-out;
+}
+.app-entrada .entrada-enviar.is-done { opacity: 0.45; cursor: default; }
+.neu-advance-arrow {
+  width: 24px;
+  height: 24px;
+  transition: opacity 180ms ease-out;
+}
+.app-entrada .entrada-enviar.is-loading .neu-advance-arrow,
+.app-entrada .entrada-enviar.is-done .neu-advance-arrow { opacity: 0; }
+.neu-spinner {
+  position: absolute;
+  inset: 0;
+  width: 84px;
+  height: 84px;
+  opacity: 0;
+  pointer-events: none;
+}
+.neu-spinner circle {
+  fill: none;
+  stroke: var(--neu-coral);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 70 190;
+}
+.app-entrada .entrada-enviar.is-loading + .neu-spinner {
+  opacity: 1;
+  animation: neuSpin 900ms linear infinite;
+}
+@keyframes neuSpin { to { transform: rotate(360deg); } }
+
+.app-entrada .entrada-ou {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 18px 0 12px;
+  color: var(--neu-text-muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+.app-entrada .entrada-ou::before,
+.app-entrada .entrada-ou::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background-color: var(--neu-divider);
+}
+.app-entrada .entrada-google {
+  width: 100%;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  text-align: center;
+}
+.app-entrada .entrada-espera {
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--neu-text-secondary);
+  text-align: center;
 }
 /* o botão do Google vem num iframe claro: sem isto o navegador pinta um retângulo branco em volta dele no tema escuro */
-.entrada-google, .entrada-google iframe { color-scheme: light !important; } /* a folha do Google (gsi/style) troca isso se não for !important */
-/* fundo do site atrás da entrada (pedido do Caio, 17/12/2026): os mesmos módulos de linhas finas do início, só na tela de entrada */
-.fundo { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; visibility: hidden; --hairline-plate: var(--color-paper); --hairline-mid: var(--fundo-traco); --hairline-edge: var(--fundo-quina); --hairline-lo: var(--fundo-traco); --hairline-hi: var(--fundo-claro); }
-.fundo > [data-hairline] { position: absolute; left: 50%; top: 50%; width: max(100%, 125vh); aspect-ratio: 5 / 4; transform: translate(-50%, -50%); }
-html:has(.app-entrada) .fundo { visibility: visible; } /* escondido com visibility, não display: o fundo segue o cursor e precisa ter tamanho */
-html:has(.app-entrada) { background: var(--color-paper); }
-html:has(.app-entrada) body { background: transparent; } /* com fundo no body ele pintaria por cima do .fundo (z-index -1) */
-.app-entrada { background: transparent; }
-:root[data-tema="claro"] .fundo { --hairline-plate: var(--app-bg); --hairline-mid: color-mix(in oklab, var(--app-linha) 70%, var(--app-bg)); --hairline-edge: var(--app-linha); --hairline-lo: color-mix(in oklab, var(--app-linha) 70%, var(--app-bg)); --hairline-hi: var(--color-sinal); }
-:root[data-tema="claro"]:has(.app-entrada) { background: var(--app-bg); }
+.entrada-google, .entrada-google iframe { color-scheme: light !important; }
+
+.app-entrada .entrada-links {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0 16px;
+  margin-top: 12px;
+}
+.app-entrada .entrada-link,
+.app-entrada .entrada-privacidade {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--neu-text-secondary);
+  text-decoration: underline;
+  text-decoration-color: var(--neu-divider);
+  text-underline-offset: 4px;
+  border-radius: 10px;
+  transition: color 200ms ease-in-out;
+}
+.app-entrada .entrada-link:hover,
+.app-entrada .entrada-privacidade:hover { color: var(--neu-text-primary); }
+.app-entrada .entrada-privacidade { font-weight: 400; color: var(--neu-text-muted); }
+
+@media (max-width: 390px) {
+  .app-entrada .entrada { padding: 16px 14px 20px; }
+  .app-entrada .entrada-cartao { padding: 24px 18px 20px; border-radius: 36px; }
+  .app-entrada .entrada-nome { font-size: 24px; }
+  .neu-crater-wrap { margin: 18px 0 16px; }
+}
+@media (max-height: 720px) {
+  .app-entrada .entrada { padding-block: 14px; gap: 10px; }
+  .app-entrada .entrada-cartao { padding: 20px 22px 18px; }
+  .neu-crater-wrap { width: 136px; height: 136px; margin: 16px 0 14px; }
+  .neu-crater-disc { width: 92px; height: 92px; }
+  .neu-logo { width: 56px; height: 56px; }
+  .neu-corpo { margin-top: 14px; }
+  .neu-advance-zone { margin-top: 10px; width: 76px; height: 76px; }
+  .app-entrada .entrada-enviar { width: 64px; height: 64px; min-height: 64px; }
+  .neu-spinner { width: 76px; height: 76px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-entrada *,
+  .app-entrada *::before,
+  .app-entrada *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 120ms !important;
+  }
+  .app-entrada .neu-reveal { transform: none; }
+  .neu-field-wrap.is-exiting,
+  .neu-field-wrap.is-entering { transform: none; }
+  .app-entrada .entrada-enviar.is-loading + .neu-spinner { animation: none; }
+}
