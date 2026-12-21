@@ -1048,6 +1048,14 @@
     }
     return sv;
   }
+  function iconeGoogle() {
+    var sv = svgEl('svg', { viewBox: '0 0 24 24', 'class': 'neu-google-icon', 'aria-hidden': 'true' });
+    svgEl('path', { fill: '#4285F4', d: 'M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z' }, sv);
+    svgEl('path', { fill: '#34A853', d: 'M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z' }, sv);
+    svgEl('path', { fill: '#FBBC05', d: 'M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z' }, sv);
+    svgEl('path', { fill: '#EA4335', d: 'M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z' }, sv);
+    return sv;
+  }
   function gravarTemaNoEndereco() {
     try {
       var u = new URLSearchParams(location.search);
@@ -1176,8 +1184,16 @@
     titleBlock.appendChild(subtitle);
     cartao.appendChild(titleBlock);
 
-    // corpo: formulário (um campo por vez) + Google sempre visível + links
+    // corpo: Google como opção principal -> divisor "ou com e-mail" -> campo em passos -> links
     var corpo = el('div', 'entrada-corpo neu-corpo');
+
+    var alvoGoogle = el('div', 'entrada-google');
+    corpo.appendChild(alvoGoogle);
+
+    var googleWrap = el('div', 'entrada-ou');
+    googleWrap.appendChild(el('span', '', 'ou com e-mail'));
+    corpo.appendChild(googleWrap);
+
     var form = el('form', 'entrada-form neu-form');
     form.noValidate = true;
 
@@ -1239,13 +1255,6 @@
     advanceZone.appendChild(spinnerSvg);
     form.appendChild(advanceZone);
     corpo.appendChild(form);
-
-    // botão Continuar com o Google fora do campo animado: visível e clicável em qualquer passo
-    var googleWrap = el('div', 'entrada-ou');
-    googleWrap.appendChild(el('span', '', 'ou'));
-    corpo.appendChild(googleWrap);
-    var alvoGoogle = el('div', 'entrada-google');
-    corpo.appendChild(alvoGoogle);
 
     var links = el('div', 'entrada-links');
     corpo.appendChild(links);
@@ -1520,10 +1529,6 @@
       themeBtn.classList.toggle('is-dark', estado.tema === 'escuro');
       themeBtn.setAttribute('aria-pressed', String(estado.tema === 'escuro'));
       gravarTemaNoEndereco();
-      if (AUTH.googleLigado === true && !alvoGoogle.hidden && window.google && google.accounts && google.accounts.id) {
-        alvoGoogle.textContent = '';
-        botaoGoogle(alvoGoogle, dizer, aoEntrarGoogle);
-      }
     });
     tabEntrar.addEventListener('click', function () { mudarModo('entrar', true); });
     tabCriar.addEventListener('click', function () { mudarModo('criar', true); });
@@ -1640,7 +1645,8 @@
   function larguraGoogle(alvo) { return Math.max(200, Math.min(400, Math.round(alvo.getBoundingClientRect().width) || 320)); }
   function botaoGoogle(alvo, dizer, aoEntrar) {
     alvo.textContent = '';
-    alvo.appendChild(el('span', 'entrada-espera', 'Carregando…'));
+    var espera = el('span', 'entrada-espera', 'Carregando…');
+    alvo.appendChild(espera);
     var ligado = AUTH.googleLigado === null ? CONTA.googleLigado().then(function (v) { AUTH.googleLigado = v; return v; }) : Promise.resolve(AUTH.googleLigado);
     ligado.then(function (sim) {
       if (!alvo.isConnected) return;
@@ -1650,6 +1656,25 @@
         var nonce = v[1];
         if (!alvo.isConnected) return;
         alvo.textContent = '';
+        var shell = el('div', 'neu-google-shell');
+        var pill = el('div', 'neu-google-pill');
+        pill.setAttribute('aria-hidden', 'true');
+        pill.appendChild(iconeGoogle());
+        pill.appendChild(el('span', 'neu-google-label', 'Continuar com o Google'));
+        shell.appendChild(pill);
+
+        var gisMount = el('div', 'neu-google-gis');
+        gisMount.setAttribute('aria-label', 'Continuar com o Google');
+        shell.appendChild(gisMount);
+        alvo.appendChild(shell);
+
+        shell.addEventListener('pointerdown', function () {
+          shell.classList.add('is-pressed');
+          var soltar = function () { shell.classList.remove('is-pressed'); };
+          window.addEventListener('pointerup', soltar, { once: true });
+          window.addEventListener('pointercancel', soltar, { once: true });
+        });
+
         google.accounts.id.initialize({
           client_id: CONTA.googleClientId, nonce: nonce.hash, ux_mode: 'popup', auto_select: false, cancel_on_tap_outside: true, context: 'signin', itp_support: true, use_fedcm_for_prompt: true,
           callback: function (resp) {
@@ -1665,7 +1690,7 @@
             });
           }
         });
-        google.accounts.id.renderButton(alvo, {
+        google.accounts.id.renderButton(gisMount, {
           type: 'standard',
           theme: estado.tema === 'claro' ? 'outline' : 'filled_black',
           size: 'large',
@@ -1673,7 +1698,7 @@
           shape: 'pill',
           logo_alignment: 'center',
           locale: 'pt-BR',
-          width: larguraGoogle(alvo)
+          width: larguraGoogle(shell)
         });
       });
     }).catch(function () {

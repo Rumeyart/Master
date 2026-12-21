@@ -164,16 +164,19 @@ describe('Comunidade Encaixada: entrada com e-mail e senha ou Google', () => {
     const card = await caixa(p, '.entrada-cartao');
     assert.ok(Math.abs(card.x + card.w / 2 - vp.width / 2) <= 2, 'card centralizado na horizontal');
     assert.ok(card.x >= 0 && card.x + card.w <= vp.width, 'card inteiro na tela: ' + JSON.stringify(card));
+    const sub = await caixa(p, '#entrada-sub');
+    const google = await caixa(p, '.neu-google-shell');
+    const ou = await caixa(p, '.entrada-ou');
     const campo = await caixa(p, '.neu-field');
-    const g = await caixa(p, '.gis-falso');
     const adv = await caixa(p, '.entrada-enviar');
+    assert.ok(google.x >= card.x + 12 && google.x + google.w <= card.x + card.w - 12, 'pílula Google dentro do card');
     assert.ok(campo.x >= card.x + 12 && campo.x + campo.w <= card.x + card.w - 12, 'campo dentro do card');
-    assert.ok(g.x >= card.x + 8 && g.x + g.w <= card.x + card.w - 8, 'botão Google dentro do card');
-    assert.ok(campo.y < adv.y && adv.y < g.y, 'ordem: campo, botão circular, Google');
+    assert.ok(google.h >= 44, 'pílula Google com alvo >= 44px');
+    assert.ok(sub.y < google.y && google.y < ou.y && ou.y < campo.y && campo.y < adv.y, 'ordem: subtítulo, Google, ou com e-mail, campo, botão circular');
     assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'sem rolagem lateral');
   }
 
-  it('login neumórfico obrigatório: logo oficial, sem manchete do protótipo, claro e escuro, Google visível em todo passo', async () => {
+  it('login neumórfico obrigatório: Google em cavidade como opção principal, logo oficial, sem manchete, claro e escuro', async () => {
     const sb = supabaseFalso({ google: true });
     const { ctx, p, erros, log } = await abrir(APP + '?secao=skills&menu=nv', sb, { exigir: true });
     const h1 = p.locator('.entrada-cartao h1'); await h1.waitFor();
@@ -190,9 +193,10 @@ describe('Comunidade Encaixada: entrada com e-mail e senha ou Google', () => {
     assert.equal(lBox.w, 64);
     assert.equal(lBox.h, 64);
 
-    // alternância Entrar / Criar conta e 3 indicadores de passo
+    // alternância Entrar / Criar conta, divisor "ou com e-mail", 3 indicadores de passo
     assert.equal(await p.locator('#tabSignin').getAttribute('aria-selected'), 'true');
     assert.equal(await p.locator('#tabSignup').getAttribute('aria-selected'), 'false');
+    assert.equal(await p.locator('.entrada-ou').innerText(), 'ou com e-mail');
     assert.equal(await p.locator('.neu-dot').count(), 3);
     assert.equal(await p.locator('.neu-progress-arc circle').count(), 1);
     assert.equal(await p.locator('.entrada-links .entrada-link').innerText(), 'Esqueci minha senha');
@@ -201,43 +205,58 @@ describe('Comunidade Encaixada: entrada com e-mail e senha ou Google', () => {
     assert.equal(await pv.getAttribute('href'), '../privacidade/#comunidade');
     assert.equal(await p.locator('.entrada-sem-conta').count(), 0, 'com login obrigatório não há "continuar sem conta"');
 
+    // pílula do Google: transparente na mesma matéria do cartão, com sombra inset, G colorido e texto visível
+    const gEst = await p.evaluate(() => {
+      const pill = document.querySelector('.neu-google-pill');
+      const gis = document.querySelector('.neu-google-gis');
+      const cs = getComputedStyle(pill);
+      return { bg: cs.backgroundColor, shadow: cs.boxShadow, txt: pill.innerText.trim(), svg: pill.querySelectorAll('svg path').length, gisOp: Number(getComputedStyle(gis).opacity) };
+    });
+    assert.equal(gEst.bg, 'rgba(0, 0, 0, 0)', 'fundo transparente na matéria do cartão');
+    assert.match(gEst.shadow, /inset/, 'cavidade neumórfica inset');
+    assert.equal(gEst.txt, 'Continuar com o Google');
+    assert.equal(gEst.svg, 4, 'G colorido oficial com 4 paths');
+    assert.ok(gEst.gisOp < 0.01, 'iframe do Google transparente sem caixa branca ou preta');
+
     // cores do tema escuro (padrão) e alternância para o claro
     await p.waitForTimeout(700);
     const coresEscuro = await p.evaluate(() => ({
       tema: document.documentElement.getAttribute('data-tema'),
       bg: getComputedStyle(document.querySelector('.app-entrada')).backgroundColor,
-      card: getComputedStyle(document.querySelector('.entrada-cartao')).backgroundColor
+      card: getComputedStyle(document.querySelector('.entrada-cartao')).backgroundColor,
+      gCor: getComputedStyle(document.querySelector('.neu-google-pill')).color
     }));
     assert.equal(coresEscuro.tema, 'escuro');
     assert.equal(coresEscuro.bg, 'rgb(11, 23, 48)');
     assert.equal(coresEscuro.card, 'rgb(18, 36, 74)');
+    assert.equal(coresEscuro.gCor, 'rgb(237, 243, 255)');
 
     await p.locator('#themeToggle').click();
     await p.waitForTimeout(700);
     const coresClaro = await p.evaluate(() => ({
       tema: document.documentElement.getAttribute('data-tema'),
       bg: getComputedStyle(document.querySelector('.app-entrada')).backgroundColor,
-      card: getComputedStyle(document.querySelector('.entrada-cartao')).backgroundColor
+      card: getComputedStyle(document.querySelector('.entrada-cartao')).backgroundColor,
+      gCor: getComputedStyle(document.querySelector('.neu-google-pill')).color
     }));
     assert.equal(coresClaro.tema, 'claro');
     assert.equal(coresClaro.bg, 'rgb(217, 230, 248)');
     assert.equal(coresClaro.card, 'rgb(222, 234, 251)');
+    assert.equal(coresClaro.gCor, 'rgb(14, 30, 62)');
 
-    // Google configurado corretamente e visível no passo 0 e passo 1 sem recarregar ao avançar
+    // Google configurado corretamente e visível no passo 0 e passo 1 sem recarregar ao trocar tema ou avançar
     const gis = await p.evaluate(() => window.__gis);
     assert.equal(gis.init[0].client_id, '138976604361-lnk0gjt3r30p3ir7spju5061sk7pd1q5.apps.googleusercontent.com');
     assert.match(gis.init[0].nonce, /^[0-9a-f]{64}$/, 'o Google recebe o hash do nonce');
     assert.equal(gis.botoes[0].locale, 'pt-BR');
     assert.equal(gis.botoes[0].shape, 'pill');
-    assert.equal(gis.botoes[0].theme, 'filled_black');
-    assert.equal(gis.botoes[gis.botoes.length - 1].theme, 'outline', 'ao ir para claro, Google troca para outline');
+    assert.equal(gis.botoes.length, 1, 'não recarrega iframe do Google ao alternar tema');
     assert.equal(log.gis, 1);
 
-    const gAntes = await p.evaluate(() => window.__gis.botoes.length);
     await p.locator('#ent-input').fill('ana@exemplo.com.br');
     await avancar(p, 'password');
-    assert.equal(await p.locator('.gis-falso').isVisible(), true, 'Google continua visível no passo da senha');
-    assert.equal(await p.evaluate(() => window.__gis.botoes.length), gAntes, 'não recarrega iframe do Google ao avançar passo');
+    assert.equal(await p.locator('.neu-google-shell').isVisible(), true, 'Google continua visível no passo da senha');
+    assert.equal(await p.evaluate(() => window.__gis.botoes.length), 1, 'não recarrega iframe do Google ao avançar passo');
 
     await conferirCard(p, { width: 1180, height: 820 });
     assert.deepEqual(erros, []);

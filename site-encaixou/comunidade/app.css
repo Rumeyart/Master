@@ -931,7 +931,7 @@ html:has(.app-entrada) .fundo { visibility: hidden; }
   display: flex;
   align-items: center;
   gap: 12px;
-  margin: 18px 0 12px;
+  margin: 18px 0 14px;
   color: var(--neu-text-muted);
   font-size: 13px;
   font-weight: 500;
@@ -947,10 +947,84 @@ html:has(.app-entrada) .fundo { visibility: hidden; }
   width: 100%;
   min-height: 44px;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
   min-width: 0;
   text-align: center;
+}
+.neu-google-shell {
+  position: relative;
+  width: 100%;
+  min-height: 54px;
+  border-radius: 27px;
+}
+.neu-google-shell[hidden] { display: none; }
+.neu-google-pill {
+  width: 100%;
+  min-height: 54px;
+  border-radius: 27px;
+  padding: 0 22px;
+  background-color: transparent;
+  box-shadow: var(--neu-inset-shadow);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  color: var(--neu-text-primary);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  user-select: none;
+  pointer-events: none;
+  transition: transform 200ms var(--neu-ease-press-release), box-shadow 220ms ease-out, color 600ms ease-in-out, background-color 600ms ease-in-out;
+}
+.neu-google-icon {
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+  display: block;
+}
+.neu-google-shell:hover .neu-google-pill {
+  box-shadow: var(--neu-inset-deep-shadow);
+}
+.neu-google-shell:focus-within .neu-google-pill {
+  box-shadow: var(--neu-inset-deep-shadow), var(--neu-focus-ring);
+  outline: 2px solid var(--neu-coral);
+  outline-offset: 3px;
+}
+.neu-google-shell:active .neu-google-pill,
+.neu-google-shell.is-pressed .neu-google-pill {
+  transform: scale(0.985);
+  box-shadow: var(--neu-raised-pressed-shadow);
+  transition-duration: 140ms;
+  transition-timing-function: ease-out;
+}
+.neu-google-gis {
+  position: absolute;
+  inset: 0;
+  border-radius: 27px;
+  overflow: hidden;
+  opacity: 0.001;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.neu-google-gis > div,
+.neu-google-gis iframe,
+.neu-google-gis button {
+  cursor: pointer;
+}
+.neu-google-gis button {
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 54px;
+}
+.neu-google-gis iframe {
+  transform: scaleY(1.4);
+  transform-origin: center;
 }
 .app-entrada .entrada-espera {
   font-size: 13px;
@@ -958,7 +1032,7 @@ html:has(.app-entrada) .fundo { visibility: hidden; }
   color: var(--neu-text-secondary);
   text-align: center;
 }
-/* o botão do Google vem num iframe claro: sem isto o navegador pinta um retângulo branco em volta dele no tema escuro */
+/* mantém o iframe invisível do Google sem efeito visual de fundo */
 .entrada-google, .entrada-google iframe { color-scheme: light !important; }
 
 .app-entrada .entrada-links {
@@ -999,10 +1073,12 @@ html:has(.app-entrada) .fundo { visibility: hidden; }
 @media (max-height: 720px) {
   .app-entrada .entrada { padding-block: 14px; gap: 10px; }
   .app-entrada .entrada-cartao { padding: 20px 22px 18px; }
-  .neu-crater-wrap { width: 136px; height: 136px; margin: 16px 0 14px; }
-  .neu-crater-disc { width: 92px; height: 92px; }
-  .neu-logo { width: 56px; height: 56px; }
+  .neu-crater-wrap { width: 132px; height: 132px; margin: 14px 0 12px; }
+  .neu-crater-disc { width: 88px; height: 88px; }
+  .neu-logo { width: 54px; height: 54px; }
   .neu-corpo { margin-top: 14px; }
+  .neu-google-shell, .neu-google-pill { min-height: 48px; }
+  .app-entrada .entrada-ou { margin: 12px 0 10px; }
   .neu-advance-zone { margin-top: 10px; width: 76px; height: 76px; }
   .app-entrada .entrada-enviar { width: 64px; height: 64px; min-height: 64px; }
   .neu-spinner { width: 76px; height: 76px; }
