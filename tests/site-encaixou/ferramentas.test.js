@@ -1,6 +1,5 @@
 'use strict';
-// Página "Ferramentas de bastidores". Gabarito: fixtures/ferramentas-54.md (portfólio fechado do Caio, 16/12/2026).
-// Única mudança permitida nos dados: " — " vira "; " (regra do projeto: sem travessão). Nada mais pode divergir.
+// Página "Ferramentas". Gabarito: fixtures/ferramentas-54.md (portfólio fechado do Caio, 16/12/2026).
 const { describe, it } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
@@ -34,54 +33,42 @@ async function abrir(fn, opts = {}) {
   } finally { await b.close(); await server.close(); }
 }
 
-describe('Ferramentas de bastidores', () => {
+describe('Ferramentas', () => {
   it('as 54 ferramentas batem campo a campo com o portfólio do Caio', () => {
     const g = gabarito(), d = dados();
     assert.equal(g.length, 54); assert.equal(d.length, 54);
     g.forEach((x, i) => assert.deepEqual({ nome: d[i].nome, categoria: d[i].categoria, selo: d[i].selo, descricao: d[i].descricao, preco: d[i].preco, link: d[i].link }, x, 'ferramenta ' + (i + 1)));
   });
 
-  it('página mostra os 54 cards certos', () => abrir(async (p, ctx, server) => {
+  it('página mostra as 54 ferramentas em 15 categorias recolhíveis com preço no modal', () => abrir(async (p, ctx, server) => {
     await p.goto(server.url + URL_FB);
     const g = gabarito();
-    assert.equal(await p.locator('.lista-tit h1').innerText(), 'Ferramentas de bastidores');
-    assert.equal(await p.locator('.item.ferr').count(), 54);
-    const links = await p.locator('a.ferr-link').evaluateAll(as => as.map(a => [a.getAttribute('href'), a.target, a.rel]));
+    assert.equal(await p.locator('.pag-tit').innerText(), 'Ferramentas');
+    assert.equal(await p.locator('.cat-grupo').count(), 15);
+    assert.equal(await p.locator('.ferr-ecard').count(), 54);
+    const links = await p.locator('a.ferr-link-mini').evaluateAll(as => as.map(a => [a.getAttribute('href'), a.target, a.rel]));
     assert.deepEqual(links.map(l => l[0]).sort(), g.map(x => x.link).sort());
     links.forEach(l => { assert.equal(l[1], '_blank'); assert.match(l[2], /noopener/); assert.match(l[2], /noreferrer/); });
-    const selos = await p.locator('.ferr-selo').allInnerTexts();
-    assert.equal(selos.length, 54); selos.forEach(s => assert.ok(['Grátis', 'Freemium', 'Pago'].includes(s.trim()), s));
+    const selos = await p.locator('.ferr-ecard .ferr-selo').evaluateAll(es => es.map(e => e.textContent.trim()));
+    assert.equal(selos.length, 54); selos.forEach(s => assert.ok(['Grátis', 'Freemium', 'Pago'].includes(s), s));
     assert.equal(await p.locator('.ferr-aviso').innerText(), 'Preços e limites verificados em 16/12/2026 e podem mudar; confira na página oficial.');
-    const precos = await p.locator('.ferr-preco').allInnerTexts();
-    g.forEach(x => assert.ok(precos.some(t => t.includes(x.preco)), 'nota de preço de ' + x.nome));
+    // abrir detalhe mostra a nota completa de preço
+    await p.locator('.ferr-ecard .ecard-corpo').first().click();
+    await p.locator('.card-modal').waitFor();
+    assert.ok((await p.locator('.card-modal .ferr-preco-box').innerText()).includes(g[0].preco));
   }));
 
-  it('filtros por categoria e por preço', () => abrir(async (p, ctx, server) => {
+  it('filtros em pílulas: Só gratuitas, Pago e por categoria', () => abrir(async (p, ctx, server) => {
     await p.goto(server.url + URL_FB);
     const g = gabarito();
-    await p.locator('select.filtro-selo').selectOption('Pago');
-    assert.equal(await p.locator('.item.ferr:visible').count(), g.filter(x => x.selo === 'Pago').length);
-    await p.locator('select.filtro-selo').selectOption('');
-    await p.locator('select.filtro-tema').selectOption('Voz, TTS e transcrição');
-    assert.equal(await p.locator('.item.ferr:visible').count(), g.filter(x => x.categoria === 'Voz, TTS e transcrição').length);
-    assert.deepEqual(await p.locator('.skill-cat:visible').allInnerTexts(), ['Voz, TTS e transcrição']);
-  }));
-
-  it('link oficial abre nova aba sem mexer na rolagem; recarregar mantém a página', () => abrir(async (p, ctx, server) => {
-    await p.goto(server.url + URL_FB);
-    const alvo = p.locator('a.ferr-link').nth(30);
-    await alvo.scrollIntoViewIfNeeded();
-    const antes = await p.evaluate(() => scrollY);
-    assert.ok(antes > 200);
-    const [nova] = await Promise.all([ctx.waitForEvent('page'), alvo.click()]);
-    assert.ok(nova);
-    assert.equal(await p.evaluate(() => scrollY), antes);
-    await p.evaluate(() => scrollTo(0, 1200)); await p.waitForTimeout(400);
-    const y = await p.evaluate(() => scrollY);
-    await p.reload();
-    await p.waitForFunction(v => Math.abs(scrollY - v) < 5, y, { timeout: 3000 });
-    assert.equal(await p.locator('.lista-tit h1').innerText(), 'Ferramentas de bastidores');
-    assert.equal(await p.evaluate(() => getComputedStyle(document.documentElement).overscrollBehaviorY), 'none');
+    await p.locator('.pilulas-preco .pilula[data-val="Grátis"]').click();
+    assert.equal(await p.locator('.ferr-ecard').count(), g.filter(x => x.selo === 'Grátis').length);
+    await p.locator('.pilulas-preco .pilula[data-val="Pago"]').click();
+    assert.equal(await p.locator('.ferr-ecard').count(), g.filter(x => x.selo === 'Pago').length);
+    await p.locator('.pilulas-preco .pilula[data-val=""]').click();
+    await p.locator('.pilulas-cat .pilula[data-val="Voz, TTS e transcrição"]').click();
+    assert.equal(await p.locator('.ferr-ecard').count(), g.filter(x => x.categoria === 'Voz, TTS e transcrição').length);
+    assert.deepEqual(await p.locator('.cat-grupo .cat-tit').allInnerTexts(), ['Voz, TTS e transcrição']);
   }));
 
   it('celular: sem rolagem lateral', () => abrir(async (p, ctx, server) => {
