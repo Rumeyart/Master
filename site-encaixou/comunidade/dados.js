@@ -27,7 +27,30 @@ window.COMUNIDADE = (function () {
       chart: 'M4 20V10M10 20V4M16 20v-7M22 20H2',
       globe: 'M12 3a9 9 0 100 18 9 9 0 000-18zM3 12h18M12 3c2.5 3 2.5 15 0 18M12 3c-2.5 3-2.5 15 0 18',
       eye: 'M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12zM12 15a3 3 0 100-6 3 3 0 000 6z',
-      ticket: 'M3 8a2 2 0 002-2h14a2 2 0 002 2v2a2 2 0 000 4v2a2 2 0 00-2 2H5a2 2 0 00-2-2v-2a2 2 0 000-4z'
+      ticket: 'M3 8a2 2 0 002-2h14a2 2 0 002 2v2a2 2 0 000 4v2a2 2 0 00-2 2H5a2 2 0 00-2-2v-2a2 2 0 000-4z',
+      search: 'M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4-4',
+      bell: 'M6 8a6 6 0 0112 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 003.4 0',
+      layers: 'M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5',
+      wrench: 'M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z',
+      gift: 'M20 12v10H4V12M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 010-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 000-5C13 2 12 7 12 7z',
+      bookmark: 'M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z',
+      heart: 'M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z',
+      briefcase: 'M20 7H4a2 2 0 00-2 2v10a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2zM16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16',
+      panelLeft: 'M3 3h18v18H3zM9 3v18',
+      copy: 'M9 9h11v11H9zM5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1',
+      share: 'M4 12v8a2 2 0 002 2h12a2 2 0 002-2v-8M16 6l-4-4-4 4M12 2v13',
+      check: 'M20 6L9 17l-5-5',
+      x: 'M18 6L6 18M6 6l12 12',
+      arrowRight: 'M5 12h14M12 5l7 7-7 7',
+      chevronDown: 'M6 9l6 6 6-6',
+      external: 'M15 3h6v6M10 14L21 3M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6',
+      menu: 'M4 6h16M4 12h16M4 18h16',
+      user: 'M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2M12 11a4 4 0 100-8 4 4 0 000 8z',
+      logout: 'M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9',
+      shield: 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z',
+      zap: 'M13 2L3 14h9l-1 8 10-12h-9l1-8z',
+      trending: 'M23 6l-9.5 9.5-5-5L1 18M17 6h6v6',
+      trash: 'M3 6h18M8 6V4h8v2M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6'
     };
 
     // ordem das categorias na página; dentro de cada uma, a ordem da lista do Caio
@@ -37,7 +60,7 @@ window.COMUNIDADE = (function () {
       ORDEM.forEach(function (cat) {
         lista.forEach(function (sk, i) {
           if (sk.categoria !== cat) return;
-          saida.push({ id: 'g' + (i + 1), tipo: 'skill', aberta: true, d: P.tool, categoria: sk.categoria, nome: sk.nome, descricao: sk.descricao, link: sk.link, criador: sk.criador, perfil: sk.perfil, estrelas: sk.estrelas });
+          saida.push({ id: 'g' + (i + 1), tipo: 'skill', aberta: true, d: P.layers, categoria: sk.categoria, nome: sk.nome, descricao: sk.descricao, link: sk.link, criador: sk.criador, perfil: sk.perfil, estrelas: sk.estrelas });
         });
       });
       var casa = 'Feitas pela encaixou';
@@ -49,7 +72,7 @@ window.COMUNIDADE = (function () {
         { id: 'k4', titulo: 'Entregar o projeto na conta do cliente', meta: 'entrega-projetos-clientes', resumo: 'Monta tudo nas contas do próprio cliente: Google, Cloudflare, Supabase e GitHub.' },
         { id: 'k5', titulo: 'Sistema de gestão para pequeno negócio', meta: 'sistema-gestao-negocio', resumo: 'Catálogo, clientes, propostas, financeiro e app no celular, sob medida.' },
         { id: 'k3', titulo: 'Checklist de segurança antes de publicar', meta: 'auditoria-antes-de-publicar', resumo: 'Confere 21 pontos de segurança e corrige o que faltar antes de pôr no ar.' }
-      ].forEach(function (k) { k.tipo = 'skill'; k.d = P.tool; k.categoria = casa; k.link = ''; saida.push(k); });
+      ].forEach(function (k) { k.tipo = 'skill'; k.d = P.layers; k.categoria = casa; k.link = ''; saida.push(k); });
       return saida;
     }
 
@@ -60,8 +83,8 @@ window.COMUNIDADE = (function () {
       function ed(n) { return n.edicao || n.data; }
       lista.sort(function (a, b) { return ed(a.n) < ed(b.n) ? 1 : ed(a.n) > ed(b.n) ? -1 : a.i - b.i; });
       return lista.map(function (x) {
-        var n = x.n, p = ed(n).split('-');
-        return { id: 'n' + (x.i + 1), tipo: 'nov', d: P.mega, titulo: n.titulo, aconteceu: n.aconteceu, ganho: n.ganho, custo: n.custo, acesso: n.acesso, link: n.link, data: n.data, fonte: n.fonte, categoria: 'Edição de ' + p[2] + '/' + p[1] + '/' + p[0] };
+        var n = x.n, eIso = ed(n), p = eIso.split('-');
+        return { id: 'n' + (x.i + 1), tipo: 'nov', d: P.bell, titulo: n.titulo, aconteceu: n.aconteceu, ganho: n.ganho, custo: n.custo, acesso: n.acesso, link: n.link, data: n.data, edicao: eIso, fonte: n.fonte, instagram: n.instagram || null, categoria: 'Edição de ' + p[2] + '/' + p[1] + '/' + p[0] };
       });
     }
 
@@ -82,14 +105,14 @@ window.COMUNIDADE = (function () {
     const DADOS = [
       { id: 'inicio', nome: 'Início', d: P.home, menus: [
         { id: 'ca', nome: 'Explorar', d: P.compass, itens: [] },
-        { id: 'sv', nome: 'Salvos', d: P.star, itens: [] }
+        { id: 'sv', nome: 'Salvos', d: P.bookmark, itens: [] }
       ] },
       // Skills: as 50 abertas (skills.js, lista vetada pelo Caio) agrupadas por categoria, e as feitas pela encaixou no fim.
-      { id: 'skills', nome: 'Ferramentas', d: P.tool, menus: [
-        { id: 'sk', nome: 'Todas as skills', d: P.tool, itens: skillsAgrupadas() },
-        { id: 'fb', nome: 'Ferramentas de bastidores', d: P.grid, itens: ferramentasAgrupadas() },
-        { id: 'nv', nome: 'Novidades descomplicadas', d: P.mega, itens: novidadesPorEdicao() },
-        { id: 'gm', nome: 'Gratuito para membros', d: P.spark, itens: [] }
+      { id: 'skills', nome: 'Ferramentas', d: P.wrench, menus: [
+        { id: 'sk', nome: 'Todas as skills', d: P.layers, itens: skillsAgrupadas() },
+        { id: 'fb', nome: 'Ferramentas de bastidores', d: P.wrench, itens: ferramentasAgrupadas() },
+        { id: 'nv', nome: 'Novidades descomplicadas', d: P.bell, itens: novidadesPorEdicao() },
+        { id: 'gm', nome: 'Gratuito para membros', d: P.gift, itens: [] }
       ] }
     ];
 
