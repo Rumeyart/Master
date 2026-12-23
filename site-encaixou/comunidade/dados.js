@@ -111,7 +111,7 @@ window.COMUNIDADE = (function () {
       { id: 'skills', nome: 'Ferramentas', d: P.wrench, menus: [
         { id: 'sk', nome: 'Todas as skills', d: P.layers, itens: skillsAgrupadas() },
         { id: 'fb', nome: 'Ferramentas de bastidores', d: P.wrench, itens: ferramentasAgrupadas() },
-        { id: 'nv', nome: 'Novidades descomplicadas', d: P.bell, itens: novidadesPorEdicao() },
+        { id: 'nv', nome: 'Atualizações', d: P.bell, itens: novidadesPorEdicao() },
         { id: 'gm', nome: 'Gratuito para membros', d: P.gift, itens: [] }
       ] }
     ];

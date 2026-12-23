@@ -154,7 +154,7 @@ describe('Comunidade Encaixada: entrada com e-mail e senha ou Google', () => {
     assert.equal(await p.locator('.lista, nav.menus').count(), 0, 'nada da área de dentro antes de entrar');
     assert.equal(await p.locator('.entrada-sem-conta').count(), 0);
     await p.locator('.gis-falso').click();
-    await p.locator('.pag-tit', { hasText: 'Novidades' }).waitFor();
+    await p.locator('.pag-tit', { hasText: 'Atualizações' }).waitFor();
     assert.deepEqual(erros, []);
     await ctx.close();
   });
@@ -479,7 +479,7 @@ describe('Comunidade Encaixada: entrada com e-mail e senha ou Google', () => {
     const sb = supabaseFalso({ google: true });
     const { ctx, p } = await abrir(APP + '?secao=skills&menu=nv', sb, { exigir: true, antes: "try { if (!sessionStorage.getItem('x')) { sessionStorage.setItem('x', '1'); localStorage.setItem('encaixou-salvos', JSON.stringify(['chave-do-aparelho'])); } } catch (e) {}" });
     await p.locator('.gis-falso').click();
-    await p.locator('.pag-tit', { hasText: 'Novidades' }).waitFor();
+    await p.locator('.pag-tit', { hasText: 'Atualizações' }).waitFor();
     const nonceHash = await p.evaluate(() => window.__gis.init[0].nonce);
     assert.equal(sb.idToken.id_token, 'credencial-google-falsa');
     assert.equal(require('crypto').createHash('sha256').update(sb.idToken.nonce).digest('hex'), nonceHash, 'Supabase recebe o nonce cru, o Google o hash');

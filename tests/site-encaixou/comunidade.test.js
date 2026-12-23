@@ -21,7 +21,7 @@ describe('Comunidade', () => {
     return { ctx, p, erros };
   }
 
-  const DESTINOS = ['Explorar', 'Novidades', 'Skills', 'Ferramentas', 'Gratuito para membros', 'Salvos'];
+  const DESTINOS = ['Explorar', 'Atualizações', 'Skills', 'Ferramentas', 'Gratuito para membros', 'Salvos'];
   const ir = (p, nome) => p.locator('nav.menus .menu-b[data-menu-id]', { hasText: nome }).first().click();
 
   it('uma barra lateral só, com todos os destinos nomeados e o ativo marcado', async () => {
@@ -67,7 +67,7 @@ describe('Comunidade', () => {
     await ctx.close();
   });
 
-  it('Explorar só com cards essenciais: Novidade do dia grande e 6 cards pequenos', async () => {
+  it('Explorar só com cards essenciais: Atualização do dia grande e 6 cards pequenos', async () => {
     const { ctx, p } = await abrir();
     assert.equal((await p.locator('.exp-titulo').innerText()).replace(/\s+/g, ' ').trim(), 'Comunidade Encaixada');
     const t = await p.locator('#lista').innerText();
@@ -78,9 +78,9 @@ describe('Comunidade', () => {
     const titulos = (await mapa.locator('.exp-card-tit').allInnerTexts()).map(x => x.trim());
     assert.deepEqual(titulos, ['Skills', 'Ferramentas', 'Salvos', 'Gratuito para membros', 'Seja um apoiador', 'Para meu negócio']);
     for (let k = 0; k < titulos.length; k++) assert.ok((await mapa.nth(k).locator('.exp-card-lin').innerText()).trim().length >= 10, 'linha curta em ' + titulos[k]);
-    assert.equal(await p.locator('.hero-card').count(), 1, 'Novidade do dia grande');
+    assert.equal(await p.locator('.hero-card').count(), 1, 'Atualização do dia grande');
     assert.equal(await p.locator('.hero-mini').count(), 3, '3 assuntos reais da edição');
-    // qualquer ordem: ferramentas direto, sem passar pelas novidades
+    // qualquer ordem: ferramentas direto, sem passar pelas atualizações
     await mapa.nth(1).click();
     assert.equal(await p.locator('.pag-tit').innerText(), 'Ferramentas');
     await ir(p, 'Explorar');
@@ -98,13 +98,13 @@ describe('Comunidade', () => {
     await ctx.close();
   });
 
-  it('busca viva atravessa Novidades, Skills e Ferramentas', async () => {
+  it('busca viva atravessa Atualizações, Skills e Ferramentas', async () => {
     const { ctx, p } = await abrir();
     await p.locator('.sb-busca').click();
     const inp = p.locator('.busca-modal-inp');
     await inp.fill('gemini');
     const grupos = await p.locator('.busca-modal .busca-grupo h2').allInnerTexts();
-    assert.ok(grupos.some(g => /Novidades/i.test(g)), 'achou novidade');
+    assert.ok(grupos.some(g => /Atualizações/i.test(g)), 'achou atualização');
     await inp.fill('n8n');
     assert.ok((await p.locator('.busca-modal .busca-grupo h2').allInnerTexts()).some(g => /Skills/i.test(g)));
     await p.locator('.busca-modal .busca-res').first().click();
@@ -184,23 +184,27 @@ describe('Comunidade', () => {
     await ctx.close();
   });
 
-  it('celular: menu em gaveta abre todos os destinos, sem rolagem lateral e alvos >= 44px', async () => {
+  it('celular: barra inferior flutuante com 5 destinos nomeados, sem rolagem lateral e alvos >= 44px', async () => {
     const { ctx, p } = await abrir(APP, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
     await p.locator('.hero-card').waitFor();
     assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-    await p.locator('.mob-menu-btn').click();
-    await p.waitForFunction(() => {
-      const b = document.querySelector('nav.menus .menu-b[data-menu-id]');
-      return b && b.getBoundingClientRect().left >= 0;
-    }, { timeout: 3000 });
-    const caixas = await p.locator('nav.menus .menu-b[data-menu-id]').evaluateAll(bs => bs.map(b => { const r = b.getBoundingClientRect(); return [r.left, r.right, r.width, r.height]; }));
-    assert.equal(caixas.length, DESTINOS.length);
-    caixas.forEach(([l, r, w, h]) => { assert.ok(l >= 0 && r <= 390 && w > 0, 'destino escondido'); assert.ok(h >= 44, 'alvo de toque'); });
+    const itens = await p.locator('nav.menus .menu-b[data-menu-id]').evaluateAll(bs =>
+      bs.filter(b => getComputedStyle(b).display !== 'none').map(b => {
+        const r = b.getBoundingClientRect();
+        return { txt: b.innerText.trim(), l: r.left, r: r.right, w: r.width, h: r.height, top: r.top };
+      })
+    );
+    assert.deepEqual(itens.map(x => x.txt), ['Explorar', 'Atualizações', 'Skills', 'Ferramentas', 'Salvos']);
+    itens.forEach(x => {
+      assert.ok(x.l >= 0 && x.r <= 390 && x.w > 0, 'destino fora da tela: ' + x.txt);
+      assert.ok(x.h >= 44, 'alvo de toque: ' + x.txt);
+      assert.ok(x.top > 700, 'barra deve ficar na base da tela: ' + x.txt);
+    });
     await ctx.close();
   });
 
   for (const caso of [
-    { nome: 'Novidades', filtro: '.pilulas-edicao .pilula[data-val="Edição de 16/12/2026"]', busca: 'Claude' },
+    { nome: 'Atualizações', filtro: '.pilulas-edicao .pilula[data-val="Edição de 16/12/2026"]', busca: 'Claude' },
     { nome: 'Skills', filtro: '.pilulas-ord .pilula[data-val="menos"]', busca: 'planilha' },
     { nome: 'Ferramentas', filtro: '.pilulas-preco .pilula[data-val="Grátis"]', busca: 'a' }
   ]) {

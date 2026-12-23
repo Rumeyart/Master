@@ -34,6 +34,15 @@ Este diretório contém bibliotecas e componentes de terceiros copiados localmen
 - Licença: MIT License
 - Origem: https://github.com/primer/octicons
 
+## 5. Logotipos oficiais de marcas (Atualizações)
+- Arquivos (guardados localmente sem alteração de traço):
+  - `site-encaixou/comunidade/img/marcas/claude.svg` (Claude / Anthropic; origem: Simple Icons `cdn.simpleicons.org/claude`, CC0 1.0)
+  - `site-encaixou/comunidade/img/marcas/google.svg` (Google; origem: Simple Icons `cdn.simpleicons.org/google`, CC0 1.0)
+  - `site-encaixou/comunidade/img/marcas/googlegemini.svg` (Google Gemini; origem: Simple Icons `cdn.simpleicons.org/googlegemini`, CC0 1.0)
+  - `site-encaixou/comunidade/img/marcas/bigcommerce.svg` (BigCommerce; origem: Simple Icons `cdn.simpleicons.org/bigcommerce`, CC0 1.0)
+  - `site-encaixou/comunidade/img/marcas/chatgpt.svg` (ChatGPT / OpenAI; origem: Wikimedia Commons `File:ChatGPT_logo.svg`, marca oficial da OpenAI)
+- Uso na Comunidade Encaixada: exibidos no topo dos cards em Atualizações ao lado do selo quando a atualização envolve a respectiva marca.
+
 ## Referências de comportamento (sem código copiado)
 - Charles liquid glass (`LemonFace0309/charles-skills`): sem licença expressa na página. Apenas o conceito de Frost Veil aplicado em CSS próprio para painéis sobre conteúdo.
 - MC2 UI (`https://mc2-ui.vercel.app/`): sem licença expressa na página. Apenas referência de hierarquia de cards essenciais reconstruída em HTML/CSS próprio com dados reais.

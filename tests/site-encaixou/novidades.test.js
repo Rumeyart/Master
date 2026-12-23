@@ -79,7 +79,7 @@ describe('Novidades', () => {
   it('grade fechada mostra resumo curto e selo de custo; card aberto mostra 4 mini-cards e ideia de Instagram', () => abrir(async (p, ctx, server) => {
     await p.goto(server.url + URL_NV);
     const d = dados();
-    assert.equal(await p.locator('.pag-tit').innerText(), 'Novidades');
+    assert.equal(await p.locator('.pag-tit').innerText(), 'Atualizações');
     assert.deepEqual(await p.locator('.nov-ecard .ecard-tit').allInnerTexts(), d.map(n => n.titulo));
     const selos = await p.locator('.nov-ecard').evaluateAll(cs => cs.map(c => { const e = c.querySelector('.ferr-selo'); return e ? e.textContent.trim() : null; }));
     selos.forEach((x, i) => { const m = /^(Pago|Grátis|Freemium)\b/.exec(d[i].custo); assert.equal(x, m ? m[1] : null, 'selo do card ' + (i + 1)); });

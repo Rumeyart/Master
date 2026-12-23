@@ -720,6 +720,9 @@ liquid-glass:not([data-renderer="webgl"]) nav.menus {
   display: flex; flex-direction: column; align-items: flex-start; gap: 11px;
   max-width: calc(100% - 208px);
 }
+.hero-top-row {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
+}
 .hero-pill {
   display: inline-flex; align-items: center; gap: 7px;
   padding: 5px 12px; border-radius: var(--radius-pill);
@@ -727,6 +730,29 @@ liquid-glass:not([data-renderer="webgl"]) nav.menus {
   border: 1px solid rgba(103, 232, 249, 0.45);
   color: #a5f3fc;
   font-size: 12px; font-weight: 600;
+}
+.nov-marca {
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: 26px; padding: 3px 10px 3px 6px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--ce-card-borda);
+  color: var(--ce-text);
+  font-size: 12px; font-weight: 600; white-space: nowrap;
+}
+.hero-card .nov-marca {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(148, 198, 255, 0.30);
+  color: #f3f7ff;
+}
+.nov-marca img {
+  flex: none; width: 17px; height: 17px; object-fit: contain;
+  border-radius: 4px;
+}
+.nov-marca.is-claro img {
+  background: rgba(255, 255, 255, 0.94);
+  padding: 2px;
+  border-radius: 5px;
 }
 .hero-pill .ico { width: 14px; height: 14px; }
 .hero-tit {
@@ -1408,8 +1434,9 @@ details[open] > summary .cat-chev { transform: rotate(180deg); color: var(--ce-a
   .app-interna { flex-direction: column; }
   .mob-topo {
     position: sticky; top: 0; z-index: 40;
-    display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    width: 100%; min-height: 60px; padding: 8px 12px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    width: 100%; min-height: 58px;
+    padding: max(8px, env(safe-area-inset-top)) 12px 8px;
     background: var(--ce-sb-fallback);
     border-bottom: 1px solid var(--ce-sb-borda);
     backdrop-filter: blur(20px) saturate(1.55);
@@ -1423,48 +1450,153 @@ details[open] > summary .cat-chev { transform: rotate(180deg); color: var(--ce-a
   :root[data-tema="claro"] .mob-marca-tx .sinal { color: #1e3a8a; }
   .mob-acoes { display: flex; align-items: center; gap: 6px; flex: none; }
   .mob-btn { width: 44px; height: 44px; border-radius: 50%; border-color: var(--ce-sb-pill-borda); background: var(--ce-sb-pill-bg); color: var(--ce-sb-text); }
-  .mob-btn.mob-tema-prism { width: 88px; height: 44px; border: 0; background: transparent; border-radius: 999px; }
+  .mob-btn.mob-tema-prism { width: 84px; height: 44px; border: 0; background: transparent; border-radius: 999px; }
 
+  /* Celular vira app: barra inferior flutuante liquid glass com 5 itens nomeados (sem sidebar) */
   .sb-wrap {
-    position: fixed; top: 10px; left: 10px; bottom: 10px; height: auto;
-    width: min(296px, calc(100vw - 20px)); margin: 0; z-index: 60;
-    transform: translateX(calc(-100% - 24px));
-    transition: transform 240ms var(--ease-out);
+    position: fixed;
+    left: 10px;
+    right: 10px;
+    bottom: max(10px, env(safe-area-inset-bottom));
+    top: auto;
+    width: auto;
+    height: auto;
+    flex: none;
+    margin: 0;
+    z-index: 60;
+    transform: none;
+    transition: none;
   }
-  .app-interna.sb-recolhida .sb-wrap { width: min(296px, calc(100vw - 20px)); }
-  .app-interna.mob-aberto .sb-wrap { transform: none; }
-  .app-interna.mob-aberto .mob-backdrop {
-    display: block; position: fixed; inset: 0; z-index: 50;
-    background: var(--ce-overlay); backdrop-filter: blur(4px);
+  .app-interna.sb-recolhida .sb-wrap { width: auto; flex-basis: auto; }
+  .sidebar-glass {
+    display: contents;
   }
-  .sb-colapsar { display: none; }
-  .app-interna.sb-recolhida .menus-marca-tx,
-  .app-interna.sb-recolhida .sb-busca-tx,
-  .app-interna.sb-recolhida .sb-busca-kbd,
-  .app-interna.sb-recolhida .menu-t,
-  .app-interna.sb-recolhida .perfil-tx,
-  .app-interna.sb-recolhida .qtd { display: flex; }
-  .app-interna.sb-recolhida .sb-busca,
-  .app-interna.sb-recolhida .menu-b,
-  .app-interna.sb-recolhida .perfil-gatilho,
-  .app-interna.sb-recolhida .entrar-gatilho { width: 100%; justify-content: flex-start; padding: 0 12px; }
-  .app-interna.sb-recolhida .menus-rod { flex-direction: row; }
-  .app-interna.sb-recolhida .tema-b { width: 96px; }
+  .sidebar-glass::before { display: none; }
+  nav.menus,
+  .app-interna.sb-recolhida nav.menus,
+  liquid-glass[data-renderer="webgl"] nav.menus {
+    padding: 6px;
+    border-radius: 25px;
+    gap: 0;
+    overflow: hidden;
+    background: rgba(8, 20, 48, 0.78);
+    border: 1px solid var(--ce-sb-borda);
+    box-shadow: var(--ce-sombra-sb);
+    backdrop-filter: blur(22px) saturate(1.75);
+    -webkit-backdrop-filter: blur(22px) saturate(1.75);
+  }
+  :root[data-tema="claro"] nav.menus,
+  :root[data-tema="claro"] liquid-glass[data-renderer="webgl"] nav.menus {
+    background: rgba(255, 255, 255, 0.78);
+  }
+  .sb-topo,
+  .sb-busca,
+  .menus-div,
+  .menu-apoio,
+  .porta-volta,
+  .menus-rod,
+  .menu-b[data-menu-id="gm"] { display: none !important; }
 
-  .conteudo { width: 100%; padding: 18px 14px 36px; gap: 18px; }
-  .hero-card { padding: 20px 18px; border-radius: 22px; }
-  .hero-card::before, .hero-arte { border-radius: 22px; }
-  .exp-grade, .grade-nov, .grade-skills, .grade-ferr, .grade-gratuito, .grade-salvos, .nov-minis {
-    grid-template-columns: minmax(0, 1fr);
+  .menus-lista,
+  .app-interna.sb-recolhida .menus-lista {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 2px;
+    width: 100%;
+    padding: 0;
+    overflow: visible;
+    align-items: stretch;
   }
-  .exp-card { min-height: 0; padding: 18px; }
-  .pag-cab { flex-direction: column; align-items: stretch; }
+  .menu-b,
+  .app-interna.sb-recolhida .menu-b {
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 3px;
+    width: 100%;
+    min-height: 50px;
+    padding: 5px 1px;
+    border-radius: 20px;
+    font-size: 10px;
+    line-height: 1.1;
+    text-align: center;
+  }
+  .menu-i { width: 20px; height: 20px; }
+  .menu-i .ico { width: 18px; height: 18px; }
+  .menu-t,
+  .app-interna.sb-recolhida .menu-t {
+    display: block;
+    flex: none;
+    max-width: 100%;
+    font-size: 9.8px;
+    font-weight: 500;
+    letter-spacing: -0.025em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .menu-b[data-menu-id="sv"] .qtd,
+  .app-interna.sb-recolhida .menu-b[data-menu-id="sv"] .qtd {
+    display: inline-flex;
+    position: absolute;
+    top: 3px;
+    right: 6px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    font-size: 10px;
+  }
+  .sb-active-pill { border-radius: 20px; }
+  .app-interna.sb-recolhida [data-tooltip]:hover::after,
+  .app-interna.sb-recolhida [data-tooltip]:focus-visible::after { display: none; }
+
+  .conteudo {
+    width: 100%;
+    padding: 14px 12px calc(92px + env(safe-area-inset-bottom));
+    gap: 14px;
+  }
+  .hero-card { padding: 18px 16px; border-radius: 22px; }
+  .hero-card::before, .hero-arte { border-radius: 22px; }
+  .hero-tit { font-size: 1.32rem; }
+  .hero-acoes { gap: 8px; }
+  .hero-cta { width: 100%; }
+  .prism-copy-slot { width: calc(50% - 4px); min-width: 146px; }
+  .prism-share-slot { width: calc(50% - 4px); min-width: 146px; }
+
+  /* Explorar celular: grade 2 colunas de cards essenciais */
+  .exp-grade {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .exp-card {
+    min-height: 146px;
+    padding: 14px 13px;
+    border-radius: 18px;
+    gap: 10px;
+  }
+  .exp-card-i { width: 38px; height: 38px; border-radius: 11px; }
+  .exp-card-num strong { font-size: 1.55rem; }
+  .exp-card-tit { font-size: 0.98rem; }
+  .exp-card-lin { font-size: 12.5px; }
+  .exp-card-seta { width: 30px; height: 30px; }
+
+  /* Atualizações, Skills, Ferramentas, Salvos no celular: cards grandes em 1 coluna */
+  .grade-nov, .grade-skills, .grade-ferr, .grade-gratuito, .grade-salvos, .nov-minis {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .ecard { padding: 16px; border-radius: 18px; }
+  .pag-cab { flex-direction: column; align-items: stretch; gap: 10px; }
   .busca-inline { width: 100%; }
+  .pilulas { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+  .pilulas::-webkit-scrollbar { display: none; }
   .card-modal-corpo { padding: 16px; }
   .frost-overlay { padding: 10px; }
-  .busca-overlay { padding-top: 84px; }
+  .busca-overlay { padding-top: 78px; }
   .busca-prism-el { left: -2px; right: -2px; top: -54px; height: 138px; }
-  .busca-modal-topo { padding: 0 6px 0 12px; gap: 6px; }
+  .busca-modal-topo { padding: 0 4px 0 8px; gap: 6px; }
+  .busca-prism-wrap { padding: 14px 22px 12px 18px; }
   .busca-modal-qtd { display: none; }
 }
 @media (min-width: 30rem) and (max-width: 56rem) {
@@ -2159,24 +2291,30 @@ html:has(.app-entrada) .fundo { visibility: hidden; }
 .app-entrada .entrada-privacidade:hover { color: var(--neu-text-primary); }
 .app-entrada .entrada-privacidade { font-weight: 400; color: var(--neu-text-muted); }
 
-@media (max-width: 390px) {
-  .app-entrada .entrada { padding: 16px 14px 20px; }
-  .app-entrada .entrada-cartao { padding: 24px 18px 20px; border-radius: 36px; }
-  .app-entrada .entrada-nome { font-size: 24px; }
-  .neu-crater-wrap { margin: 18px 0 16px; }
-}
-@media (max-height: 720px) {
-  .app-entrada .entrada { padding-block: 14px; gap: 10px; }
-  .app-entrada .entrada-cartao { padding: 20px 22px 18px; }
-  .neu-crater-wrap { width: 132px; height: 132px; margin: 14px 0 12px; }
-  .neu-crater-disc { width: 88px; height: 88px; }
-  .neu-logo { width: 54px; height: 54px; }
-  .neu-corpo { margin-top: 14px; }
-  .neu-google-shell, .neu-google-pill { min-height: 48px; }
-  .app-entrada .entrada-ou { margin: 12px 0 10px; }
-  .neu-advance-zone { margin-top: 10px; width: 76px; height: 76px; }
-  .app-entrada .entrada-enviar { width: 64px; height: 64px; min-height: 64px; }
-  .neu-spinner { width: 76px; height: 76px; }
+@media (max-width: 40rem) {
+  .app-entrada .entrada {
+    padding: max(10px, env(safe-area-inset-top)) 14px max(12px, env(safe-area-inset-bottom));
+    gap: 8px;
+    justify-content: space-between;
+  }
+  .app-entrada .entrada-cartao { padding: 16px 16px 14px; border-radius: 32px; }
+  .neu-segmented { height: 44px; }
+  .neu-segmented-thumb { height: 38px; }
+  .neu-crater-wrap { width: 104px; height: 104px; margin: 12px 0 10px; }
+  .neu-crater-disc { width: 70px; height: 70px; }
+  .neu-logo { width: 44px; height: 44px; }
+  .app-entrada .entrada-nome { font-size: 22px; }
+  .neu-subtitle { font-size: 13.5px; margin-top: 3px; }
+  .neu-corpo { margin-top: 12px; }
+  .neu-field { min-height: 54px; padding: 4px 16px; }
+  .app-entrada .entrada-msg { margin-top: 6px; min-height: 16px; }
+  .neu-step-bar { margin-top: 4px; gap: 4px; }
+  .neu-advance-zone { margin-top: 8px; width: 68px; height: 68px; }
+  .app-entrada .entrada-enviar { width: 58px; height: 58px; min-height: 58px; }
+  .neu-spinner { width: 68px; height: 68px; }
+  .app-entrada .entrada-ou { margin: 10px 0 8px; font-size: 12px; }
+  .neu-google-shell, .neu-google-pill { min-height: 44px; }
+  .app-entrada .entrada-links { margin-top: 4px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .app-entrada *,

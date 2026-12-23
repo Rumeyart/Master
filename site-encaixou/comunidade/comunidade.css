@@ -323,3 +323,122 @@ html:not(.js) .oferta-cab { display: none; }
   .mech-core-glow { opacity: 1; }
   .doc-check { stroke-dashoffset: 0; }
 }
+
+/* ===== Reforma mobile da página inicial (22/12/2026) ===== */
+.mob-acao-barra { display: none; }
+
+@media (max-width: 48rem) {
+  .topo {
+    position: sticky;
+    top: 0;
+    z-index: 35;
+    backdrop-filter: blur(18px) saturate(1.4);
+    -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  }
+  .nav {
+    gap: 8px;
+    padding-block: 10px;
+    justify-content: space-between;
+  }
+  .marca-icone { width: 44px; height: 44px; }
+  .porta { max-width: 100%; }
+  .porta-op {
+    min-height: 44px;
+    padding: 0 12px;
+    font-size: 13px;
+  }
+
+  .hero { padding-block: 20px 24px; }
+  .hero-grade { gap: 18px; }
+  .hero-marca { max-width: 11.5rem; }
+  .hero h1 { font-size: clamp(1.75rem, 6.4vw, 2.2rem); line-height: 1.08; max-width: 15ch; }
+  .hero .lede { margin-top: 10px; font-size: 15.5px; line-height: 1.5; }
+  .hero .acoes {
+    margin-top: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    width: 100%;
+  }
+  .hero .acoes .btn,
+  .hero .acoes .btn-texto {
+    width: 100%;
+    min-height: 48px;
+    justify-content: center;
+    text-align: center;
+  }
+  .hero-figura { max-height: 190px; overflow: hidden; }
+  .hero-outro { white-space: normal; font-size: 13.5px; line-height: 1.4; }
+
+  .sec-in { padding-block: 32px; gap: 20px; }
+  .apps, .ofertas, .cenarios, .passos, .niveis {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .oferta, .cenario, .app-card, .nivel {
+    padding: 20px 18px;
+  }
+  .oferta-cab { height: 8.2rem; margin: -20px -18px 6px; }
+  .diag-ops span { min-height: 44px; }
+  .rodape-grade {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    padding-bottom: calc(92px + env(safe-area-inset-bottom));
+  }
+  .rodape-col a { min-height: 44px; }
+
+  .mob-acao-barra {
+    position: fixed;
+    left: 10px;
+    right: 10px;
+    bottom: max(10px, env(safe-area-inset-bottom));
+    z-index: 45;
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) auto;
+    gap: 6px;
+    padding: 6px;
+    border-radius: 22px;
+    border: var(--rule-hair) solid var(--color-rule-2);
+    background: color-mix(in oklab, var(--color-paper-2) 82%, transparent);
+    backdrop-filter: blur(20px) saturate(1.55);
+    -webkit-backdrop-filter: blur(20px) saturate(1.55);
+    box-shadow: 0 18px 42px -12px rgba(0, 0, 0, 0.55);
+  }
+  .mob-acao-barra a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 9px;
+    border-radius: 16px;
+    font-size: 12.5px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .mob-acao-pri {
+    background: var(--color-sinal);
+    color: #ffffff;
+  }
+  .mob-acao-sec {
+    background: color-mix(in oklab, var(--color-azul) 22%, transparent);
+    border: var(--rule-hair) solid var(--color-rule-2);
+    color: var(--color-ink);
+  }
+  .mob-acao-wa {
+    background: color-mix(in oklab, var(--color-accent) 18%, transparent);
+    border: var(--rule-hair) solid var(--color-accent);
+    color: var(--color-ink);
+    padding-inline: 12px;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .mob-acao-barra, .topo {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: var(--color-paper-2) !important;
+  }
+}
+

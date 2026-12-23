@@ -13,9 +13,14 @@
   // a trilha de passos saiu (17/12/2026): apaga o progresso antigo guardado neste aparelho
   try { localStorage.removeItem('encaixou-trilha'); } catch (e) { /* sem armazenamento */ }
 
+  var _secaoQ = q.get('secao') || 'inicio';
+  var _menuQ = q.get('menu') || null;
+  if (_secaoQ === 'atualizacoes') { _secaoQ = 'skills'; _menuQ = 'nv'; }
+  if (_menuQ === 'at') _menuQ = 'nv';
+
   var estado = {
-    secao: q.get('secao') || 'inicio',
-    menu: q.get('menu') || null,
+    secao: _secaoQ,
+    menu: _menuQ,
     item: q.get('abrir') || '',
     tema: q.get('tema') === 'claro' ? 'claro' : 'escuro',
     busca: q.get('busca') || '',
@@ -254,7 +259,7 @@
   // Navegação: uma lista única nomeada
   var DESTINOS = [
     { sid: 'inicio', mid: 'ca', nome: 'Explorar' },
-    { sid: 'skills', mid: 'nv', nome: 'Novidades' },
+    { sid: 'skills', mid: 'nv', nome: 'Atualizações' },
     { sid: 'skills', mid: 'sk', nome: 'Skills' },
     { sid: 'skills', mid: 'fb', nome: 'Ferramentas' },
     { sid: 'skills', mid: 'gm', nome: 'Gratuito para membros' },
@@ -277,7 +282,7 @@
     sec.menus.forEach(function (m) {
       m.itens.forEach(function (i) {
         if (m.id === 'nv') {
-          out.push({ menu: m, i: i, chave: 'nov:' + i.link, tipoRotulo: 'Novidade', tit: i.titulo, sub: i.categoria, texto: (i.titulo + ' ' + i.aconteceu + ' ' + i.ganho + ' ' + i.fonte).toLowerCase() });
+          out.push({ menu: m, i: i, chave: 'nov:' + i.link, tipoRotulo: 'Atualização', tit: i.titulo, sub: i.categoria, texto: (i.titulo + ' ' + i.aconteceu + ' ' + i.ganho + ' ' + i.fonte).toLowerCase() });
         } else if (m.id === 'fb') {
           out.push({ menu: m, i: i, chave: 'ferr:' + i.link, tipoRotulo: 'Ferramenta', tit: i.nome, sub: i.categoria + ' · ' + i.selo, texto: (i.nome + ' ' + i.descricao + ' ' + i.categoria + ' ' + i.selo).toLowerCase() });
         } else if (i.aberta) {
@@ -288,7 +293,32 @@
     });
     return out;
   }
-  var GRUPO = { nv: 'Novidades', sk: 'Skills', fb: 'Ferramentas' };
+  var GRUPO = { nv: 'Atualizações', sk: 'Skills', fb: 'Ferramentas' };
+
+  function marcaDaAtualizacao(i) {
+    var txt = ((i.titulo || '') + ' ' + (i.fonte || '') + ' ' + (i.link || '')).toLowerCase();
+    if (/\bclaude\b|anthropic/.test(txt)) return { nome: 'Claude', src: 'img/marcas/claude.svg', claroBg: false };
+    if (/chatgpt|\bopenai\b/.test(txt)) return { nome: 'ChatGPT', src: 'img/marcas/chatgpt.svg', claroBg: false };
+    if (/\bgemini\b/.test(txt)) return { nome: 'Gemini', src: 'img/marcas/googlegemini.svg', claroBg: false };
+    if (/\bgoogle\b|deepmind\.google|blog\.google/.test(txt)) return { nome: 'Google', src: 'img/marcas/google.svg', claroBg: true };
+    if (/bigcommerce|commerce\.com/.test(txt)) return { nome: 'BigCommerce', src: 'img/marcas/bigcommerce.svg', claroBg: true };
+    return null;
+  }
+  function badgeMarca(marca) {
+    if (!marca) return null;
+    var s = el('span', 'nov-marca' + (marca.claroBg ? ' is-claro' : ''));
+    s.title = marca.nome;
+    var img = el('img');
+    img.src = marca.src;
+    img.alt = marca.nome;
+    img.width = 16;
+    img.height = 16;
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    s.appendChild(img);
+    s.appendChild(el('span', 'nov-marca-tx', marca.nome));
+    return s;
+  }
 
   function coresAurora(tema) {
     if (tema === 'claro') return { colors: '#38bdf8 #3b82f6 #a78bfa #fb923c', dim: '0.06' };
@@ -649,14 +679,12 @@
     bs.setAttribute('data-foco', 'mob-busca');
     acoes.appendChild(bs);
     acoes.appendChild(botaoTema('mob-btn mob-tema-prism'));
-    var bm = botaoIcone(estado.mobMenuAberto ? P.x : P.menu, estado.mobMenuAberto ? 'Fechar menu' : 'Abrir menu', 'mob-btn mob-menu-btn', function () {
-      estado.mobMenuAberto = !estado.mobMenuAberto;
-      raiz.classList.toggle('mob-aberto', estado.mobMenuAberto);
-      bm.setAttribute('aria-expanded', String(estado.mobMenuAberto));
-      if (estado.mobMenuAberto) requestAnimationFrame(function () { posicionarPilulaAtiva(true); });
+    var bConta = botaoIcone(P.user, AUTH.usuario ? 'Sua conta' : 'Entrar na conta', 'mob-btn mob-conta-btn', function (e) {
+      e.stopPropagation();
+      if (AUTH.usuario) abrirPainelConta(bConta);
+      else abrirEntrada();
     });
-    bm.setAttribute('aria-expanded', String(estado.mobMenuAberto));
-    acoes.appendChild(bm);
+    acoes.appendChild(bConta);
     b.appendChild(acoes);
     return b;
   }
@@ -814,7 +842,7 @@
     // Busca em pílula com atalho visível
     var sbBusca = el('button', 'sb-busca');
     sbBusca.type = 'button';
-    sbBusca.setAttribute('aria-label', 'Buscar em novidades, skills e ferramentas');
+    sbBusca.setAttribute('aria-label', 'Buscar em atualizações, skills e ferramentas');
     sbBusca.setAttribute('data-tooltip', 'Buscar');
     sbBusca.appendChild(ico(P.search));
     sbBusca.appendChild(el('span', 'sb-busca-tx', 'Buscar'));
@@ -1022,7 +1050,7 @@
     var saudacao = AUTH.usuario ? 'Olá, ' + AUTH.usuario.nome.split(' ')[0] : 'Comunidade Encaixada';
     var h = el('h1', 'exp-titulo', saudacao);
     cab.appendChild(h);
-    cab.appendChild(el('p', 'exp-sub', AUTH.usuario ? 'O que você quer explorar hoje?' : 'Novidades, skills e ferramentas de IA para o seu negócio.'));
+    cab.appendChild(el('p', 'exp-sub', AUTH.usuario ? 'O que você quer explorar hoje?' : 'Atualizações, skills e ferramentas de IA para o seu negócio.'));
     main.appendChild(cab);
 
     var nvMenu = acharDestino('skills', 'nv').menu;
@@ -1033,13 +1061,13 @@
     var nGratis = fbMenu.itens.filter(function (x) { return x.selo === 'Grátis'; }).length;
     var nCasa = skMenu.itens.filter(function (x) { return !x.aberta; }).length;
 
-    // Card grande: Novidade do dia (borda animada da marca + ações reais Prism Liquid Copy e Share Bloom)
+    // Card grande: Atualização do dia (borda animada da marca + ações reais Prism Liquid Copy e Share Bloom)
     if (nvMenu.itens.length) {
       var primeira = nvMenu.itens[0];
       var edicao = primeira.categoria;
       var daEdicao = nvMenu.itens.filter(function (x) { return x.categoria === edicao; });
       var hero = el('section', 'hero-card');
-      hero.setAttribute('aria-label', 'Novidade do dia');
+      hero.setAttribute('aria-label', 'Atualização do dia');
 
       var heroArte = el('div', 'hero-arte');
       heroArte.setAttribute('aria-hidden', 'true');
@@ -1049,13 +1077,17 @@
       hero.appendChild(heroArte);
 
       var heroCorpo = el('div', 'hero-corpo');
+      var heroTopRow = el('div', 'hero-top-row');
       var topoPill = el('span', 'hero-pill');
       topoPill.appendChild(ico(P.spark));
-      topoPill.appendChild(el('span', '', 'Novidade do dia'));
-      heroCorpo.appendChild(topoPill);
+      topoPill.appendChild(el('span', '', 'Atualização do dia'));
+      heroTopRow.appendChild(topoPill);
+      var heroMarca = badgeMarca(marcaDaAtualizacao(primeira));
+      if (heroMarca) heroTopRow.appendChild(heroMarca);
+      heroCorpo.appendChild(heroTopRow);
 
       heroCorpo.appendChild(el('h2', 'hero-tit', primeira.titulo));
-      heroCorpo.appendChild(el('p', 'hero-meta', edicao + ' · ' + daEdicao.length + (daEdicao.length === 1 ? ' novidade' : ' novidades')));
+      heroCorpo.appendChild(el('p', 'hero-meta', edicao + ' · ' + daEdicao.length + (daEdicao.length === 1 ? ' atualização' : ' atualizações')));
 
       // 3 assuntos reais da edição em mini-linhas clicáveis
       var trio = el('div', 'hero-trio');
@@ -1217,7 +1249,7 @@
     var edicoes = [];
     menu.itens.forEach(function (i) { if (edicoes.indexOf(i.categoria) < 0) edicoes.push(i.categoria); });
 
-    var cab = cabecalhoPagina(main, 'Novidades', menu.itens.length + ' novidades em ' + edicoes.length + (edicoes.length === 1 ? ' edição' : ' edições'), 'Buscar em novidades', montar);
+    var cab = cabecalhoPagina(main, 'Atualizações', menu.itens.length + ' atualizações em ' + edicoes.length + (edicoes.length === 1 ? ' edição' : ' edições'), 'Buscar em atualizações', montar);
 
     var barras = el('div', 'filtros-wrap');
     var barEd = barraPilulas('Filtrar por edição',
@@ -1246,7 +1278,7 @@
 
     var grade = el('div', 'cards-grade grade-nov');
     main.appendChild(grade);
-    var vazio = el('p', 'vazio', 'Nenhuma novidade com esse filtro.');
+    var vazio = el('p', 'vazio', 'Nenhuma atualização com esse filtro.');
     vazio.hidden = true;
     main.appendChild(vazio);
     main.appendChild(el('p', 'ferr-aviso', 'Preços e condições conforme a fonte na data de cada card e podem mudar; confira no link antes de assinar.'));
@@ -1257,10 +1289,12 @@
       var card = el('article', 'ecard nov-ecard');
       card.setAttribute('data-edicao', i.categoria);
       var topo = el('div', 'ecard-topo');
+      var marca = badgeMarca(marcaDaAtualizacao(i));
+      if (marca) topo.appendChild(marca);
+      if (seloVal) topo.appendChild(el('span', 'ferr-selo ' + (SELO[seloVal] || ''), seloVal));
       var dt = el('time', 'nov-data', dataBR(i.data));
       dt.dateTime = i.data;
       topo.appendChild(dt);
-      if (seloVal) topo.appendChild(el('span', 'ferr-selo ' + (SELO[seloVal] || ''), seloVal));
       topo.appendChild(botaoSalvar('nov:' + i.link, i.titulo, aoMudarSalvo));
       card.appendChild(topo);
 
@@ -1603,7 +1637,7 @@
       var v = el('div', 'vazio-caixa');
       var vi = el('span', 'vazio-ico'); vi.appendChild(ico(P.bookmark)); v.appendChild(vi);
       v.appendChild(el('strong', '', 'Nada salvo ainda'));
-      v.appendChild(el('p', '', 'Marque novidades, skills ou ferramentas para guardar aqui.'));
+      v.appendChild(el('p', '', 'Marque atualizações, skills ou ferramentas para guardar aqui.'));
       var b = el('button', 'bt p', 'Explorar');
       b.type = 'button';
       b.addEventListener('click', function () { irPara('inicio', 'ca'); });
@@ -1771,6 +1805,8 @@
       share: { titulo: i.titulo, interno: shareLink, externo: i.link },
       salvar: { chave: 'nov:' + i.link, nome: i.titulo },
       cabEsq: function (c) {
+        var marca = badgeMarca(marcaDaAtualizacao(i));
+        if (marca) c.appendChild(marca);
         var dt = el('time', 'nov-data', dataBR(i.data));
         dt.dateTime = i.data;
         c.appendChild(dt);
