@@ -59,7 +59,7 @@ describe('Skills da comunidade', () => {
     } finally { await b.close(); await server.close(); }
   });
 
-  it('filtros em pílulas: categoria, Da casa, ordem por estrelas e busca', async () => {
+  it('filtro em lista oculta: categoria, Da casa, ordem por estrelas e busca', async () => {
     const server = await startServer(); const b = await chromium.launch();
     try {
       const p = await b.newPage({ viewport: { width: 1280, height: 800 } });
@@ -70,6 +70,8 @@ describe('Skills da comunidade', () => {
       const num = s => Number(s.replace(/[^0-9]/g, ''));
       let est = (await p.locator('.skills-faixa-abertas .skill-estrelas').allInnerTexts()).map(num);
       for (let i = 1; i < est.length; i++) assert.ok(est[i - 1] >= est[i], 'ordem decrescente');
+      assert.equal(await p.locator('.filtro-painel').isVisible(), false);
+      await p.locator('.filtro-btn').click();
       await p.locator('.pilulas-ord .pilula[data-val="menos"]').click();
       est = (await p.locator('.skills-faixa-abertas .skill-estrelas').allInnerTexts()).map(num);
       for (let i = 1; i < est.length; i++) assert.ok(est[i - 1] <= est[i], 'ordem crescente');
@@ -79,6 +81,7 @@ describe('Skills da comunidade', () => {
       await p.locator('.pilulas-cat .pilula[data-val="Marketing e vendas"]').click();
       assert.equal(await p.locator('.skills-faixa-abertas .skill-ecard').count(), g.filter(x => x.categoria === 'Marketing e vendas').length);
       await p.locator('.pilulas-cat .pilula[data-val=""]').click();
+      await p.keyboard.press('Escape');
       await p.locator('.busca-inline input').fill('anthropic');
       assert.equal(await p.locator('.skills-faixa-abertas .skill-ecard').count(), g.filter(x => x.criador === 'Anthropic').length);
     } finally { await b.close(); await server.close(); }

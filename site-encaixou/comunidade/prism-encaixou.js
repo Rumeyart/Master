@@ -334,19 +334,19 @@ const ORBS_REAIS = {
     doneLabel: 'Link copiado',
     tip: 'Copiar',
     color: '#A5B4FC',
-    icon: `<path d="M-4.5 1.5 L-1.5 4.5 a3.2 3.2 0 0 0 4.5 0 L5.5 2 a3.2 3.2 0 0 0 0 -4.5 M4.5 -1.5 L1.5 -4.5 a3.2 3.2 0 0 0 -4.5 0 L-5.5 -2 a3.2 3.2 0 0 0 0 4.5"/>`,
+    icon: `<svg class="ce-sh-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>`,
   },
   wa: {
     doneLabel: 'WhatsApp',
     tip: 'WhatsApp',
-    color: '#6EE7B7',
-    icon: `<path d="M-6.2 -4.8 H6.2 a1.6 1.6 0 0 1 1.6 1.6 V2.4 a1.6 1.6 0 0 1 -1.6 1.6 H-1.4 L-5.2 6.8 V4 H-6.2 a1.6 1.6 0 0 1 -1.6 -1.6 V-3.2 a1.6 1.6 0 0 1 1.6 -1.6 Z"/>`,
+    color: '#25D366',
+    icon: `<svg class="ce-sh-ico ce-sh-wa" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#25D366"/><path fill="#FFFFFF" d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.39-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.21 3.07.15.2 2.1 3.2 5.08 4.49.71.3 1.26.49 1.69.62.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.69.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35ZM12.05 19.86h-.01a7.83 7.83 0 0 1-3.99-1.09l-.29-.17-2.96.78.79-2.89-.19-.3a7.82 7.82 0 0 1-1.2-4.17c0-4.32 3.52-7.84 7.85-7.84a7.8 7.8 0 0 1 5.54 2.3 7.79 7.79 0 0 1 2.29 5.55c0 4.32-3.52 7.83-7.83 7.83Zm6.67-14.51A9.38 9.38 0 0 0 12.05 2.6c-5.2 0-9.43 4.23-9.43 9.43 0 1.66.43 3.28 1.26 4.71L2.54 21.6l4.98-1.31a9.42 9.42 0 0 0 4.52 1.15h.01c5.2 0 9.43-4.23 9.43-9.43a9.37 9.37 0 0 0-2.76-6.66Z"/></svg>`,
   },
   ext: {
     doneLabel: 'Fonte aberta',
     tip: 'Fonte',
     color: '#7DD3FC',
-    icon: `<path d="M-5.2 5.2 L5.2 -5.2 M-1.2 -5.2 H5.2 V1.2"/>`,
+    icon: `<svg class="ce-sh-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>`,
   },
 };
 
@@ -356,6 +356,8 @@ export class EncaixadaShare extends PillShare {
     this.hintText = '';
     this._actions = [];
     this._resetTimer = 0;
+    this._tray = null;
+    this._trayOpen = false;
     this.wSpr.set(SHARE_BASE_W);
   }
 
@@ -370,28 +372,205 @@ export class EncaixadaShare extends PillShare {
   }
 
   _orbPositions() {
-    const n = this._actions.length;
-    if (n === 2) {
-      return [
-        { ax: CX - 52, ay: SHARE_PILL_Y - 76 },
-        { ax: CX + 52, ay: SHARE_PILL_Y - 76 },
-      ];
-    }
-    return [
-      { ax: CX - 82, ay: SHARE_PILL_Y - 68 },
-      { ax: CX,      ay: SHARE_PILL_Y - 94 },
-      { ax: CX + 82, ay: SHARE_PILL_Y - 68 },
-    ];
+    return this._actions.map(() => ({ ax: CX, ay: SHARE_PILL_Y }));
   }
 
   extraCss() {
     return `
-      .orb-tip {
-        font-size: 11.5px; font-weight: 700; fill: #F3F7FF; text-anchor: middle;
-        paint-order: stroke; stroke: rgba(5, 10, 24, 0.92); stroke-width: 3.5px; stroke-linejoin: round;
+      :host { position: relative; overflow: visible; }
+      .ce-share-tray {
+        position: absolute;
+        left: 50%;
+        bottom: calc(100% + 16px);
+        transform: translateX(-50%) translateY(8px) scale(0.96);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px;
+        border-radius: 999px;
+        background: rgba(8, 18, 42, 0.98);
+        border: 1px solid rgba(125, 211, 252, 0.40);
+        box-shadow: 0 20px 46px -12px rgba(0, 0, 0, 0.84), 0 0 0 1px rgba(255, 255, 255, 0.08) inset;
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        opacity: 0;
         pointer-events: none;
+        visibility: hidden;
+        transition: opacity 180ms cubic-bezier(0.22, 1, 0.36, 1), transform 180ms cubic-bezier(0.22, 1, 0.36, 1), visibility 180ms;
+        z-index: 60;
+        white-space: nowrap;
+      }
+      .ce-share-tray.is-open {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0) scale(1);
+        pointer-events: auto;
+        visibility: visible;
+      }
+      :host([data-theme="claro"]) .ce-share-tray {
+        background: rgba(255, 255, 255, 0.98);
+        border-color: rgba(15, 42, 92, 0.18);
+        box-shadow: 0 18px 38px -12px rgba(15, 36, 76, 0.28), 0 1px 0 rgba(255, 255, 255, 0.95) inset;
+      }
+      .ce-sh-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 44px;
+        padding: 0 16px;
+        border-radius: 999px;
+        border: 1px solid rgba(148, 184, 255, 0.26);
+        background: rgba(19, 36, 74, 0.92);
+        color: #f3f7ff;
+        font-family: inherit;
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1;
+        text-decoration: none;
+        cursor: pointer;
+        transition: background-color 150ms ease, border-color 150ms ease, transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .ce-sh-btn:hover {
+        background: rgba(30, 58, 118, 0.96);
+        border-color: rgba(56, 189, 248, 0.62);
+        transform: translateY(-1px);
+      }
+      .ce-sh-btn:active { transform: scale(0.97); }
+      .ce-sh-btn:focus-visible {
+        outline: 2px solid #22d3ee;
+        outline-offset: 2px;
+      }
+      .ce-sh-btn.is-wa {
+        border-color: rgba(37, 211, 102, 0.42);
+      }
+      .ce-sh-btn.is-wa:hover {
+        background: rgba(16, 62, 48, 0.94);
+        border-color: #25D366;
+      }
+      :host([data-theme="claro"]) .ce-sh-btn {
+        background: #f1f5fb;
+        border-color: rgba(15, 42, 92, 0.16);
+        color: #0b1730;
+      }
+      :host([data-theme="claro"]) .ce-sh-btn:hover {
+        background: #e2ecfb;
+        border-color: rgba(2, 132, 199, 0.50);
+      }
+      :host([data-theme="claro"]) .ce-sh-btn.is-wa {
+        background: #effbf3;
+        border-color: rgba(22, 163, 74, 0.36);
+        color: #0f3d23;
+      }
+      :host([data-theme="claro"]) .ce-sh-btn.is-wa:hover {
+        background: #dcfce7;
+        border-color: #16a34a;
+      }
+      .ce-sh-ico {
+        flex: none;
+        width: 19px;
+        height: 19px;
+        display: block;
+      }
+      .ce-sh-wa {
+        width: 22px;
+        height: 22px;
+      }
+      @media (max-width: 56rem) {
+        :host { position: static; }
+        .ce-share-tray {
+          position: absolute;
+          left: 0;
+          right: 0;
+          bottom: calc(100% + 12px);
+          transform: translateY(8px) scale(0.97);
+          justify-content: center;
+          flex-wrap: wrap;
+          border-radius: 22px;
+          padding: 10px;
+          gap: 8px;
+          white-space: normal;
+        }
+        .ce-share-tray.is-open {
+          transform: translateY(0) scale(1);
+        }
+        .ce-sh-btn {
+          flex: 1 1 auto;
+          min-width: 96px;
+          padding: 0 12px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .ce-share-tray, .ce-sh-btn { transition: none !important; }
       }
     `;
+  }
+
+  _buildTray() {
+    if (this._tray) this._tray.remove();
+    const tray = document.createElement('div');
+    tray.className = 'ce-share-tray';
+    tray.setAttribute('role', 'group');
+    tray.setAttribute('aria-label', 'Opções para compartilhar');
+    tray.innerHTML = this._actions.map((a, i) => {
+      const cls = 'ce-sh-btn' + (a.id === 'wa' ? ' is-wa' : '');
+      const lbl = a.id === 'link' ? 'Copiar' : a.tip;
+      if (a.id === 'link') {
+        return `<button type="button" class="${cls}" data-idx="${i}" aria-label="Copiar link">${a.icon}<span>${lbl}</span></button>`;
+      }
+      return `<a class="${cls}" data-idx="${i}" href="${a.href}" target="_blank" rel="noopener noreferrer" aria-label="${lbl} (abre em nova aba)">${a.icon}<span>${lbl}</span></a>`;
+    }).join('');
+    tray.querySelectorAll('.ce-sh-btn').forEach((elBtn) => {
+      elBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const idx = Number(elBtn.getAttribute('data-idx'));
+        const act = this._actions[idx];
+        if (!act) return;
+        if (act.id === 'link') {
+          e.preventDefault();
+          copiarReal(act.href);
+        }
+        this._finishAction(idx);
+      });
+    });
+    this.shadowRoot.appendChild(tray);
+    this._tray = tray;
+  }
+
+  _positionTray() {
+    if (!this._tray || window.innerWidth <= 896) {
+      if (this._tray) {
+        this._tray.style.left = '';
+        this._tray.style.right = '';
+        this._tray.style.transform = '';
+      }
+      return;
+    }
+    const bar = this.closest('.card-modal-prism-bar, .hero-acoes');
+    if (bar && this.parentElement) {
+      this._tray.style.left = '0';
+      this._tray.style.right = 'auto';
+      this._tray.style.transform = this._trayOpen ? 'translateY(0) scale(1)' : '';
+    } else {
+      this._tray.style.left = '50%';
+      this._tray.style.right = '';
+      this._tray.style.transform = this._trayOpen ? 'translateX(-50%) translateY(0) scale(1)' : '';
+    }
+    requestAnimationFrame(() => {
+      if (!this._tray || !this._trayOpen) return;
+      const r = this._tray.getBoundingClientRect();
+      const pad = 16;
+      const limite = this.closest('.card-modal, .hero-card') || document.documentElement;
+      const lr = limite.getBoundingClientRect ? limite.getBoundingClientRect() : { left: 0, right: window.innerWidth };
+      const minX = Math.max(pad, lr.left + pad);
+      const maxX = Math.min(window.innerWidth - pad, lr.right - pad);
+      let shift = 0;
+      if (r.left < minX) shift = minX - r.left;
+      else if (r.right > maxX) shift = maxX - r.right;
+      if (shift !== 0) {
+        const base = bar ? '' : '-50% + ';
+        this._tray.style.transform = `translateX(calc(${base}${shift.toFixed(1)}px)) translateY(0) scale(1)`;
+      }
+    });
   }
 
   connectedCallback() {
@@ -423,45 +602,33 @@ export class EncaixadaShare extends PillShare {
     if (closeIc) closeIc.setAttribute('transform', `translate(${CX - 34}, ${SHARE_PILL_Y})`);
 
     const orbsLayer = this.q('.orbs-layer');
-    if (orbsLayer) {
-      orbsLayer.innerHTML = this._actions.map((o, i) => `
-        <g class="orb-hit clickable" data-idx="${i}" transform="translate(${CX}, ${SHARE_PILL_Y})" opacity="0" role="button" aria-label="${o.tip}">
-          <circle cx="0" cy="0" r="22" fill="transparent"/>
-          <g class="orb-ic" fill="none" stroke="#E2EAF8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            ${o.icon}
-          </g>
-          <text class="orb-tip" x="0" y="-26" opacity="0">${o.tip}</text>
-        </g>`).join('');
-    }
-    this.orbEls = this.qa('.orb-hit');
+    if (orbsLayer) orbsLayer.innerHTML = '';
+    this.orbEls = [];
     const Spr = this.wSpr.constructor;
     this.orbSprs = this._actions.map(() => new Spr(0, 260, 20));
-    this.orbEls.forEach((orbEl, idx) => {
-      orbEl.addEventListener('pointerenter', () => { this.hovered = idx; this.kick(); });
-      orbEl.addEventListener('pointerleave', () => { if (this.hovered === idx) this.hovered = -1; this.kick(); });
-      orbEl.addEventListener('pointerup', (e) => {
-        e.stopPropagation();
-        if (this.mode === 'open') this._pickOrb(idx);
-      });
-    });
+    this._buildTray();
 
     this.setAttribute('role', 'button');
     this.setAttribute('tabindex', '0');
     this.setAttribute('aria-expanded', 'false');
     this.setAttribute('aria-label', 'Compartilhar');
-    aplicarTemaClaroNoGlass(this, document.documentElement.getAttribute('data-tema') === 'claro');
+    const claro = document.documentElement.getAttribute('data-tema') === 'claro';
+    this.setAttribute('data-theme', claro ? 'claro' : 'escuro');
+    aplicarTemaClaroNoGlass(this, claro);
 
     this._fora = (ev) => {
-      if (this.mode === 'open' && !this.contains(ev.target)) this.reset();
+      if (this._trayOpen && !ev.composedPath().includes(this)) this.reset();
     };
     this._esc = (ev) => {
-      if (ev.key === 'Escape' && this.mode === 'open') {
+      if (ev.key === 'Escape' && this._trayOpen) {
+        ev.preventDefault();
         ev.stopPropagation();
         this.reset();
-        this.focus();
+        this.focus({ preventScroll: true });
       }
     };
     this.addEventListener('keydown', (e) => {
+      if (e.target !== this) return;
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
         if (this.mode === 'idle') this._open(false);
@@ -474,29 +641,55 @@ export class EncaixadaShare extends PillShare {
   disconnectedCallback() {
     clearTimeout(this._resetTimer);
     document.removeEventListener('click', this._fora);
-    document.removeEventListener('keydown', this._esc);
+    document.removeEventListener('keydown', this._esc, true);
     super.disconnectedCallback();
   }
 
   _open() {
     clearTimeout(this._resetTimer);
     this.mode = 'open';
+    this._trayOpen = true;
     this.autoDemo = false;
     this.openT = 0;
     this.flags = {};
-    this.wSpr.target = 128;
-    this.orbSprs.forEach((s) => { s.target = 1; });
+    this.wSpr.target = 136;
+    if (this._tray) this._tray.classList.add('is-open');
+    this._positionTray();
     this.setAttribute('aria-expanded', 'true');
+    this.setAttribute('aria-label', 'Fechar opções de compartilhamento');
     setTimeout(() => document.addEventListener('click', this._fora), 0);
-    document.addEventListener('keydown', this._esc);
+    document.addEventListener('keydown', this._esc, true);
     if (semMovimento()) {
       this.openT = 1;
-      this.wSpr.set(128);
-      this.orbSprs.forEach((s) => s.set(1));
+      this.wSpr.set(136);
       this.stepFrame(0.016);
     } else {
       this.kick();
     }
+  }
+
+  _finishAction(idx) {
+    const act = this._actions[idx];
+    if (!act) return;
+    this._trayOpen = false;
+    if (this._tray) this._tray.classList.remove('is-open');
+    this.chosen = idx;
+    this.mode = 'done';
+    this.doneT = 0;
+    this.q('.lbl-done').textContent = act.doneLabel;
+    this.setAttribute('aria-expanded', 'false');
+    this.setAttribute('aria-label', act.doneLabel);
+    document.removeEventListener('click', this._fora);
+    document.removeEventListener('keydown', this._esc, true);
+    if (semMovimento()) {
+      this.doneT = 1.2;
+      this.stepFrame(0.016);
+    } else {
+      this.kick();
+    }
+    this._resetTimer = setTimeout(() => {
+      if (this.isConnected && this.mode === 'done') this.reset();
+    }, 2400);
   }
 
   _pickOrb(idx) {
@@ -507,24 +700,18 @@ export class EncaixadaShare extends PillShare {
     } else if (act.href) {
       window.open(act.href, '_blank', 'noopener,noreferrer');
     }
-    this.chosen = idx;
-    this.mode = 'absorbing';
-    this.absT = 0;
-    this.q('.lbl-done').textContent = act.doneLabel;
-    this.orbSprs.forEach((s) => { s.target = 0; });
-    this.setAttribute('aria-expanded', 'false');
-    document.removeEventListener('click', this._fora);
-    document.removeEventListener('keydown', this._esc);
-    this.kick();
-    this._resetTimer = setTimeout(() => {
-      if (this.isConnected && this.mode === 'done') this.reset();
-    }, 2400);
+    this._finishAction(idx);
   }
 
   reset() {
     clearTimeout(this._resetTimer);
+    this._trayOpen = false;
+    if (this._tray) {
+      this._tray.classList.remove('is-open');
+      this._tray.style.transform = '';
+    }
     document.removeEventListener('click', this._fora);
-    document.removeEventListener('keydown', this._esc);
+    document.removeEventListener('keydown', this._esc, true);
     super.reset();
     this.wSpr.set(SHARE_BASE_W);
     this.orbSprs.forEach((s) => s.set(0));
@@ -534,20 +721,13 @@ export class EncaixadaShare extends PillShare {
       lblShare.setAttribute('x', String(CX + 12));
     }
     this.setAttribute('aria-expanded', 'false');
+    this.setAttribute('aria-label', 'Compartilhar');
     this.stepFrame(0.016);
   }
 
   stepFrame(dt) {
-    const pos = this._orbPositions();
     if (this.mode === 'open') {
       this.openT += dt;
-    } else if (this.mode === 'absorbing') {
-      this.absT += dt;
-      if (this.absT >= 0.42 && !this.flags.doneTrig) {
-        this.flags.doneTrig = true;
-        this.mode = 'done';
-        this.doneT = 0;
-      }
     } else if (this.mode === 'done') {
       this.doneT += dt;
     }
@@ -556,53 +736,11 @@ export class EncaixadaShare extends PillShare {
     const sc = this.scaleSpr.step(dt);
     this.q('.scale-wrap').setAttribute('transform', `translate(${CX},${SHARE_PILL_Y}) scale(${sc.toFixed(4)})`);
 
-    const orbStates = this._actions.map((o, i) => {
-      const delay = i * 0.04;
-      const spr = this.orbSprs[i];
-      if (this.mode === 'open') spr.target = this.openT > delay ? 1 : 0;
-      else if (this.mode === 'absorbing') spr.target = 0;
-      const p = clamp(spr.step(dt), 0, 1.15);
-      const hoverLift = this.mode === 'open' && this.hovered === i ? -4.5 : 0;
-      const ox = lerp(CX, pos[i].ax, p);
-      const oy = lerp(SHARE_PILL_Y, pos[i].ay + hoverLift, p);
-      const r = lerp(12, this.hovered === i ? 22 : 19.5, clamp(p));
-      const k = lerp(34, 10, smoothstep(seg(p, 0.45, 0.85)));
-      return { p, ox, oy, r, k, color: o.color };
-    });
-
     const hc = this.q('.hover-caustic');
-    if (this.mode === 'open' && this.hovered >= 0 && orbStates[this.hovered]) {
-      const os = orbStates[this.hovered];
-      hc.setAttribute('opacity', '0.95');
-      hc.setAttribute('cx', os.ox.toFixed(1));
-      hc.setAttribute('cy', os.oy.toFixed(1));
-    } else {
-      hc.setAttribute('opacity', '0');
-    }
+    if (hc) hc.setAttribute('opacity', '0');
 
-    const splash = this.mode === 'absorbing' ? Math.sin(seg(this.absT, 0.14, 0.42) * Math.PI) * 6 : 0;
-    const sdf = (px, py) => {
-      let d = sdCapsuleH(px, py, CX, SHARE_PILL_Y, w, SHARE_BASE_H + splash * 0.4);
-      for (let i = 0; i < orbStates.length; i++) {
-        const os = orbStates[i];
-        if (os.p > 0.03) d = smin(d, sdCircle(px, py, os.ox, os.oy, os.r), os.k);
-      }
-      return d;
-    };
-    this.applyGlass(sdf, { x0: 96, x1: 324, y0: 42, y1: SHARE_PILL_Y + 48 });
-
-    this.orbEls.forEach((el, i) => {
-      const os = orbStates[i];
-      if (!os) return;
-      const op = ease.outCubic(seg(os.p, 0.35, 0.78));
-      el.setAttribute('opacity', op.toFixed(3));
-      el.style.pointerEvents = this.mode === 'open' && os.p > 0.7 ? 'auto' : 'none';
-      const icScale = lerp(0.65, this.hovered === i ? 1.1 : 1, clamp(os.p));
-      el.setAttribute('transform', `translate(${os.ox.toFixed(2)}, ${os.oy.toFixed(2)}) scale(${icScale.toFixed(3)})`);
-      el.querySelector('.orb-ic').setAttribute('stroke', this.hovered === i ? os.color : '#E2EAF8');
-      const tip = el.querySelector('.orb-tip');
-      if (tip) tip.setAttribute('opacity', this.mode === 'open' && os.p > 0.8 ? (this.hovered === i ? '1' : '0.9') : '0');
-    });
+    const sdf = (px, py) => sdCapsuleH(px, py, CX, SHARE_PILL_Y, w, SHARE_BASE_H);
+    this.applyGlass(sdf, { x0: 96, x1: 324, y0: SHARE_PILL_Y - 40, y1: SHARE_PILL_Y + 48 });
 
     const lblShare = this.q('.lbl-share');
     if (this.mode === 'open') {
@@ -650,12 +788,8 @@ export class EncaixadaShare extends PillShare {
     }
 
     if (semMovimento()) return false;
-    const orbsBusy = this.orbSprs.some((s) => !s.settled(0.004));
     return (
-      this.mode === 'open' ||
-      this.mode === 'absorbing' ||
       (this.mode === 'done' && this.doneT < 1.9) ||
-      orbsBusy ||
       !this.wSpr.settled() ||
       !this.scaleSpr.settled(0.002)
     );
@@ -798,6 +932,7 @@ window.PRISM_ENCAIXADA = {
   syncTheme(claro) {
     document.querySelectorAll('encaixada-theme, encaixada-copy, encaixada-share, encaixada-search').forEach((el) => {
       aplicarTemaClaroNoGlass(el, claro);
+      if (el.tagName === 'ENCAIXADA-SHARE') el.setAttribute('data-theme', claro ? 'claro' : 'escuro');
       if (el.tagName.toLowerCase() === 'encaixada-theme' && typeof el.setDark === 'function') {
         el.setDark(!claro, true);
       }

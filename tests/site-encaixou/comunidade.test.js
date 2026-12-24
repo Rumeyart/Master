@@ -73,7 +73,7 @@ describe('Comunidade', () => {
     const t = await p.locator('#lista').innerText();
     assert.ok(!/passo|\d+ de \d+/i.test(t), 'sem passo X de Y');
     assert.equal(await p.locator('.trilha, .trilha-prog, [role="progressbar"]').count(), 0);
-    assert.equal(await p.locator('#lista a[href*="wa.me"]').count(), 0, 'sem etapa de reportar no WhatsApp');
+    assert.equal(await p.locator('#lista a[href*="wa.me/5511990234473"]').count(), 0, 'sem etapa de reportar no WhatsApp');
     const mapa = p.locator('.exp-card');
     const titulos = (await mapa.locator('.exp-card-tit').allInnerTexts()).map(x => x.trim());
     assert.deepEqual(titulos, ['Skills', 'Ferramentas', 'Salvos', 'Gratuito para membros', 'Seja um apoiador', 'Para meu negócio']);
@@ -211,11 +211,15 @@ describe('Comunidade', () => {
     it('recarregar em ' + caso.nome + ' mantém a tela, o filtro e a busca', async () => {
       const { ctx, p, erros } = await abrir(APP, { viewport: { width: 1180, height: 820 } });
       await ir(p, caso.nome);
+      await p.locator('.filtro-btn').click();
       await p.locator(caso.filtro).click();
+      await p.keyboard.press('Escape');
       await p.locator('.busca-inline input').fill(caso.busca);
       await p.reload();
       assert.equal(await p.locator('.pag-tit').innerText(), caso.nome);
+      await p.locator('.filtro-btn').click();
       assert.equal(await p.locator(caso.filtro).getAttribute('aria-pressed'), 'true');
+      await p.keyboard.press('Escape');
       assert.equal(await p.locator('.busca-inline input').inputValue(), caso.busca);
       assert.equal((await p.locator('nav.menus .menu-b[aria-current="page"] .menu-t').innerText()).trim(), caso.nome);
       await p.goto(server.url + '/');

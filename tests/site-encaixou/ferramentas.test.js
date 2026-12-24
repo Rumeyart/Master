@@ -58,17 +58,64 @@ describe('Ferramentas', () => {
     assert.ok((await p.locator('.card-modal .ferr-preco-box').innerText()).includes(g[0].preco));
   }));
 
-  it('filtros em pílulas: Só gratuitas, Pago e por categoria', () => abrir(async (p, ctx, server) => {
+  it('filtro em lista oculta: abre ao clicar, fecha no Esc/fora, limpa e filtra Só gratuitas, Pago e categoria', () => abrir(async (p, ctx, server) => {
     await p.goto(server.url + URL_FB);
     const g = gabarito();
+    const btn = p.locator('.filtro-btn');
+    const painel = p.locator('.filtro-painel');
+    assert.equal(await btn.getAttribute('aria-expanded'), 'false');
+    assert.equal(await painel.isVisible(), false, 'painel comeca oculto');
+    await btn.click();
+    assert.equal(await btn.getAttribute('aria-expanded'), 'true');
+    assert.equal(await painel.isVisible(), true);
     await p.locator('.pilulas-preco .pilula[data-val="Grátis"]').click();
     assert.equal(await p.locator('.ferr-ecard').count(), g.filter(x => x.selo === 'Grátis').length);
+    assert.match(await btn.innerText(), /Só gratuitas/);
     await p.locator('.pilulas-preco .pilula[data-val="Pago"]').click();
     assert.equal(await p.locator('.ferr-ecard').count(), g.filter(x => x.selo === 'Pago').length);
     await p.locator('.pilulas-preco .pilula[data-val=""]').click();
     await p.locator('.pilulas-cat .pilula[data-val="Voz, TTS e transcrição"]').click();
     assert.equal(await p.locator('.ferr-ecard').count(), g.filter(x => x.categoria === 'Voz, TTS e transcrição').length);
     assert.deepEqual(await p.locator('.cat-grupo .cat-tit').allInnerTexts(), ['Voz, TTS e transcrição']);
+    await p.keyboard.press('Escape');
+    assert.equal(await painel.isVisible(), false, 'Esc fecha painel');
+    assert.equal(await btn.evaluate(el => document.activeElement === el), true, 'foco volta para botao');
+    await btn.click();
+    await p.locator('.filtro-limpar').click();
+    assert.equal(await p.locator('.ferr-ecard').count(), 54);
+    await p.locator('.pag-tit').click();
+    assert.equal(await painel.isVisible(), false, 'clicar fora fecha painel');
+  }));
+
+  it('compartilhar no detalhe: 3 botoes grandes >= 44px, WhatsApp real e Esc fecha so o menu', () => abrir(async (p, ctx, server) => {
+    await p.goto(server.url + URL_FB);
+    await p.locator('.ferr-ecard .ecard-corpo').first().click();
+    await p.locator('.card-modal').waitFor();
+    await p.locator('encaixada-share').click();
+    await p.waitForTimeout(250);
+    const info = await p.locator('encaixada-share').evaluate(el => {
+      const btns = [...el.shadowRoot.querySelectorAll('.ce-sh-btn')].map(b => {
+        const r = b.getBoundingClientRect();
+        return {
+          txt: b.textContent.trim(),
+          h: r.height,
+          w: r.width,
+          fontSize: parseFloat(getComputedStyle(b).fontSize),
+          hasWaLogo: !!b.querySelector('svg.ce-sh-wa circle[fill="#25D366"]')
+        };
+      });
+      return btns;
+    });
+    assert.equal(info.length, 3);
+    assert.deepEqual(info.map(b => b.txt), ['Copiar', 'WhatsApp', 'Fonte']);
+    info.forEach(b => {
+      assert.ok(b.h >= 44, b.txt + ' altura >= 44px: ' + b.h);
+      assert.ok(b.fontSize >= 13.5, b.txt + ' fonte legivel: ' + b.fontSize);
+    });
+    assert.equal(info[1].hasWaLogo, true, 'WhatsApp tem logo real');
+    await p.keyboard.press('Escape');
+    assert.equal(await p.locator('encaixada-share').getAttribute('aria-expanded'), 'false');
+    assert.equal(await p.locator('.card-modal').count(), 1, 'Esc fecha compartilhar sem fechar modal');
   }));
 
   it('celular: sem rolagem lateral', () => abrir(async (p, ctx, server) => {

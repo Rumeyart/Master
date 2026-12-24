@@ -98,8 +98,10 @@ describe('Novidades', () => {
     assert.match(await fonte.getAttribute('rel'), /noopener noreferrer/);
   }));
 
-  it('filtros em pílulas por edição', () => abrir(async (p, ctx, server) => {
+  it('filtro em lista oculta por edição', () => abrir(async (p, ctx, server) => {
     await p.goto(server.url + URL_NV);
+    assert.equal(await p.locator('.filtro-painel').isVisible(), false);
+    await p.locator('.filtro-btn').click();
     await p.locator('.pilulas-edicao .pilula[data-val="Edição de 16/12/2026"]').click();
     assert.equal(await p.locator('.nov-ecard').count(), 8);
     await p.locator('.pilulas-edicao .pilula[data-val="Edição de 17/12/2026"]').click();
@@ -111,7 +113,9 @@ describe('Novidades', () => {
   it('mini-card amplia dentro do modal com texto inteiro e fecha com Esc devolvendo foco', () => abrir(async (p, ctx, server) => {
     await p.goto(server.url + URL_NV);
     const d = dados().filter(n => n.edicao === '2026-12-16');
+    await p.locator('.filtro-btn').click();
     await p.locator('.pilulas-edicao .pilula[data-val="Edição de 16/12/2026"]').click();
+    await p.keyboard.press('Escape');
     await p.locator('.nov-ecard .ecard-corpo').nth(2).click();
     await p.locator('.card-modal').waitFor();
     const mini = p.locator('.card-modal button.nov-mini', { hasText: 'Custo previsto' });

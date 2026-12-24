@@ -321,8 +321,8 @@
   }
 
   function coresAurora(tema) {
-    if (tema === 'claro') return { colors: '#38bdf8 #3b82f6 #a78bfa #fb923c', dim: '0.06' };
-    return { colors: '#00d8ff #2563eb #7c3aed #ff5a0a', dim: '0.30' };
+    if (tema === 'claro') return { colors: '#bae6fd #93c5fd #c4b5fd #dbeafe', dim: '0.02' };
+    return { colors: '#0ea5e9 #2563eb #4f46e5 #1e3a8a', dim: '0.52' };
   }
 
   function dataBR(iso) {
@@ -1200,81 +1200,248 @@
   }
 
   // ---------- Tela Novidades (grade de cards compactos + filtros em pílula) ----------
-  function cabecalhoPagina(main, titulo, subtitulo, placeholderBusca, onInput) {
+  var _filtroCleanup = null;
+  function limparListenersFiltro() {
+    if (_filtroCleanup) { _filtroCleanup(); _filtroCleanup = null; }
+  }
+
+  function cabecalhoPagina(main, titulo, subtitulo, placeholderBusca, onInput, filtroDrop) {
+    if (!filtroDrop) limparListenersFiltro();
     var cab = el('header', 'pag-cab');
     var esq = el('div', 'pag-cab-tx');
     esq.appendChild(el('h1', 'pag-tit', titulo));
     esq.appendChild(el('span', 'pag-sub', subtitulo));
     cab.appendChild(esq);
-    if (placeholderBusca) {
-      var bl = el('label', 'busca-inline');
-      bl.appendChild(ico(P.search));
-      var inp = el('input');
-      inp.type = 'search';
-      inp.value = estado.busca;
-      inp.placeholder = placeholderBusca;
-      inp.setAttribute('aria-label', placeholderBusca);
-      inp.setAttribute('data-foco', 'busca');
-      inp.addEventListener('input', function () {
-        estado.busca = inp.value;
-        gravarAtual();
-        onInput();
-      });
-      bl.appendChild(inp);
-      cab.appendChild(bl);
-      cab._inp = inp;
+    if (placeholderBusca || filtroDrop) {
+      var controles = el('div', 'pag-controles');
+      if (placeholderBusca) {
+        var bl = el('label', 'busca-inline');
+        bl.appendChild(ico(P.search));
+        var inp = el('input');
+        inp.type = 'search';
+        inp.value = estado.busca;
+        inp.placeholder = placeholderBusca;
+        inp.setAttribute('aria-label', placeholderBusca);
+        inp.setAttribute('data-foco', 'busca');
+        inp.addEventListener('input', function () {
+          estado.busca = inp.value;
+          gravarAtual();
+          onInput();
+        });
+        bl.appendChild(inp);
+        controles.appendChild(bl);
+        cab._inp = inp;
+      }
+      if (filtroDrop) controles.appendChild(filtroDrop);
+      cab.appendChild(controles);
     }
     main.appendChild(cab);
     return cab;
   }
 
-  function barraPilulas(rotulo, opcoes, ativo, onEscolher, clsExtra) {
-    var g = el('div', 'pilulas ' + (clsExtra || ''));
-    g.setAttribute('role', 'group');
-    g.setAttribute('aria-label', rotulo);
-    opcoes.forEach(function (o) {
-      var b = el('button', 'pilula' + (o.cls ? ' ' + o.cls : ''));
-      b.type = 'button';
-      b.setAttribute('data-val', o.valor);
-      b.setAttribute('aria-pressed', String(ativo === o.valor));
-      b.textContent = o.rotulo;
-      b.addEventListener('click', function () { onEscolher(o.valor); });
-      g.appendChild(b);
+  function criarFiltroSuspenso(idUnico, secoes, aoLimpar) {
+    limparListenersFiltro();
+    var wrap = el('div', 'filtro-drop');
+    var painelId = 'filtro-painel-' + idUnico;
+    var btn = el('button', 'filtro-btn');
+    btn.type = 'button';
+    btn.setAttribute('aria-expanded', 'false');
+    btn.setAttribute('aria-haspopup', 'dialog');
+    btn.setAttribute('aria-controls', painelId);
+    btn.appendChild(ico('M4 6h16M7 12h10M10 18h4', 'filtro-ico'));
+    var btnTx = el('span', 'filtro-btn-tx', 'Filtros');
+    btn.appendChild(btnTx);
+    var badge = el('span', 'filtro-badge', '');
+    badge.hidden = true;
+    btn.appendChild(badge);
+    btn.appendChild(ico(P.chevronDown, 'filtro-chev'));
+    wrap.appendChild(btn);
+
+    var painel = el('div', 'filtro-painel');
+    painel.id = painelId;
+    painel.setAttribute('role', 'dialog');
+    painel.setAttribute('aria-label', 'Filtros');
+    painel.hidden = true;
+
+    var pCab = el('div', 'filtro-painel-cab');
+    pCab.appendChild(el('span', 'filtro-painel-tit', 'Filtros'));
+    var btLimpar = el('button', 'filtro-limpar', 'Limpar filtros');
+    btLimpar.type = 'button';
+    btLimpar.addEventListener('click', function () {
+      aoLimpar();
+      sincronizar();
     });
-    return g;
+    pCab.appendChild(btLimpar);
+    painel.appendChild(pCab);
+
+    var pCorpo = el('div', 'filtro-painel-corpo');
+    var gruposDom = [];
+    secoes.forEach(function (sec) {
+      var box = el('section', 'filtro-secao');
+      box.appendChild(el('h3', 'filtro-secao-tit', sec.titulo));
+      var ops = el('div', 'filtro-ops ' + (sec.cls || '') + (sec.opcoes.length > 5 ? ' filtro-ops-grade' : ''));
+      ops.setAttribute('role', 'group');
+      ops.setAttribute('aria-label', sec.ariaLabel || sec.titulo);
+      var botoes = [];
+      sec.opcoes.forEach(function (o) {
+        var b = el('button', 'pilula filtro-op' + (o.cls ? ' ' + o.cls : ''));
+        b.type = 'button';
+        b.setAttribute('data-val', o.valor);
+        var ativo = sec.get() === o.valor;
+        b.setAttribute('aria-pressed', String(ativo));
+        var lbl = el('span', 'filtro-op-tx', o.rotulo);
+        b.appendChild(lbl);
+        var ck = ico(P.check, 'filtro-op-ck');
+        b.appendChild(ck);
+        b.addEventListener('click', function () {
+          sec.set(o.valor);
+          sincronizar();
+        });
+        ops.appendChild(b);
+        botoes.push({ el: b, val: o.valor, rotulo: o.rotulo });
+      });
+      box.appendChild(ops);
+      pCorpo.appendChild(box);
+      gruposDom.push({ sec: sec, botoes: botoes });
+    });
+    painel.appendChild(pCorpo);
+
+    var pRod = el('div', 'filtro-painel-rod');
+    var cont = el('span', 'filtro-cont', '');
+    pRod.appendChild(cont);
+    var btFechar = el('button', 'filtro-fechar', 'Ver resultados');
+    btFechar.type = 'button';
+    btFechar.addEventListener('click', function () { fechar(true); });
+    pRod.appendChild(btFechar);
+    painel.appendChild(pRod);
+
+    wrap.appendChild(painel);
+
+    var aberto = false;
+    function sincronizar() {
+      var ativos = [];
+      gruposDom.forEach(function (g) {
+        var val = g.sec.get();
+        var padrao = g.sec.padrao || '';
+        g.botoes.forEach(function (b) {
+          b.el.setAttribute('aria-pressed', String(b.val === val));
+        });
+        if (val !== padrao) {
+          var achado = g.botoes.filter(function (b) { return b.val === val; })[0];
+          if (achado) ativos.push(g.sec.resumo ? g.sec.resumo(achado.rotulo) : achado.rotulo);
+        }
+      });
+      var n = ativos.length;
+      btn.setAttribute('data-ativo', String(n > 0));
+      badge.hidden = n === 0;
+      badge.textContent = n > 0 ? String(n) : '';
+      btnTx.textContent = n > 0 ? ativos.join(' · ') : 'Filtros';
+      btn.title = n > 0 ? 'Filtros ativos: ' + ativos.join(', ') : 'Abrir filtros';
+      btLimpar.disabled = n === 0;
+    }
+
+    function abrir() {
+      if (aberto) return;
+      aberto = true;
+      painel.hidden = false;
+      btn.setAttribute('aria-expanded', 'true');
+      wrap.classList.add('is-aberto');
+      posicionar();
+    }
+    function fechar(devolverFoco) {
+      if (!aberto) return;
+      aberto = false;
+      painel.hidden = true;
+      btn.setAttribute('aria-expanded', 'false');
+      wrap.classList.remove('is-aberto');
+      if (devolverFoco && btn.isConnected) btn.focus({ preventScroll: true });
+    }
+    function posicionar() {
+      if (window.innerWidth <= 896) {
+        painel.style.maxHeight = '';
+        return;
+      }
+      var r = btn.getBoundingClientRect();
+      var espacoAbaixo = Math.max(280, window.innerHeight - r.bottom - 20);
+      painel.style.maxHeight = Math.min(640, espacoAbaixo) + 'px';
+    }
+
+    btn.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      if (aberto) fechar(false);
+      else abrir();
+    });
+
+    function aoClicarFora(ev) {
+      if (!wrap.isConnected) { limparListenersFiltro(); return; }
+      if (aberto && !wrap.contains(ev.target)) fechar(false);
+    }
+    function aoTecla(ev) {
+      if (!wrap.isConnected) { limparListenersFiltro(); return; }
+      if (ev.key === 'Escape' && aberto) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        fechar(true);
+      }
+    }
+    function aoRedimensionar() {
+      if (aberto) posicionar();
+    }
+    document.addEventListener('click', aoClicarFora);
+    document.addEventListener('keydown', aoTecla, true);
+    window.addEventListener('resize', aoRedimensionar);
+    _filtroCleanup = function () {
+      document.removeEventListener('click', aoClicarFora);
+      document.removeEventListener('keydown', aoTecla, true);
+      window.removeEventListener('resize', aoRedimensionar);
+    };
+
+    sincronizar();
+    wrap._atualizarContagem = function (n, singular, plural) {
+      cont.textContent = n === 0 ? 'Nenhum resultado' : (n + ' ' + (n === 1 ? singular : plural));
+    };
+    wrap._sincronizar = sincronizar;
+    return wrap;
   }
 
   function paginaNovidades(main, menu) {
     var f = estado.filtros[menu.id] = estado.filtros[menu.id] || {};
     var edicoes = [];
     menu.itens.forEach(function (i) { if (edicoes.indexOf(i.categoria) < 0) edicoes.push(i.categoria); });
-
-    var cab = cabecalhoPagina(main, 'Atualizações', menu.itens.length + ' atualizações em ' + edicoes.length + (edicoes.length === 1 ? ' edição' : ' edições'), 'Buscar em atualizações', montar);
-
-    var barras = el('div', 'filtros-wrap');
-    var barEd = barraPilulas('Filtrar por edição',
-      [{ valor: '', rotulo: 'Todas as edições' }].concat(edicoes.map(function (e) { return { valor: e, rotulo: e.replace(/^Edição de /, '') }; })),
-      f.categoria || '',
-      function (v) { f.categoria = v; gravarAtual(); sincronizarPills(); montar(); },
-      'pilulas-edicao'
-    );
     var custos = ['Grátis', 'Freemium', 'Pago'].filter(function (c) {
       return menu.itens.some(function (i) { var m = /^(Pago|Grátis|Freemium)\b/.exec(i.custo); return m && m[1] === c; });
     });
-    var barCusto = custos.length ? barraPilulas('Filtrar por custo',
-      [{ valor: '', rotulo: 'Todos os custos' }].concat(custos.map(function (c) { return { valor: c, rotulo: c, cls: 'pilula-' + (SELO[c] || '') }; })),
-      f.selo || '',
-      function (v) { f.selo = v; gravarAtual(); sincronizarPills(); montar(); },
-      'pilulas-custo'
-    ) : null;
-    barras.appendChild(barEd);
-    if (barCusto) barras.appendChild(barCusto);
-    main.appendChild(barras);
 
-    function sincronizarPills() {
-      barEd.querySelectorAll('.pilula').forEach(function (p) { p.setAttribute('aria-pressed', String(p.getAttribute('data-val') === (f.categoria || ''))); });
-      if (barCusto) barCusto.querySelectorAll('.pilula').forEach(function (p) { p.setAttribute('aria-pressed', String(p.getAttribute('data-val') === (f.selo || ''))); });
+    var secoesFiltro = [];
+    if (custos.length) {
+      secoesFiltro.push({
+        titulo: 'Custo',
+        ariaLabel: 'Filtrar por custo',
+        cls: 'pilulas-custo',
+        padrao: '',
+        get: function () { return f.selo || ''; },
+        set: function (v) { f.selo = v; gravarAtual(); montar(); },
+        opcoes: [{ valor: '', rotulo: 'Todos os custos' }].concat(custos.map(function (c) { return { valor: c, rotulo: c, cls: 'pilula-' + (SELO[c] || '') }; }))
+      });
     }
+    secoesFiltro.push({
+      titulo: 'Edição',
+      ariaLabel: 'Filtrar por edição',
+      cls: 'pilulas-edicao',
+      padrao: '',
+      get: function () { return f.categoria || ''; },
+      set: function (v) { f.categoria = v; gravarAtual(); montar(); },
+      opcoes: [{ valor: '', rotulo: 'Todas as edições' }].concat(edicoes.map(function (e) { return { valor: e, rotulo: e.replace(/^Edição de /, '') }; }))
+    });
+
+    var filtroDrop = criarFiltroSuspenso('nov', secoesFiltro, function () {
+      f.categoria = '';
+      f.selo = '';
+      gravarAtual();
+      montar();
+    });
+
+    var cab = cabecalhoPagina(main, 'Atualizações', menu.itens.length + ' atualizações em ' + edicoes.length + (edicoes.length === 1 ? ' edição' : ' edições'), 'Buscar em atualizações', montar, filtroDrop);
 
     var grade = el('div', 'cards-grade grade-nov');
     main.appendChild(grade);
@@ -1323,17 +1490,47 @@
       grade.textContent = '';
       vis.forEach(function (c) { grade.appendChild(c.el); });
       vazio.hidden = vis.length > 0;
+      filtroDrop._atualizarContagem(vis.length, 'atualização', 'atualizações');
     }
     montar();
     if (cab._inp) cab._inp.value = estado.busca;
   }
 
-  // ---------- Tela Skills (guia fechado + faixa Da casa + grade com pílulas) ----------
+  // ---------- Tela Skills (guia fechado + faixa Da casa + filtro suspenso) ----------
   function paginaSkills(main, menu) {
     var f = estado.filtros[menu.id] = estado.filtros[menu.id] || {};
     if (f.ordem !== 'menos') f.ordem = 'mais';
 
-    cabecalhoPagina(main, 'Skills', menu.itens.length + ' skills prontas para agentes de IA', 'Buscar skill, tema ou criador', montar);
+    var temas = [];
+    menu.itens.forEach(function (i) { if (i.aberta && temas.indexOf(i.categoria) < 0) temas.push(i.categoria); });
+
+    var filtroDrop = criarFiltroSuspenso('sk', [
+      {
+        titulo: 'Ordenar',
+        ariaLabel: 'Ordenar por estrelas',
+        cls: 'pilulas-ord',
+        padrao: 'mais',
+        get: function () { return f.ordem; },
+        set: function (v) { f.ordem = v; gravarAtual(); montar(); },
+        opcoes: [{ valor: 'mais', rotulo: 'Mais estrelas' }, { valor: 'menos', rotulo: 'Menos estrelas' }]
+      },
+      {
+        titulo: 'Categoria',
+        ariaLabel: 'Filtrar skills por categoria',
+        cls: 'pilulas-cat',
+        padrao: '',
+        get: function () { return f.categoria || ''; },
+        set: function (v) { f.categoria = v; gravarAtual(); montar(); },
+        opcoes: [{ valor: '', rotulo: 'Todas' }, { valor: 'Feitas pela encaixou', rotulo: 'Da casa (7)', cls: 'pilula-casa' }].concat(temas.map(function (t) { return { valor: t, rotulo: t }; }))
+      }
+    ], function () {
+      f.categoria = '';
+      f.ordem = 'mais';
+      gravarAtual();
+      montar();
+    });
+
+    cabecalhoPagina(main, 'Skills', menu.itens.length + ' skills prontas para agentes de IA', 'Buscar skill, tema ou criador', montar, filtroDrop);
 
     // Card grande fechado no topo: Como usar uma skill?
     var guia = el('details', 'guia-card');
@@ -1363,31 +1560,6 @@
     corpoGuia.appendChild(ol);
     guia.appendChild(corpoGuia);
     main.appendChild(guia);
-
-    // Filtros em pílulas
-    var temas = [];
-    menu.itens.forEach(function (i) { if (i.aberta && temas.indexOf(i.categoria) < 0) temas.push(i.categoria); });
-    var barras = el('div', 'filtros-wrap');
-    var barCat = barraPilulas('Filtrar skills por categoria',
-      [{ valor: '', rotulo: 'Todas' }, { valor: 'Feitas pela encaixou', rotulo: 'Da casa (7)', cls: 'pilula-casa' }].concat(temas.map(function (t) { return { valor: t, rotulo: t }; })),
-      f.categoria || '',
-      function (v) { f.categoria = v; gravarAtual(); sincronizarPills(); montar(); },
-      'pilulas-cat'
-    );
-    var barOrd = barraPilulas('Ordenar por estrelas',
-      [{ valor: 'mais', rotulo: 'Mais estrelas' }, { valor: 'menos', rotulo: 'Menos estrelas' }],
-      f.ordem,
-      function (v) { f.ordem = v; gravarAtual(); sincronizarPills(); montar(); },
-      'pilulas-ord'
-    );
-    barras.appendChild(barCat);
-    barras.appendChild(barOrd);
-    main.appendChild(barras);
-
-    function sincronizarPills() {
-      barCat.querySelectorAll('.pilula').forEach(function (p) { p.setAttribute('aria-pressed', String(p.getAttribute('data-val') === (f.categoria || ''))); });
-      barOrd.querySelectorAll('.pilula').forEach(function (p) { p.setAttribute('aria-pressed', String(p.getAttribute('data-val') === f.ordem)); });
-    }
 
     // Faixa própria das 7 skills do Caio
     var faixaCasa = el('section', 'skills-faixa-casa');
@@ -1487,12 +1659,14 @@
       abGrade.textContent = '';
       visAb.forEach(function (c) { abGrade.appendChild(c.el); });
       faixaAbertas.hidden = visAb.length === 0;
-      vazio.hidden = (visCasa.length + visAb.length) > 0;
+      var tot = visCasa.length + visAb.length;
+      vazio.hidden = tot > 0;
+      filtroDrop._atualizarContagem(tot, 'skill', 'skills');
     }
     montar();
   }
 
-  // ---------- Tela Ferramentas (categorias recolhíveis + filtro "Só gratuitas") ----------
+  // ---------- Tela Ferramentas (categorias recolhíveis + filtro suspenso) ----------
   function paginaFerramentas(main, menu) {
     var f = estado.filtros[menu.id] = estado.filtros[menu.id] || {};
     var cats = [];
@@ -1502,34 +1676,38 @@
       cats.slice(0, 3).forEach(function (c) { estado.catsAbertas[c] = true; });
     }
 
-    cabecalhoPagina(main, 'Ferramentas', menu.itens.length + ' ferramentas em ' + cats.length + ' categorias', 'Buscar ferramenta ou uso', montar);
+    var filtroDrop = criarFiltroSuspenso('fb', [
+      {
+        titulo: 'Preço',
+        ariaLabel: 'Filtrar por preço',
+        cls: 'pilulas-preco',
+        padrao: '',
+        get: function () { return f.selo || ''; },
+        set: function (v) { f.selo = v; gravarAtual(); montar(); },
+        opcoes: [
+          { valor: '', rotulo: 'Todos os preços' },
+          { valor: 'Grátis', rotulo: 'Só gratuitas', cls: 'pilula-gratis' },
+          { valor: 'Freemium', rotulo: 'Freemium', cls: 'pilula-freemium' },
+          { valor: 'Pago', rotulo: 'Pago', cls: 'pilula-pago' }
+        ]
+      },
+      {
+        titulo: 'Categoria',
+        ariaLabel: 'Filtrar por categoria',
+        cls: 'pilulas-cat',
+        padrao: '',
+        get: function () { return f.categoria || ''; },
+        set: function (v) { f.categoria = v; gravarAtual(); montar(); },
+        opcoes: [{ valor: '', rotulo: 'Todas as categorias' }].concat(cats.map(function (c) { return { valor: c, rotulo: c }; }))
+      }
+    ], function () {
+      f.selo = '';
+      f.categoria = '';
+      gravarAtual();
+      montar();
+    });
 
-    var barras = el('div', 'filtros-wrap');
-    var barPreco = barraPilulas('Filtrar por preço',
-      [
-        { valor: '', rotulo: 'Todos os preços' },
-        { valor: 'Grátis', rotulo: 'Só gratuitas', cls: 'pilula-gratis' },
-        { valor: 'Freemium', rotulo: 'Freemium', cls: 'pilula-freemium' },
-        { valor: 'Pago', rotulo: 'Pago', cls: 'pilula-pago' }
-      ],
-      f.selo || '',
-      function (v) { f.selo = v; gravarAtual(); sincronizarPills(); montar(); },
-      'pilulas-preco'
-    );
-    var barCat = barraPilulas('Filtrar por categoria',
-      [{ valor: '', rotulo: 'Todas as categorias' }].concat(cats.map(function (c) { return { valor: c, rotulo: c }; })),
-      f.categoria || '',
-      function (v) { f.categoria = v; gravarAtual(); sincronizarPills(); montar(); },
-      'pilulas-cat'
-    );
-    barras.appendChild(barPreco);
-    barras.appendChild(barCat);
-    main.appendChild(barras);
-
-    function sincronizarPills() {
-      barPreco.querySelectorAll('.pilula').forEach(function (p) { p.setAttribute('aria-pressed', String(p.getAttribute('data-val') === (f.selo || ''))); });
-      barCat.querySelectorAll('.pilula').forEach(function (p) { p.setAttribute('aria-pressed', String(p.getAttribute('data-val') === (f.categoria || ''))); });
-    }
+    cabecalhoPagina(main, 'Ferramentas', menu.itens.length + ' ferramentas em ' + cats.length + ' categorias', 'Buscar ferramenta ou uso', montar, filtroDrop);
 
     var wrapCats = el('div', 'ferr-cats');
     main.appendChild(wrapCats);
@@ -1596,6 +1774,7 @@
         wrapCats.appendChild(det);
       });
       vazio.hidden = total > 0;
+      filtroDrop._atualizarContagem(total, 'ferramenta', 'ferramentas');
     }
     montar();
   }
